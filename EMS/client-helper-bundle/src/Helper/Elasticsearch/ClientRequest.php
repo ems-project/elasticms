@@ -818,6 +818,13 @@ final class ClientRequest implements ClientRequestInterface
                 throw $exception;
             }
             $contentTypeCollection = $cached;
+            $this->logger->warning(
+                'Failed to refresh the content type collection from Elasticsearch. Serving the cached collection within the grace period.',
+                [
+                    'environment' => $environment->getName(),
+                    'exception' => $exception,
+                ],
+            );
         }
         $this->contentTypeCollection = $contentTypeCollection;
 

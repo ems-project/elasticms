@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace EMS\ClientHelperBundle\Helper\ContentType;
 
+use Elastic\Elasticsearch\Exception\ClientResponseException;
+use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Elastica\Aggregation\Max;
 use Elastica\Aggregation\Terms;
-use Elastica\Exception\ClientException;
-use Elastica\Exception\Connection\HttpException;
-use Elastica\Exception\ResponseException;
 use EMS\ClientHelperBundle\Exception\TransientException;
 use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequest;
 use EMS\ClientHelperBundle\Helper\Environment\Environment;
@@ -45,10 +44,8 @@ final class ContentTypeHelper
             $response = Response::fromResultSet($clientRequest->commonSearch($search));
 
             return ContentTypeCollection::fromResponse($environment, $response);
-        } catch (HttpException|ResponseException|ClientException $exception) {
-            if ($exception instanceof HttpException
-                || $exception instanceof ClientException
-                || \in_array($exception->getResponse()->getStatus(), [429, 502, 503, 504], true)) {
+        } catch (ServerResponseException|ClientResponseException $exception) {
+            if (\in_array($exception->getResponse()->getStatusCode(), [429, 502, 503, 504], true)) {
                 throw new TransientException($exception);
             }
             throw $exception;

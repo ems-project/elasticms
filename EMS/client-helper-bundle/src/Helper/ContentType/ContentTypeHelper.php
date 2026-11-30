@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace EMS\ClientHelperBundle\Helper\ContentType;
 
+use Elastic\Elasticsearch\Exception\ClientResponseException;
+use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Elastica\Aggregation\Max;
 use Elastica\Aggregation\Terms;
+use EMS\ClientHelperBundle\Exception\TransientException;
 use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequest;
 use EMS\ClientHelperBundle\Helper\Environment\Environment;
 use EMS\CommonBundle\Elasticsearch\Response\Response;
@@ -22,11 +25,6 @@ final class ContentTypeHelper
     public function clear(): void
     {
         $this->contentTypeCollections = [];
-    }
-
-    public function get(ClientRequest $clientRequest, Environment $environment, string $contentTypeName): ?ContentType
-    {
-        return $this->getContentTypeCollection($clientRequest, $environment)->getByName($contentTypeName);
     }
 
     public function getContentTypeCollection(ClientRequest $clientRequest, Environment $environment): ContentTypeCollection
@@ -46,8 +44,11 @@ final class ContentTypeHelper
             $response = Response::fromResultSet($clientRequest->commonSearch($search));
 
             return ContentTypeCollection::fromResponse($environment, $response);
-        } catch (\Exception) {
-            return new ContentTypeCollection();
+        } catch (ServerResponseException|ClientResponseException $exception) {
+            if (\in_array($exception->getResponse()->getStatusCode(), [429, 502, 503, 504], true)) {
+                throw new TransientException($exception);
+            }
+            throw $exception;
         }
     }
 

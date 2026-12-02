@@ -83,7 +83,8 @@ class WysiwygFieldType extends DataFieldType
             if (null !== $assets && \is_string($hash) && null !== $saveDir) {
                 $this->assetRuntime->unzip($hash, $saveDir);
             }
-            if ($hash && null === $saveDir && $contentCss) {
+            $isPathInArchive = '' !== \trim($contentCss ?? '') && !\strpbrk($contentCss, './') && 1 !== \preg_match('~^(?:https?:)?//~i', $contentCss);
+            if ($hash && null === $saveDir && $isPathInArchive) {
                 $contentCss = $this->router->generate('ems_asset_in_archive', [
                     'hash' => $hash,
                     'path' => $contentCss,

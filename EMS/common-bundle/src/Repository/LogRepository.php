@@ -22,8 +22,8 @@ class LogRepository extends ServiceEntityRepository
 
     private const array COLUMN_TYPES = [
         'id' => Types::STRING,
-        'created' => Types::DATETIME_MUTABLE,
-        'modified' => Types::DATETIME_MUTABLE,
+        'created' => Types::DATETIME_IMMUTABLE,
+        'modified' => Types::DATETIME_IMMUTABLE,
         'message' => Types::TEXT,
         'context' => Types::JSON,
         'level' => Types::SMALLINT,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EMS\CoreBundle\Tests\Integration;
 
+use Doctrine\DBAL\Schema\SchemaEditor;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
@@ -32,7 +33,7 @@ final class McpControllerTest extends WebTestCase
     private const string API_TOKEN = 'elasticms-mcp-token';
 
     private KernelBrowser $client;
-    private EntityManagerInterface $entityManager;
+        private EntityManagerInterface $entityManager;
 
     protected function setUp(): void
     {
@@ -40,17 +41,19 @@ final class McpControllerTest extends WebTestCase
         $this->client = self::createClient();
 
         $container = self::getContainer();
+        $cacheDir = $container->getParameter('kernel.cache_dir');
+        self::assertIsString($cacheDir);
+        @\unlink($cacheDir.'/test.db');
+
         $doctrine = $container->get('doctrine');
         self::assertInstanceOf(ManagerRegistry::class, $doctrine);
         $entityManager = $doctrine->getManager();
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
         $this->entityManager = $entityManager;
-
         $this->entityManager->getConfiguration()->setUseSchemaEditorApi(true);
-        $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
+
         $schemaTool = new SchemaTool($this->entityManager);
-        $schemaTool->dropSchema($metadata);
-        $schemaTool->createSchema($metadata);
+        $schemaTool->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
     public function testInitializeRequiresValidBearerToken(): void
@@ -1023,7 +1026,7 @@ final class McpControllerTest extends WebTestCase
                 'internalNotes' => 'Internal only notes',
             ])
             ->setLockBy('mcp-user')
-            ->setLockUntil(new \DateTime('+1 hour'));
+            ->setLockUntil(new \DateTimeImmutable('+1 hour'));
 
         $stylesSet = new WysiwygStylesSet()
             ->setName('bootstrap')

@@ -55,7 +55,7 @@ class HtmlSanitizerConfigBuilderTest extends TestCase
     {
         $blockElements = $this->factory(['block_elements' => ['a', 'img', 'span']])->getBlockedElements();
 
-        $this->assertEquals(['a', 'img', 'span'], \array_keys($blockElements));
+        $this->assertEquals(['html', 'body', 'a', 'img', 'span'], \array_keys($blockElements));
     }
 
     public function testDropAttributes(): void

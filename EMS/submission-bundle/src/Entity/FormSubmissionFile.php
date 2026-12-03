@@ -34,8 +34,8 @@ class FormSubmissionFile implements EntityInterface, \JsonSerializable
         array $file,
     ) {
         $this->id = Uuid::uuid4();
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
 
         $this->file = Base64::decode($file['base64']);
         $this->filename = $file['filename'];

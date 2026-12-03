@@ -21,8 +21,8 @@ class StoreData
     public function __construct()
     {
         $this->id = Uuid::uuid4();
-        $this->created = new \DateTime('now');
-        $this->modified = new \DateTime('now');
+        $this->created = new \DateTimeImmutable('now');
+        $this->modified = new \DateTimeImmutable('now');
     }
 
     public function getId(): UuidInterface
@@ -56,14 +56,14 @@ class StoreData
         $this->data = $data;
     }
 
-    public function expiresAt(\DateTime $expiresAt): void
+    public function expiresAt(\DateTimeImmutable $expiresAt): void
     {
         $this->expiresAt = $expiresAt;
     }
 
     public function expiresAfter(int $ttl): void
     {
-        $this->expiresAt = new \DateTime(\sprintf('%d seconds', $ttl));
+        $this->expiresAt = new \DateTimeImmutable(\sprintf('%d seconds', $ttl));
     }
 
     public function isExpired(): bool

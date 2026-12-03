@@ -22,8 +22,8 @@ class LogRepository extends ServiceEntityRepository
 
     private const array COLUMN_TYPES = [
         'id' => Types::STRING,
-        'created' => Types::DATETIME_MUTABLE,
-        'modified' => Types::DATETIME_MUTABLE,
+        'created' => Types::DATETIME_IMMUTABLE,
+        'modified' => Types::DATETIME_IMMUTABLE,
         'message' => Types::TEXT,
         'context' => Types::JSON,
         'level' => Types::SMALLINT,
@@ -60,8 +60,8 @@ class LogRepository extends ServiceEntityRepository
             QUERY;
 
         $record['id'] = Uuid::uuid1()->toString();
-        $record['created'] = \DateTime::createFromImmutable($record['datetime']);
-        $record['modified'] = \DateTime::createFromImmutable($record['datetime']);
+        $record['created'] = $record['datetime'];
+        $record['modified'] = $record['datetime'];
         $record['ouuid'] = $record['context'][EmsFields::LOG_OUUID_FIELD] ?? null;
 
         $stmt = $this->connection->prepare($query);

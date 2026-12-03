@@ -795,12 +795,11 @@ final class ClientRequest implements ClientRequestInterface
     private function getInterval(string $optionDurationName, string $defaultDuration): \DateInterval
     {
         $duration = $this->options[$optionDurationName] ?? $defaultDuration;
-        $interval = \DateInterval::createFromDateString($duration);
-        if (false === $interval) {
-            throw new \RuntimeException(\sprintf('Invalid %s duration format : %s', $optionDurationName, $duration));
+        try {
+            return \DateInterval::createFromDateString($duration);
+        } catch (\DateMalformedIntervalStringException $exception) {
+            throw new \RuntimeException(\sprintf('Invalid %s duration format : %s', $optionDurationName, $duration), previous: $exception);
         }
-
-        return $interval;
     }
 
     private function getContentTypeCollection(Environment $environment): ContentTypeCollection

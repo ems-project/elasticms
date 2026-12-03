@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EMS\CoreBundle\Tests\Integration;
 
-use Doctrine\DBAL\Schema\SchemaEditor;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
@@ -33,7 +32,7 @@ final class McpControllerTest extends WebTestCase
     private const string API_TOKEN = 'elasticms-mcp-token';
 
     private KernelBrowser $client;
-        private EntityManagerInterface $entityManager;
+    private EntityManagerInterface $entityManager;
 
     protected function setUp(): void
     {

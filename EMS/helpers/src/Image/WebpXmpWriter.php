@@ -181,9 +181,6 @@ final class WebpXmpWriter
 
         $firstByte = \ord($vp8xData[0]);
         $firstByte |= self::VP8X_FLAG_XMP;
-        if ($firstByte < 0 || $firstByte > 255) {
-            throw new \RuntimeException(\sprintf('First byte out of range: %d.', $firstByte));
-        }
 
         return \chr($firstByte).\substr($vp8xData, 1);
     }
@@ -270,10 +267,6 @@ final class WebpXmpWriter
 
         $width = $widthMinus1 + 1;
         $height = $heightMinus1 + 1;
-
-        if ($width < 1 || $height < 1) {
-            throw new \RuntimeException('Invalid VP8L dimensions.');
-        }
 
         return [$width, $height];
     }

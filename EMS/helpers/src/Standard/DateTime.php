@@ -14,13 +14,7 @@ final class DateTime
             throw new \RuntimeException(\sprintf('Failed creating time for "%s"', $time));
         }
 
-        $dateTime = new \DateTimeImmutable()->setTimestamp($timestamp);
-
-        if (!$dateTime instanceof \DateTimeImmutable) {
-            throw new \RuntimeException('Failed creating datetime for timestamp %d', $timestamp);
-        }
-
-        return $dateTime;
+        return new \DateTimeImmutable()->setTimestamp($timestamp);
     }
 
     public static function createFromFormat(string $time, string $format = \DateTimeInterface::ATOM): \DateTimeImmutable

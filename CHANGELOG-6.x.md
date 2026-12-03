@@ -1,5 +1,10 @@
 # Changelog 6.x
 
+## 6.9.48 (2026-12-02)
+### Bug Fixes
+* fix(helper/html-sanitizer): account for default blocked elements by @Davidmattei in https://github.com/ems-project/elasticms/pull/1964
+* fix: check if it looks like a path in an archive by @theus77 in https://github.com/ems-project/elasticms/pull/1963
+
 ## 6.9.47 (2026-11-30)
 ### Bug Fixes
 * fix: cache content types fresh period by @theus77 in https://github.com/ems-project/elasticms/pull/1962

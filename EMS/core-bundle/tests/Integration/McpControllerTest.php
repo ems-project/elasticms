@@ -46,6 +46,7 @@ final class McpControllerTest extends WebTestCase
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
         $this->entityManager = $entityManager;
 
+        $this->entityManager->getConfiguration()->setUseSchemaEditorApi(true);
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
         $schemaTool = new SchemaTool($this->entityManager);
         $schemaTool->dropSchema($metadata);

@@ -1662,7 +1662,7 @@
         },
         {
             "name": "elasticms/common-bundle",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSCommonBundle.git",
@@ -1744,14 +1744,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSCommonBundle/tree/6.9.48"
+                "source": "https://github.com/ems-project/EMSCommonBundle/tree/6.9.49"
             },
             "time": "2026-12-02T13:02:05+00:00",
-            "published-time": "2026-12-02T14:24:47+00:00"
+            "published-time": "2026-12-04T14:28:13+00:00"
         },
         {
             "name": "elasticms/helpers",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/helpers.git",
@@ -1795,10 +1795,10 @@
                 "php"
             ],
             "support": {
-                "source": "https://github.com/ems-project/helpers/tree/6.9.48"
+                "source": "https://github.com/ems-project/helpers/tree/6.9.49"
             },
             "time": "2026-12-02T13:50:02+00:00",
-            "published-time": "2026-12-02T14:24:59+00:00"
+            "published-time": "2026-12-04T14:28:24+00:00"
         },
         {
             "name": "elasticsearch/elasticsearch",

@@ -296,18 +296,33 @@ final class ClientRequest implements ClientRequestInterface
 
         $settings = new Settings();
 
-        if (null !== $routeContentTypeName = $this->getOption('[route_type]')) {
-            $settings->addRouting($routeContentTypeName, $this->getContentType($routeContentTypeName, $environment));
+        if ('' !== $routeContentTypeName = \trim($this->getOption('[route_type]') ?? '')) {
+            try {
+                $settings->addRouting($routeContentTypeName, $this->getContentType($routeContentTypeName, $environment));
+            } catch (\Throwable $e) {
+                $this->logger->error(\sprintf('Unable to add route type "%s": %s', $routeContentTypeName, $e->getMessage()));
+                $settings->addRouting($routeContentTypeName, null);
+            }
         }
 
-        if (null !== $translationContentTypeName = $this->getOption('[translation_type]')) {
-            $translationContentType = $this->getContentType($translationContentTypeName, $environment);
+        if ('' !== $translationContentTypeName = \trim($this->getOption('[translation_type]') ?? '')) {
+            try {
+                $translationContentType = $this->getContentType($translationContentTypeName, $environment);
+            } catch (\Throwable $e) {
+                $this->logger->error(\sprintf('Unable to add translation type "%s": %s', $routeContentTypeName, $e->getMessage()));
+                $translationContentType = null;
+            }
             $settings->addTranslation($translationContentTypeName, $translationContentType);
         }
 
         if (null !== $templates = $this->getOption('[templates]')) {
             foreach ($templates as $templateContentTypeName => $templateMapping) {
-                $templateContentType = $this->getContentType($templateContentTypeName, $environment);
+                try {
+                    $templateContentType = $this->getContentType($templateContentTypeName, $environment);
+                } catch (\Throwable $e) {
+                    $this->logger->error(\sprintf('Unable to add template type "%s": %s', $routeContentTypeName, $e->getMessage()));
+                    $templateContentType = null;
+                }
                 $settings->addTemplating($templateContentTypeName, $templateMapping, $templateContentType);
             }
         }

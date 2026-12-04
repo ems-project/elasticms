@@ -1,5 +1,12 @@
 # Changelog 6.x
 
+## 6.9.49 (2026-12-04)
+### Bug Fixes
+* fix(admin): clientRequest::getSettings catch and handle exceptions by @theus77 in https://github.com/ems-project/elasticms/pull/1966
+### Chores
+* chore: delete_cache github action by @Davidmattei in https://github.com/ems-project/elasticms/pull/1967
+* chore: update delete_cache workflow 2 by @Davidmattei in https://github.com/ems-project/elasticms/pull/1968
+
 ## 6.9.48 (2026-12-02)
 ### Bug Fixes
 * fix(helper/html-sanitizer): account for default blocked elements by @Davidmattei in https://github.com/ems-project/elasticms/pull/1964

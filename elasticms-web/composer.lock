@@ -1910,16 +1910,16 @@
         },
         {
             "name": "elasticms/client-helper-bundle",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSClientHelperBundle.git",
-                "reference": "a793b4287cf5bce5fd9b6c8ae47d91ef83f51355"
+                "reference": "f3e1477a040859438d5f43ab888df2a4568350c5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ems-project/EMSClientHelperBundle/zipball/a793b4287cf5bce5fd9b6c8ae47d91ef83f51355",
-                "reference": "a793b4287cf5bce5fd9b6c8ae47d91ef83f51355",
+                "url": "https://api.github.com/repos/ems-project/EMSClientHelperBundle/zipball/f3e1477a040859438d5f43ab888df2a4568350c5",
+                "reference": "f3e1477a040859438d5f43ab888df2a4568350c5",
                 "shasum": ""
             },
             "require": {
@@ -1961,14 +1961,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSClientHelperBundle/tree/6.9.48"
+                "source": "https://github.com/ems-project/EMSClientHelperBundle/tree/6.9.49"
             },
-            "time": "2026-11-30T10:54:22+00:00",
-            "published-time": "2026-12-02T14:24:44+00:00"
+            "time": "2026-12-04T14:05:38+00:00",
+            "published-time": "2026-12-04T14:28:09+00:00"
         },
         {
             "name": "elasticms/common-bundle",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSCommonBundle.git",
@@ -2050,14 +2050,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSCommonBundle/tree/6.9.48"
+                "source": "https://github.com/ems-project/EMSCommonBundle/tree/6.9.49"
             },
             "time": "2026-12-02T13:02:05+00:00",
-            "published-time": "2026-12-02T14:24:47+00:00"
+            "published-time": "2026-12-04T14:28:13+00:00"
         },
         {
             "name": "elasticms/form-bundle",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSFormBundle.git",
@@ -2100,14 +2100,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSFormBundle/tree/6.9.48"
+                "source": "https://github.com/ems-project/EMSFormBundle/tree/6.9.49"
             },
             "time": "2026-11-03T08:12:10+00:00",
-            "published-time": "2026-12-02T14:24:53+00:00"
+            "published-time": "2026-12-04T14:28:18+00:00"
         },
         {
             "name": "elasticms/helpers",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/helpers.git",
@@ -2151,14 +2151,14 @@
                 "php"
             ],
             "support": {
-                "source": "https://github.com/ems-project/helpers/tree/6.9.48"
+                "source": "https://github.com/ems-project/helpers/tree/6.9.49"
             },
             "time": "2026-12-02T13:50:02+00:00",
-            "published-time": "2026-12-02T14:24:59+00:00"
+            "published-time": "2026-12-04T14:28:24+00:00"
         },
         {
             "name": "elasticms/submission-bundle",
-            "version": "6.9.48",
+            "version": "6.9.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSSubmissionBundle.git",
@@ -2204,10 +2204,10 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSSubmissionBundle/tree/6.9.48"
+                "source": "https://github.com/ems-project/EMSSubmissionBundle/tree/6.9.49"
             },
             "time": "2026-01-27T14:06:38+00:00",
-            "published-time": "2026-12-02T14:24:55+00:00"
+            "published-time": "2026-12-04T14:28:21+00:00"
         },
         {
             "name": "elasticsearch/elasticsearch",

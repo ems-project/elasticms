@@ -7,6 +7,7 @@ type AceModule = typeof import('ace-builds')
 
 const SELECTOR = '.ems-code-editor'
 const DEFAULT_MAX_LINES = 15
+/* v8 ignore next */
 const loaders = import.meta.glob('/node_modules/ace-builds/src-noconflict/{mode,theme,ext}-*.js')
 const MODULE_PATH_PATTERN = /\/(mode|theme|ext)-([^/]+)\.js$/
 

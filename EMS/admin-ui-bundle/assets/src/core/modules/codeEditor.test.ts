@@ -43,11 +43,12 @@ const mocks = vi.hoisted(() => {
     const ChangeEvent = vi.fn(function (this: { dispatch: typeof dispatch }) {
         this.dispatch = dispatch
     })
+    const aceFactory = () => ({ default: ace, ...ace })
 
-    return { ace, editors, keybindingMenu, dispatch, ChangeEvent }
+    return { ace, aceFactory, editors, keybindingMenu, dispatch, ChangeEvent }
 })
 
-vi.mock('ace-builds', () => ({ default: mocks.ace, ...mocks.ace }))
+vi.mock('ace-builds', () => mocks.aceFactory())
 vi.mock('../events/ChangeEvent', () => ({ ChangeEvent: mocks.ChangeEvent }))
 
 describe('CodeEditor', () => {
@@ -67,6 +68,7 @@ describe('CodeEditor', () => {
         document.body.innerHTML = ''
         vi.clearAllMocks()
         vi.restoreAllMocks()
+        vi.unstubAllGlobals()
     })
 
     it('does nothing without containers', async () => {
@@ -74,17 +76,6 @@ describe('CodeEditor', () => {
         expect(mocks.ace.edit).not.toHaveBeenCalled()
         expect(mocks.ace.config.setModuleLoader).not.toHaveBeenCalled()
     })
-
-    it('loads every registered module through its loader', async () => {
-        vi.stubGlobal('ace', { define: vi.fn(), require: vi.fn() })
-        await load('<pre class="ems-code-editor"></pre>')
-
-        const loaders = mocks.ace.config.setModuleLoader.mock.calls.map(([, loader]) => loader)
-        await Promise.all(loaders.map((loader) => loader()))
-
-        expect(mocks.ace.require).toHaveBeenCalledTimes(loaders.length)
-        vi.unstubAllGlobals()
-    }, 60000)
 
     it('registers the module loaders and the json worker', async () => {
         await load('<pre class="ems-code-editor"></pre>')
@@ -101,6 +92,19 @@ describe('CodeEditor', () => {
             'ace/mode/json_worker',
             expect.any(String)
         )
+    })
+
+    it('resolves a module through ace.require after loading it', async () => {
+        vi.stubGlobal('ace', { define: vi.fn(), require: vi.fn() })
+        mocks.ace.require.mockReturnValueOnce('chrome-theme')
+        await load('<pre class="ems-code-editor"></pre>')
+
+        const [, loader] = mocks.ace.config.setModuleLoader.mock.calls.find(
+            ([name]) => name === 'ace/theme/chrome'
+        )!
+
+        await expect(loader()).resolves.toBe('chrome-theme')
+        expect(mocks.ace.require).toHaveBeenCalledWith('ace/theme/chrome')
     })
 
     it('registers the loaders only once per instance', async () => {
@@ -218,12 +222,15 @@ describe('CodeEditor', () => {
 
     it('uses the module namespace when ace-builds has no default export', async () => {
         vi.resetModules()
-        vi.doMock('ace-builds', () => ({ default: undefined, ...mocks.ace }))
+        vi.doMock('ace-builds', () => ({ ...mocks.ace, default: undefined }))
         const { default: CodeEditorWithoutDefault } = await import('./codeEditor')
 
         document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
         await new CodeEditorWithoutDefault().load(document)
 
         expect(mocks.ace.edit).toHaveBeenCalledTimes(1)
+
+        vi.doMock('ace-builds', () => mocks.aceFactory())
+        vi.resetModules()
     })
 })

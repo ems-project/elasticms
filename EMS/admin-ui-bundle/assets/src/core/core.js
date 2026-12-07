@@ -17,7 +17,6 @@ import SearchForm from './plugins/searchForm'
 import Select from './plugins/select'
 import SortableList from './plugins/sortableList'
 import SymfonyCollection from './plugins/symfonyCollection'
-import Text from './plugins/text'
 import WYSIWYG from './plugins/wysiwyg.ts'
 
 import RevisionTask from './components/revisionTask'
@@ -56,7 +55,6 @@ class Core {
             new Select(),
             new SortableList(),
             new SymfonyCollection(),
-            new Text(),
             new WYSIWYG()
         ]
         document.addEventListener(EMS_ADDED_DOM_EVENT, (event) => this.load(event.detail.target))

@@ -8,6 +8,7 @@ const componentChunks = ['MediaLibrary', 'Tiptap', 'UI', 'Wysiwyg']
 export default defineConfig({
     base: './',
     build: {
+        chunkSizeWarningLimit: 1700,
         manifest: true,
         outDir: '../public',
         sourcemap: false,

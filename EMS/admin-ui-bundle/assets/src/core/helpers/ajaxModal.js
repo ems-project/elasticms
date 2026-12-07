@@ -1,5 +1,4 @@
 import { AddedDomEvent } from '../events/addedDomEvent'
-import { tooltipDataLinks } from './tooltip'
 import { Modal } from 'bootstrap'
 import Promise from 'promise'
 
@@ -200,8 +199,6 @@ class AjaxModal {
             })
             document.addEventListener('keydown', this.onKeyDown)
         }
-
-        tooltipDataLinks(this.modal)
 
         if (typeof callback === 'function') {
             callback(json, this.modal)

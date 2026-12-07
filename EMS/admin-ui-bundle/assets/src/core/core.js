@@ -30,7 +30,7 @@ import CtrlSaveEvent from './events/ctrlSaveEvent'
 import $ from 'jquery'
 import { initIcons } from './components/UI/Icons.ts'
 
-const files = import.meta.glob('./modules/*.ts', { eager: true })
+const files = import.meta.glob(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true })
 const modules = Object.values(files).map((file) => new file.default())
 
 class Core {

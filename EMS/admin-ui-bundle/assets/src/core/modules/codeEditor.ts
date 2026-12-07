@@ -1,13 +1,18 @@
 import type { Ace } from 'ace-builds'
 import type { EmsModule } from '../types/emsModule'
 import { ChangeEvent } from '../events/ChangeEvent'
+import jsonWorkerUrl from 'ace-builds/src-noconflict/worker-json.js?url'
 
 type AceModule = typeof import('ace-builds')
 
 const SELECTOR = '.ems-code-editor'
 const DEFAULT_MAX_LINES = 15
+const loaders = import.meta.glob('/node_modules/ace-builds/src-noconflict/{mode,theme,ext}-*.js')
+const MODULE_PATH_PATTERN = /\/(mode|theme|ext)-([^/]+)\.js$/
 
 export default class CodeEditor implements EmsModule {
+    private ace: AceModule | null = null
+
     public async load(target: Document | HTMLElement): Promise<void> {
         const containers = target.querySelectorAll<HTMLElement>(SELECTOR)
 
@@ -15,14 +20,33 @@ export default class CodeEditor implements EmsModule {
             return
         }
 
-        const ace = await import('ace-builds')
-        await import('../librairies/ace-resolver.ts')
-
+        const ace = await this.getAce()
         containers.forEach((container) => this.init(ace, container))
     }
 
+    private async getAce(): Promise<AceModule> {
+        if (this.ace) {
+            return this.ace
+        }
+
+        const aceModule = await import('ace-builds')
+        const ace = ((aceModule as { default?: AceModule }).default ?? aceModule) as AceModule
+
+        Object.entries(loaders).forEach(([path, loader]) => {
+            const [, type, name] = path.match(MODULE_PATH_PATTERN) as RegExpMatchArray
+            const moduleName = `ace/${type}/${name}`
+
+            ace.config.setModuleLoader(moduleName, () => loader().then(() => ace.require(moduleName)))
+        })
+
+        ace.config.setModuleUrl('ace/mode/json_worker', jsonWorkerUrl)
+
+        return (this.ace = ace)
+    }
+
     private init(ace: AceModule, container: HTMLElement): void {
-        const pre = container.tagName === 'DIV' ? container.querySelector<HTMLElement>('pre') : container
+        const pre =
+            container.tagName === 'DIV' ? container.querySelector<HTMLElement>('pre') : container
 
         if (!pre) {
             console.warn('PRE tag not found')
@@ -60,7 +84,7 @@ export default class CodeEditor implements EmsModule {
             {
                 name: 'fullscreen',
                 bindKey: { win: 'F11', mac: 'Esc' },
-                exec: (editor: Ace.Editor) => this.toggleFullscreen(editor, pre, maxLines),
+                exec: (editor: Ace.Editor) => this.toggleFullscreen(editor, pre, maxLines)
             },
             {
                 name: 'showKeyboardShortcuts',
@@ -70,8 +94,8 @@ export default class CodeEditor implements EmsModule {
                         module.init(editor)
                         ;(editor as any).showKeyboardShortcuts()
                     })
-                },
-            },
+                }
+            }
         ])
     }
 

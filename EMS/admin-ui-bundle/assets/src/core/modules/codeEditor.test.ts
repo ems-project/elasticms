@@ -30,10 +30,13 @@ const mocks = vi.hoisted(() => {
             editors.push(editor)
             return editor
         }),
+        require: vi.fn(),
         config: {
             loadModule: vi.fn((_name: string, callback: (module: unknown) => void) =>
                 callback(keybindingMenu)
-            )
+            ),
+            setModuleLoader: vi.fn(),
+            setModuleUrl: vi.fn()
         }
     }
     const dispatch = vi.fn()
@@ -44,8 +47,7 @@ const mocks = vi.hoisted(() => {
     return { ace, editors, keybindingMenu, dispatch, ChangeEvent }
 })
 
-vi.mock('ace-builds', () => mocks.ace)
-vi.mock('../librairies/ace-resolver.ts', () => ({}))
+vi.mock('ace-builds', () => ({ default: mocks.ace, ...mocks.ace }))
 vi.mock('../events/ChangeEvent', () => ({ ChangeEvent: mocks.ChangeEvent }))
 
 describe('CodeEditor', () => {
@@ -70,6 +72,50 @@ describe('CodeEditor', () => {
     it('does nothing without containers', async () => {
         await load('<div></div>')
         expect(mocks.ace.edit).not.toHaveBeenCalled()
+        expect(mocks.ace.config.setModuleLoader).not.toHaveBeenCalled()
+    })
+
+    it('loads every registered module through its loader', async () => {
+        vi.stubGlobal('ace', { define: vi.fn(), require: vi.fn() })
+        await load('<pre class="ems-code-editor"></pre>')
+
+        const loaders = mocks.ace.config.setModuleLoader.mock.calls.map(([, loader]) => loader)
+        await Promise.all(loaders.map((loader) => loader()))
+
+        expect(mocks.ace.require).toHaveBeenCalledTimes(loaders.length)
+        vi.unstubAllGlobals()
+    }, 60000)
+
+    it('registers the module loaders and the json worker', async () => {
+        await load('<pre class="ems-code-editor"></pre>')
+
+        expect(mocks.ace.config.setModuleLoader).toHaveBeenCalledWith(
+            'ace/theme/chrome',
+            expect.any(Function)
+        )
+        expect(mocks.ace.config.setModuleLoader).toHaveBeenCalledWith(
+            'ace/mode/twig',
+            expect.any(Function)
+        )
+        expect(mocks.ace.config.setModuleUrl).toHaveBeenCalledWith(
+            'ace/mode/json_worker',
+            expect.any(String)
+        )
+    })
+
+    it('registers the loaders only once per instance', async () => {
+        document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
+        const codeEditor = new CodeEditor()
+
+        await codeEditor.load(document)
+        const calls = mocks.ace.config.setModuleLoader.mock.calls.length
+
+        document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
+        await codeEditor.load(document)
+
+        expect(mocks.ace.config.setModuleLoader).toHaveBeenCalledTimes(calls)
+        expect(mocks.ace.config.setModuleUrl).toHaveBeenCalledTimes(1)
+        expect(mocks.ace.edit).toHaveBeenCalledTimes(2)
     })
 
     it('warns when a div container has no pre', async () => {
@@ -168,5 +214,16 @@ describe('CodeEditor', () => {
             '<section><pre class="ems-code-editor"></pre><pre class="ems-code-editor"></pre></section>'
         await new CodeEditor().load(document.querySelector('section')!)
         expect(mocks.ace.edit).toHaveBeenCalledTimes(2)
+    })
+
+    it('uses the module namespace when ace-builds has no default export', async () => {
+        vi.resetModules()
+        vi.doMock('ace-builds', () => ({ default: undefined, ...mocks.ace }))
+        const { default: CodeEditorWithoutDefault } = await import('./codeEditor')
+
+        document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
+        await new CodeEditorWithoutDefault().load(document)
+
+        expect(mocks.ace.edit).toHaveBeenCalledTimes(1)
     })
 })

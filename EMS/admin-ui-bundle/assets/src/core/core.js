@@ -18,6 +18,8 @@ import SortableList from './plugins/sortableList'
 import SymfonyCollection from './plugins/symfonyCollection'
 import WYSIWYG from './plugins/wysiwyg.ts'
 
+import Notifications from './services/notifications'
+
 import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
 import Action from './components/action'
@@ -32,6 +34,7 @@ const modules = Object.values(files).map((file) => new file.default())
 
 class Core {
     constructor() {
+        new Notifications().init()
         this._statusUpdateUrl = document.body.getAttribute('data-status-url')
         this._domListeners = [
             new Action(),

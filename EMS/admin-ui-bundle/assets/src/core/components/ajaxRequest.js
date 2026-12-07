@@ -1,13 +1,14 @@
 import $ from 'jquery'
-import notifications from './notifications'
+
+const emit = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail }))
 
 class AjaxRequest {
     initRequest() {
-        notifications.startActivity()
+        emit('ems:activity:start')
     }
 
     private_begin_response() {
-        notifications.stopActivity()
+        emit('ems:activity:stop')
     }
 
     post(url, data, modal) {
@@ -100,9 +101,7 @@ class AjaxRequest {
                     }
                 })
                 .fail(function (event, data) {
-                    if (data && data.aborted) {
-                        //        console.log('post aborted');
-                    } else {
+                    if (!data || !data.aborted) {
                         self.requestFailed()
                     }
                 })
@@ -132,26 +131,26 @@ class AjaxRequest {
             }
 
             if (response.success) {
-                notifications.addActivityMessages(response.notice)
-                notifications.addWarningMessages(response.warning)
-                notifications.addErrorMessages(response.error)
+                emit('ems:activity:messages', response.notice)
+                emit('ems:warning', response.warning)
+                emit('ems:error', response.error)
             } else {
-                notifications.addNoticeMessages(response.notice)
-                notifications.addWarningMessages(response.warning)
-                notifications.addErrorMessages(response.error)
+                emit('ems:notice', response.notice)
+                emit('ems:warning', response.warning)
+                emit('ems:error', response.error)
             }
             return response
         } catch (e) {
             console.log(e)
         }
-        notifications.outOfSync()
+        emit('ems:out-of-sync')
         return null
     }
 
     requestFailed(e) {
         console.log(e)
         this.private_begin_response()
-        notifications.outOfSync()
+        emit('ems:out-of-sync')
     }
 }
 

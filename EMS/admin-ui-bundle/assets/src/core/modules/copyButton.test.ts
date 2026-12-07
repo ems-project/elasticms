@@ -1,14 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import CopyButton from './copyButton'
-import notifications from '../components/notifications'
-
-vi.mock('../components/notifications', () => ({
-    default: { addErrorMessages: vi.fn() }
-}))
 
 describe('CopyButton', () => {
     let module: CopyButton
     let writeText: ReturnType<typeof vi.fn>
+    let onError: Mock<(event: CustomEvent<string[]>) => void>
+
+    const errorMessages = () => onError.mock.calls.map(([event]) => event.detail)
 
     const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -24,6 +22,8 @@ describe('CopyButton', () => {
     beforeEach(() => {
         module = new CopyButton()
         writeText = vi.fn().mockResolvedValue(undefined)
+        onError = vi.fn<(event: CustomEvent<string[]>) => void>()
+        document.addEventListener('ems:error', onError)
         Object.defineProperty(navigator, 'clipboard', {
             value: { writeText },
             configurable: true
@@ -31,6 +31,7 @@ describe('CopyButton', () => {
     })
 
     afterEach(() => {
+        document.removeEventListener('ems:error', onError)
         document.removeEventListener('click', module['onClick'])
         document.body.innerHTML = ''
         vi.clearAllMocks()
@@ -154,7 +155,7 @@ describe('CopyButton', () => {
             render('<button data-copy-text="x"><span role="status"></span></button>').click()
             await flush()
             expect(status()).toBe('Copy failed.')
-            expect(notifications.addErrorMessages).toHaveBeenCalledWith(['Copy failed.'])
+            expect(errorMessages()).toEqual([['Copy failed.']])
         })
 
         it('reports a rejected write with a custom message and resets previous feedback', async () => {
@@ -170,7 +171,7 @@ describe('CopyButton', () => {
             await vi.advanceTimersByTimeAsync(0)
             expect(icon()).toBe('fa fa-copy')
             expect(status()).toBe('Oops')
-            expect(notifications.addErrorMessages).toHaveBeenCalledWith(['Oops'])
+            expect(errorMessages()).toEqual([['Oops']])
         })
 
         it('fails when both text and target are specified', async () => {
@@ -179,19 +180,19 @@ describe('CopyButton', () => {
             ).click()
             await flush()
             expect(writeText).not.toHaveBeenCalled()
-            expect(notifications.addErrorMessages).toHaveBeenCalled()
+            expect(onError).toHaveBeenCalledTimes(1)
         })
 
         it('fails when the target does not exist', async () => {
             render('<button data-copy-target="missing"></button>').click()
             await flush()
-            expect(notifications.addErrorMessages).toHaveBeenCalled()
+            expect(onError).toHaveBeenCalledTimes(1)
         })
 
         it('fails when the target id is empty', async () => {
             render('<button data-copy-target=""></button>').click()
             await flush()
-            expect(notifications.addErrorMessages).toHaveBeenCalled()
+            expect(onError).toHaveBeenCalledTimes(1)
         })
     })
 

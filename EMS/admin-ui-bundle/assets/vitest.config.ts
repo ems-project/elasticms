@@ -6,7 +6,10 @@ export default defineConfig({
         include: ['src/**/*.test.ts'],
         coverage: {
             provider: 'v8',
-            include: ['src/core/modules/**/*.ts'],
+            include: [
+                'src/core/modules/**/*.ts',
+                'src/core/services/**/*.ts'
+            ],
             reporter: ['text', 'html'],
             reportsDirectory: 'coverage',
         },

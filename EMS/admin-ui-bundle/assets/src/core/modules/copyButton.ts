@@ -1,5 +1,4 @@
 import type { EmsModule } from '../types/emsModule'
-import notifications from '../components/notifications'
 
 const SELECTOR = 'button[data-copy-text], button[data-copy-target]'
 const FEEDBACK_DURATION = 2000
@@ -53,7 +52,7 @@ export default class CopyButton implements EmsModule {
 
             this.resetFeedback(button)
             this.setStatus(button, message)
-            notifications.addErrorMessages([message])
+            document.dispatchEvent(new CustomEvent('ems:error', { detail: [message] }))
         } finally {
             this.pending.delete(button)
         }

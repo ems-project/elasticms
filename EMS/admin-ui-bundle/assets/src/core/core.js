@@ -7,7 +7,6 @@ import File from './plugins/file'
 import Form from './plugins/form'
 import Iframe from './plugins/iframe'
 import Image from './plugins/image'
-import Job from './plugins/job'
 import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
 import MediaLibrary from './plugins/mediaLibrary'
@@ -45,7 +44,6 @@ class Core {
             new Form(),
             new Iframe(),
             new Image(),
-            new Job(),
             new JsonMenu(),
             new JsonMenuNested(),
             new MediaLibrary(),

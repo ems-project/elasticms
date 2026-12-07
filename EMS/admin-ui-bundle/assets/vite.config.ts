@@ -1,3 +1,4 @@
+import inject from '@rollup/plugin-inject'
 import { defineConfig } from 'vite'
 import liveReload from 'vite-plugin-live-reload'
 import { resolve } from 'path'
@@ -25,12 +26,6 @@ export default defineConfig({
                 }
 
                 warn(warning)
-            },
-            transform: {
-                inject: {
-                    $: 'jquery',
-                    jQuery: 'jquery'
-                }
             },
             input: {
                 app: 'src/app.js',
@@ -62,7 +57,12 @@ export default defineConfig({
     },
     plugins: [
         liveReload('../templates/**/*.twig'),
-        liveReload('../../core-bundle/templates/**/*.twig')
+        liveReload('../../core-bundle/templates/**/*.twig'),
+        inject({
+            jQuery: 'jquery',
+            $: 'jquery',
+            exclude: ['**/*.scss', '**/*.css']
+        })
     ],
     resolve: {
         extensions: ['.js', '.ts'],

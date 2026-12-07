@@ -16,7 +16,7 @@ export default class CodeEditor implements EmsModule {
         }
 
         const ace = await import('ace-builds')
-        await import('ace-builds/esm-resolver')
+        await import('../librairies/ace-resolver.ts')
 
         containers.forEach((container) => this.init(ace, container))
     }
@@ -33,17 +33,18 @@ export default class CodeEditor implements EmsModule {
             return
         }
 
+        const mode = container.dataset.language ?? 'ace/mode/twig'
         const input = container.querySelector('input')
         const maxLines = Number.parseInt(container.dataset.maxLines ?? `${DEFAULT_MAX_LINES}`)
         const minLines = container.dataset.minLines
 
         const editor = ace.edit(pre, {
-            mode: container.dataset.language ?? 'ace/mode/twig',
+            mode,
             theme: container.dataset.theme ?? 'ace/theme/chrome',
             readOnly: input === null || input.disabled,
             maxLines,
             ...(minLines ? { minLines: Number.parseInt(minLines) } : {}),
-            useWorker: false,
+            useWorker: mode === 'ace/mode/json'
         })
 
         ;(pre as any)._aceEditor = editor

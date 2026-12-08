@@ -24,9 +24,9 @@ import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
 import Action from './components/action'
 
-import CtrlSaveEvent from './events/ctrlSaveEvent'
 import $ from 'jquery'
 import { initIcons } from './components/UI/Icons.ts'
+import { dispatchEmsEvent } from './helpers/events'
 
 const files = import.meta.glob(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true })
 const modules = Object.values(files).map((file) => new file.default())
@@ -115,9 +115,9 @@ class Core {
     }
 
     initCtrlSaveEvent() {
-        $(document).keydown(function (e) {
+        $(document).keydown(function (event) {
             let key
-            const possible = [e.key, e.keyIdentifier, e.keyCode, e.which]
+            const possible = [event.key, event.keyIdentifier, event.keyCode, event.which]
 
             while (key === undefined && possible.length > 0) {
                 key = possible.pop()
@@ -125,11 +125,10 @@ class Core {
             if (
                 typeof key === 'number' &&
                 (key === 115 || key === 83) &&
-                (e.ctrlKey || e.metaKey) &&
-                !e.altKey
+                (event.ctrlKey || event.metaKey) &&
+                !event.altKey
             ) {
-                const event = new CtrlSaveEvent(e)
-                event.dispatch()
+                dispatchEmsEvent('ems:ctrl-save', { parentEvent: event })
             }
         })
     }

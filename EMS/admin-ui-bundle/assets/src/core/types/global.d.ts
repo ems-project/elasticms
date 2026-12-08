@@ -11,10 +11,11 @@ declare global {
         'ems:change': CustomEvent<{ form: HTMLFormElement; input: HTMLElement }>
     }
     interface DocumentEventMap {
-        'ems:dom-added': CustomEvent<{ target: HTMLElement }>
         'ems:activity:start': CustomEvent<void>
         'ems:activity:stop': CustomEvent<void>
         'ems:activity:messages': EmsMessagesEvent
+        'ems:ctrl-save': CustomEvent<{ parentEvent: KeyboardEvent }>
+        'ems:dom-added': CustomEvent<{ target: HTMLElement }>
         'ems:notice': EmsMessagesEvent
         'ems:warning': EmsMessagesEvent
         'ems:error': EmsMessagesEvent

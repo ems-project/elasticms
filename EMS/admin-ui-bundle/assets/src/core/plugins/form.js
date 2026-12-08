@@ -1,6 +1,5 @@
 import $ from 'jquery'
 import ajaxRequest from '../components/ajaxRequest'
-import { EMS_CTRL_SAVE_EVENT } from '../events/ctrlSaveEvent'
 import { FormFailEvent } from '../events/formFailEvent'
 import { dispatchChangeEvent } from '../helpers/events'
 
@@ -44,7 +43,7 @@ class Form {
                 }
 
                 button.on('click', ajaxSave)
-                document.addEventListener(EMS_CTRL_SAVE_EVENT, (event) =>
+                document.addEventListener('ems:ctrl-save', (event) =>
                     ajaxSave(event.detail.parentEvent)
                 )
             })

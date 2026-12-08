@@ -2,8 +2,6 @@
 import $ from 'jquery'
 import ajaxRequest from './core/components/ajaxRequest'
 
-import { EMS_CTRL_SAVE_EVENT } from './core/events/ctrlSaveEvent'
-
 let waitingResponse = false
 let synch = true
 
@@ -232,7 +230,7 @@ window.onload = function () {
     updateCollectionLabel()
     const form = document.querySelector('form[name=revision]')
     form.addEventListener('ems:change', () => onChange())
-    document.addEventListener(EMS_CTRL_SAVE_EVENT, (event) => {
+    document.addEventListener('ems:ctrl-save', (event) => {
         event.detail.parentEvent.preventDefault()
         onChange(true)
     })

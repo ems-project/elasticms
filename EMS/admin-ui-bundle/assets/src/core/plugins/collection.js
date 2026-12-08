@@ -1,6 +1,5 @@
 import $ from 'jquery'
-import { AddedDomEvent } from '../events/addedDomEvent'
-import { dispatchChangeEvent } from '../helpers/events'
+import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
 import 'jquery-ui-bundle/jquery-ui.js'
 
 class Collection {
@@ -43,8 +42,7 @@ class Collection {
                     .children('.panel-body')
                     .children('.collection-panel-container')
                     .append(newForm)
-                const addedDomEvent = new AddedDomEvent(newForm.get(0))
-                addedDomEvent.dispatch()
+                dispatchEmsEvent('ems:dom-added', { target: newForm.get(0) })
 
                 dispatchChangeEvent(this)
             })

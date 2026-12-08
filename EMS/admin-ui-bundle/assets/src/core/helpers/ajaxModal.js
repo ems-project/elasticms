@@ -1,4 +1,4 @@
-import { AddedDomEvent } from '../events/addedDomEvent'
+import { dispatchEmsEvent } from './events'
 import { Modal } from 'bootstrap'
 import Promise from 'promise'
 
@@ -167,8 +167,7 @@ class AjaxModal {
             this.modal.querySelectorAll('input').forEach((input) => {
                 input.classList.add('ignore-ems-update')
             })
-            const event = new AddedDomEvent(this.modal)
-            event.dispatch()
+            dispatchEmsEvent('ems:dom-added', { target: this.modal })
         }
         if (Object.hasOwn(json, 'modalFooter')) {
             this.modal.querySelector('.ajax-modal-footer').innerHTML = json.modalFooter

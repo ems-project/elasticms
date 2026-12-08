@@ -1,6 +1,6 @@
 import $ from 'jquery'
 import FileUploader from '@elasticms/file-uploader'
-import { AddedDomEvent } from '../events/addedDomEvent'
+import { dispatchEmsEvent } from '../helpers/events'
 import PickFileFromServer from '../helpers/pickFileFromServer'
 import ajaxRequest from '../components/ajaxRequest'
 
@@ -113,8 +113,7 @@ class File {
             if (typeof template !== 'undefined') {
                 const subContainer = $(template.replace(/__name__/g, nextId++))
                 listTab.append(subContainer)
-                const event = new AddedDomEvent(subContainer.get(0))
-                event.dispatch()
+                dispatchEmsEvent('ems:dom-added', { target: subContainer.get(0) })
                 this.initFileUploader(files[i], subContainer)
             } else {
                 this.initFileUploader(files[i], container)

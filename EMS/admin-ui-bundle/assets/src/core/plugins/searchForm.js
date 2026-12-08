@@ -1,5 +1,5 @@
 import $ from 'jquery'
-import { AddedDomEvent } from '../events/addedDomEvent'
+import { dispatchEmsEvent } from '../helpers/events'
 
 class SearchForm {
     constructor() {
@@ -18,8 +18,7 @@ class SearchForm {
             $listFilters.data('index', index + 1)
 
             console.log(newForm.get(0))
-            const addedDomEvent = new AddedDomEvent(newForm.get(0))
-            addedDomEvent.dispatch()
+            dispatchEmsEvent('ems:dom-added', { target: newForm.get(0) })
             $listFilters.append(newForm)
         })
     }

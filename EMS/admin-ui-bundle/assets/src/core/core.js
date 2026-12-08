@@ -24,7 +24,6 @@ import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
 import Action from './components/action'
 
-import { EMS_ADDED_DOM_EVENT } from './events/addedDomEvent'
 import CtrlSaveEvent from './events/ctrlSaveEvent'
 import $ from 'jquery'
 import { initIcons } from './components/UI/Icons.ts'
@@ -58,7 +57,7 @@ class Core {
             new SymfonyCollection(),
             new WYSIWYG()
         ]
-        document.addEventListener(EMS_ADDED_DOM_EVENT, (event) => this.load(event.detail.target))
+        document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))
         this.coreReady()
     }
 

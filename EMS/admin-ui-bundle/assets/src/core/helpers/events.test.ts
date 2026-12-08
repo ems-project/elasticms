@@ -12,6 +12,18 @@ describe('dispatchEmsEvent', () => {
         expect(listener.mock.calls[0][0].detail).toEqual(['Saved'])
         document.removeEventListener('ems:notice', listener)
     })
+
+    it('dispatches on a given document', () => {
+        const doc = document.implementation.createHTMLDocument()
+        const listener = vi.fn()
+        doc.addEventListener('ems:dom-added', listener)
+        const target = doc.createElement('div')
+
+        dispatchEmsEvent('ems:dom-added', { target }, doc)
+
+        expect(listener).toHaveBeenCalledOnce()
+        expect(listener.mock.calls[0][0].detail).toEqual({ target })
+    })
 })
 
 describe('dispatchChangeEvent', () => {

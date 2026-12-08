@@ -3,9 +3,10 @@ type EventDetail<E> = E extends CustomEvent<infer D> ? D : never
 
 export function dispatchEmsEvent<K extends EmsEventName>(
     type: K,
-    detail: EventDetail<DocumentEventMap[K]>
+    detail: EventDetail<DocumentEventMap[K]>,
+    target: Document = document
 ): void {
-    document.dispatchEvent(new CustomEvent(type, { detail }))
+    target.dispatchEvent(new CustomEvent(type, { detail }))
 }
 
 export function dispatchChangeEvent(input: HTMLElement): void {

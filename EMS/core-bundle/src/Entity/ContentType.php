@@ -31,10 +31,8 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
 
     protected string $name = '';
 
-    /** @var string */
-    protected $pluralName;
-    /** @var string */
-    protected $singularName;
+    private ?string $pluralName = null;
+    private ?string $singularName = null;
     /** @var array<string, array<string,string>>|null */
     protected ?array $pluralNameTranslations;
     /** @var array<string, array<string,string>>|null */
@@ -328,10 +326,10 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
     public function getPluralTranslation(?UserInterface $user = null): Translation
     {
         if (!$user instanceof User) {
-            return new Translation($this->pluralName);
+            return new Translation($this->pluralName ?? $this->name);
         }
 
-        return Translations::fromArray($this->getPluralNameTranslations())->getTranslation($user->getLocales(), $this->pluralName);
+        return Translations::fromArray($this->getPluralNameTranslations())->getTranslation($user->getLocales(), $this->pluralName ?? $this->name);
     }
 
     /**
@@ -826,10 +824,10 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
     public function getSingularNameTranslation(?UserInterface $user = null): Translation
     {
         if (!$user instanceof User) {
-            return new Translation($this->singularName);
+            return new Translation($this->singularName ?? $this->name);
         }
 
-        return Translations::fromArray($this->getSingularNameTranslations())->getTranslation($user->getLocales(), $this->singularName);
+        return Translations::fromArray($this->getSingularNameTranslations())->getTranslation($user->getLocales(), $this->singularName ?? $this->name);
     }
 
     public function setSortOrder(?string $sortOrder): ContentType

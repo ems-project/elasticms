@@ -39,17 +39,14 @@ const mocks = vi.hoisted(() => {
             setModuleUrl: vi.fn()
         }
     }
-    const dispatch = vi.fn()
-    const ChangeEvent = vi.fn(function (this: { dispatch: typeof dispatch }) {
-        this.dispatch = dispatch
-    })
+    const dispatchChangeEvent = vi.fn()
     const aceFactory = () => ({ default: ace, ...ace })
 
-    return { ace, aceFactory, editors, keybindingMenu, dispatch, ChangeEvent }
+    return { ace, aceFactory, editors, keybindingMenu, dispatchChangeEvent }
 })
 
 vi.mock('ace-builds', () => mocks.aceFactory())
-vi.mock('../events/ChangeEvent', () => ({ ChangeEvent: mocks.ChangeEvent }))
+vi.mock('../helpers/events', () => ({ dispatchChangeEvent: mocks.dispatchChangeEvent }))
 
 describe('CodeEditor', () => {
     const load = async (html: string) => {
@@ -170,8 +167,7 @@ describe('CodeEditor', () => {
         editor.handlers.change()
 
         expect(input.value).toBe('new value')
-        expect(mocks.ChangeEvent).toHaveBeenCalledWith(input)
-        expect(mocks.dispatch).toHaveBeenCalled()
+        expect(mocks.dispatchChangeEvent).toHaveBeenCalledWith(input)
     })
 
     it('is read-only when the input is disabled', async () => {

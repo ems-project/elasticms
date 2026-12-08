@@ -1,6 +1,6 @@
 import $ from 'jquery'
 import { AddedDomEvent } from '../events/addedDomEvent'
-import { ChangeEvent } from '../events/ChangeEvent'
+import { dispatchChangeEvent } from '../helpers/events'
 import 'jquery-ui-bundle/jquery-ui.js'
 
 class Collection {
@@ -46,8 +46,7 @@ class Collection {
                 const addedDomEvent = new AddedDomEvent(newForm.get(0))
                 addedDomEvent.dispatch()
 
-                const changeEvent = new ChangeEvent(this)
-                changeEvent.dispatch()
+                dispatchChangeEvent(this)
             })
     }
 
@@ -62,8 +61,7 @@ class Collection {
                 panel.find('input._ems_internal_deleted').val('deleted')
                 panel.hide()
 
-                const event = new ChangeEvent(this)
-                event.dispatch()
+                dispatchChangeEvent(this)
             })
     }
 

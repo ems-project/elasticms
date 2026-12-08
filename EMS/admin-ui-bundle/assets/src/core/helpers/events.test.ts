@@ -1,0 +1,40 @@
+import { describe, expect, it, vi } from 'vitest'
+import { dispatchChangeEvent, dispatchEmsEvent } from './events'
+
+describe('dispatchEmsEvent', () => {
+    it('dispatches a custom event with detail on the document', () => {
+        const listener = vi.fn()
+        document.addEventListener('ems:notice', listener)
+
+        dispatchEmsEvent('ems:notice', ['Saved'])
+
+        expect(listener).toHaveBeenCalledOnce()
+        expect(listener.mock.calls[0][0].detail).toEqual(['Saved'])
+        document.removeEventListener('ems:notice', listener)
+    })
+})
+
+describe('dispatchChangeEvent', () => {
+    it('dispatches ems:change on the parent form', () => {
+        const form = document.createElement('form')
+        const input = document.createElement('input')
+        form.appendChild(input)
+        const listener = vi.fn()
+        form.addEventListener('ems:change', listener)
+
+        dispatchChangeEvent(input)
+
+        expect(listener).toHaveBeenCalledOnce()
+        expect(listener.mock.calls[0][0].detail).toEqual({ form, input })
+    })
+
+    it('does nothing without a parent form', () => {
+        const input = document.createElement('input')
+        const listener = vi.fn()
+        input.addEventListener('ems:change', listener)
+
+        dispatchChangeEvent(input)
+
+        expect(listener).not.toHaveBeenCalled()
+    })
+})

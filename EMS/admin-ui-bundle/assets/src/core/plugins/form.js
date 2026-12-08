@@ -1,8 +1,8 @@
 import $ from 'jquery'
 import ajaxRequest from '../components/ajaxRequest'
-import ChangeEvent from '../events/ChangeEvent'
 import { EMS_CTRL_SAVE_EVENT } from '../events/ctrlSaveEvent'
 import { FormFailEvent } from '../events/formFailEvent'
+import { dispatchChangeEvent } from '../helpers/events'
 
 class Form {
     load(target) {
@@ -60,8 +60,7 @@ class Form {
                 continue
             }
             inputs[i].addEventListener('keyup', function () {
-                const event = new ChangeEvent(inputs[i])
-                event.dispatch()
+                dispatchChangeEvent(inputs[i])
             })
         }
     }

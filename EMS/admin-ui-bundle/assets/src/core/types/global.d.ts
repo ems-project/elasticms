@@ -1,0 +1,23 @@
+import type JsonMenuNestedComponent from '../core/components/jsonMenuNestedComponent'
+
+type EmsMessagesEvent = CustomEvent<string[] | null>
+
+declare global {
+    interface Window {
+        jsonMenuNestedComponents: Record<string, JsonMenuNestedComponent>
+        EmsListeners: typeof EmsListeners
+    }
+    interface HTMLElementEventMap {
+        'ems:change': CustomEvent<{ form: HTMLFormElement; input: HTMLElement }>
+    }
+    interface DocumentEventMap {
+        'ems:dom-added': CustomEvent<{ target: HTMLElement }>
+        'ems:activity:start': CustomEvent<void>
+        'ems:activity:stop': CustomEvent<void>
+        'ems:activity:messages': EmsMessagesEvent
+        'ems:notice': EmsMessagesEvent
+        'ems:warning': EmsMessagesEvent
+        'ems:error': EmsMessagesEvent
+        'ems:out-of-sync': CustomEvent<void>
+    }
+}

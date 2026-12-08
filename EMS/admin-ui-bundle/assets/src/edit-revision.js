@@ -2,7 +2,6 @@
 import $ from 'jquery'
 import ajaxRequest from './core/components/ajaxRequest'
 
-import { EMS_CHANGE_EVENT } from './core/events/ChangeEvent'
 import { EMS_CTRL_SAVE_EVENT } from './core/events/ctrlSaveEvent'
 
 let waitingResponse = false
@@ -232,7 +231,7 @@ window.onload = function () {
     updateChoiceFieldTypes()
     updateCollectionLabel()
     const form = document.querySelector('form[name=revision]')
-    form.addEventListener(EMS_CHANGE_EVENT, () => onChange())
+    form.addEventListener('ems:change', () => onChange())
     document.addEventListener(EMS_CTRL_SAVE_EVENT, (event) => {
         event.detail.parentEvent.preventDefault()
         onChange(true)

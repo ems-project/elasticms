@@ -1,6 +1,6 @@
 import type { Ace } from 'ace-builds'
 import type { EmsModule } from '../types/emsModule'
-import { ChangeEvent } from '../events/ChangeEvent'
+import { dispatchChangeEvent } from '../helpers/events'
 import jsonWorkerUrl from 'ace-builds/src-noconflict/worker-json.js?url'
 
 type AceModule = typeof import('ace-builds')
@@ -79,7 +79,7 @@ export default class CodeEditor implements EmsModule {
         if (input) {
             editor.on('change', () => {
                 input.value = editor.getValue()
-                new ChangeEvent(input).dispatch()
+                dispatchChangeEvent(input)
             })
         }
 

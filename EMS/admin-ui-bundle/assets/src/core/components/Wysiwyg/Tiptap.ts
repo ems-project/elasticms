@@ -3,7 +3,7 @@ import tiptapIframeCss from '@css/core/components/_wysiwyg_tiptap_iframe.scss?in
 
 import { TiptapEditor } from '../Tiptap/Editor.ts'
 import { TiptapModule } from '../Tiptap/Types.ts'
-import ChangeEvent from '../../events/ChangeEvent.ts'
+import { dispatchChangeEvent } from '../../helpers/events'
 import IconSource from '@tabler/icons/outline/code.svg?raw'
 import IconSourceOff from '@tabler/icons/outline/code-off.svg?raw'
 import IconMaximize from '@tabler/icons/outline/arrows-maximize.svg?raw'
@@ -75,8 +75,7 @@ export default class Tiptap {
             this.textarea.value = tiptapEditor.getHTML()
 
             if (this.wysiwygOptions.inRevision) {
-                const changeEvent = new ChangeEvent(this.textarea)
-                changeEvent.dispatch()
+                dispatchChangeEvent(this.textarea)
             }
         })
     }

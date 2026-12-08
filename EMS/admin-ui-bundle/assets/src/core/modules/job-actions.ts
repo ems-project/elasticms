@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/emsModule'
+import type { EmsModule } from '../types/ems-module.ts'
 import ajaxRequest from '../components/ajaxRequest'
 
 const START_JOB_SELECTOR = '[data-start-job-url]'

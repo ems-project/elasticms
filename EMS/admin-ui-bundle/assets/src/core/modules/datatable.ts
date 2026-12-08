@@ -5,7 +5,7 @@ import type { Config } from 'datatables.net'
 import frenchLanguage from 'datatables.net-plugins/i18n/fr-FR.mjs'
 import dutchLanguage from 'datatables.net-plugins/i18n/nl-NL.mjs'
 import Core from '../core'
-import type { EmsModule } from '../types/emsModule'
+import type { EmsModule } from '../types/ems-module.ts'
 
 const languages: Record<string, Config['language']> = {
     fr: frenchLanguage,

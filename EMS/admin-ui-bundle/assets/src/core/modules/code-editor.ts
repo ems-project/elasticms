@@ -1,5 +1,5 @@
 import type { Ace } from 'ace-builds'
-import type { EmsModule } from '../types/emsModule'
+import type { EmsModule } from '../types/ems-module.ts'
 import { dispatchChangeEvent } from '../helpers/events'
 import jsonWorkerUrl from 'ace-builds/src-noconflict/worker-json.js?url'
 

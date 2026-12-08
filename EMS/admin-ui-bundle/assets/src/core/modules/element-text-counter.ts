@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/emsModule'
+import type { EmsModule } from '../types/ems-module.ts'
 
 const SELECTOR = '.text-counter[data-counter-label]'
 

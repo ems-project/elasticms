@@ -2,7 +2,7 @@ import $ from 'jquery'
 import Choices from 'choices.js'
 import { ChangeEvent } from '../events/ChangeEvent'
 import { luma } from './color'
-import { stripHtmlTags } from './text'
+import { stripHtmlTags } from './html'
 
 class ChoicePicker {
     constructor(element, config) {

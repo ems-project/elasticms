@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import ManagedAlias from './managedAlias.ts'
+import ManagedAlias from './managed-alias.ts'
 
 const MARKUP = `
     <form>

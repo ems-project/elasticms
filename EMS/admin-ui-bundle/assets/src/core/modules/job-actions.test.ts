@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import JobActions from './jobActions'
+import JobActions from './job-actions.ts'
 import ajaxRequest from '../components/ajaxRequest'
 
 vi.mock('../components/ajaxRequest', () => ({

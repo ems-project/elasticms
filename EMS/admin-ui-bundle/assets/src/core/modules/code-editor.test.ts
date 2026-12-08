@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import CodeEditor from './codeEditor'
+import CodeEditor from './code-editor.ts'
 
 const mocks = vi.hoisted(() => {
     const createEditor = () => {
@@ -213,7 +213,7 @@ describe('CodeEditor', () => {
     it('uses the module namespace when ace-builds has no default export', async () => {
         vi.resetModules()
         vi.doMock('ace-builds', () => ({ ...mocks.ace, default: undefined }))
-        const { default: CodeEditorWithoutDefault } = await import('./codeEditor')
+        const { default: CodeEditorWithoutDefault } = await import('./code-editor.ts')
 
         document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
         await new CodeEditorWithoutDefault().load(document)

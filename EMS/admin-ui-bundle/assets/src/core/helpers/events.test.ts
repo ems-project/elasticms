@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { dispatchChangeEvent, dispatchEmsEvent } from './events'
+import { dispatchChangeEvent, dispatchEmsElementEvent, dispatchEmsEvent } from './events'
 
 describe('dispatchEmsEvent', () => {
     it('dispatches a custom event with detail on the document', () => {
@@ -48,5 +48,19 @@ describe('dispatchChangeEvent', () => {
         dispatchChangeEvent(input)
 
         expect(listener).not.toHaveBeenCalled()
+    })
+})
+
+describe('dispatchEmsElementEvent', () => {
+    it('dispatches a custom event with detail on the element', () => {
+        const form = document.createElement('form')
+        const response = new Response()
+        const listener = vi.fn()
+        form.addEventListener('ems:form-fail', listener)
+
+        dispatchEmsElementEvent(form, 'ems:form-fail', { form, response })
+
+        expect(listener).toHaveBeenCalledOnce()
+        expect(listener.mock.calls[0][0].detail).toEqual({ form, response })
     })
 })

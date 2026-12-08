@@ -1,7 +1,6 @@
 import $ from 'jquery'
 import ajaxRequest from '../components/ajaxRequest'
-import { FormFailEvent } from '../events/formFailEvent'
-import { dispatchChangeEvent } from '../helpers/events'
+import { dispatchChangeEvent, dispatchEmsElementEvent } from '../helpers/events'
 
 class Form {
     load(target) {
@@ -37,8 +36,10 @@ class Form {
                             })
                         })
                         .fail(function (response) {
-                            const event = new FormFailEvent(form.get(0), response)
-                            event.dispatch()
+                            dispatchEmsElementEvent(form.get(0), 'ems:form-fail', {
+                                form: form.get(0),
+                                response
+                            })
                         })
                 }
 

@@ -9,6 +9,7 @@ declare global {
     }
     interface HTMLElementEventMap {
         'ems:change': CustomEvent<{ form: HTMLFormElement; input: HTMLElement }>
+        'ems:form-fail': CustomEvent<{ form: HTMLFormElement; response: Response }>
     }
     interface DocumentEventMap {
         'ems:activity:start': CustomEvent<void>

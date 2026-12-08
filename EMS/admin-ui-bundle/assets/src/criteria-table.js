@@ -1,6 +1,7 @@
 'use strict'
-import ChoicePicker from './core/helpers/choicePicker.js'
+
 import ajaxRequest from './core/components/ajaxRequest.js'
+import ChoicesSelect from './core/widgets/choices-select.ts'
 
 const form = document.querySelector('#criteria-form')
 
@@ -11,7 +12,7 @@ window.onload = function () {
         params.append('environment', form.dataset.environmentName ?? '')
         params.append('category', form.dataset.category ?? '')
 
-        new ChoicePicker(element, {
+        new ChoicesSelect(element, {
             dynamicLoading: true,
             searchApiUrl: form.dataset.apiSearch,
             searchParams: params,

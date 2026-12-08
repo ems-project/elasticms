@@ -1,8 +1,5 @@
-import ChoicePicker from '../helpers/choicePicker.js'
-
 class Select {
     load(target) {
-        this.choices(target)
         this.checkboxAll(target)
     }
 
@@ -20,13 +17,6 @@ class Select {
                     input.checked = checkboxesAll[i].checked
                 }
             })
-        }
-    }
-
-    choices(target) {
-        const elements = target.querySelectorAll('select.select2')
-        for (let i = 0; i < elements.length; ++i) {
-            new ChoicePicker(elements[i])
         }
     }
 }

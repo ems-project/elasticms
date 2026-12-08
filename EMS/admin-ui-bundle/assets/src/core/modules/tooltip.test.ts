@@ -3,7 +3,7 @@ import { Tooltip as BootstrapTooltip } from 'bootstrap'
 import Tooltip from './tooltip'
 
 vi.mock('bootstrap', () => ({
-    Tooltip: vi.fn(),
+    Tooltip: vi.fn()
 }))
 
 describe('Tooltip', () => {

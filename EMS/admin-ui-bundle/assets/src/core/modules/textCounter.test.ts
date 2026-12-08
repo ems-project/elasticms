@@ -20,7 +20,9 @@ describe('TextCounter', () => {
 
         module.load(document)
 
-        expect(document.querySelector<HTMLElement>('.text-counter')?.textContent).toBe('5 characters')
+        expect(document.querySelector<HTMLElement>('.text-counter')?.textContent).toBe(
+            '5 characters'
+        )
     })
 
     it('updates the counter on keyup', () => {
@@ -34,7 +36,9 @@ describe('TextCounter', () => {
         input.value = 'abcd'
         input.dispatchEvent(new KeyboardEvent('keyup'))
 
-        expect(document.querySelector<HTMLElement>('.text-counter')?.textContent).toBe('4 characters')
+        expect(document.querySelector<HTMLElement>('.text-counter')?.textContent).toBe(
+            '4 characters'
+        )
     })
 
     it('leaves counters without a matching input untouched and still initializes the others', () => {
@@ -62,7 +66,8 @@ describe('TextCounter', () => {
     })
 
     it('ignores counters without a data-counter-target', () => {
-        document.body.innerHTML = '<span id="notarget" class="text-counter" data-counter-label="{count} characters"></span>'
+        document.body.innerHTML =
+            '<span id="notarget" class="text-counter" data-counter-label="{count} characters"></span>'
 
         module.load(document)
 

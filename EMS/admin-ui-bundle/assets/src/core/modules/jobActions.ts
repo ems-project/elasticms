@@ -32,7 +32,9 @@ export default class JobActions implements EmsModule {
         target.querySelectorAll<HTMLAnchorElement>(REQUEST_JOB_SELECTOR).forEach((anchor) => {
             anchor.addEventListener('click', (event: Event) => {
                 event.preventDefault()
-                ajaxRequest.post(anchor.dataset.url).success((message: JobResponse) => this.logJob(message))
+                ajaxRequest
+                    .post(anchor.dataset.url)
+                    .success((message: JobResponse) => this.logJob(message))
             })
         })
     }

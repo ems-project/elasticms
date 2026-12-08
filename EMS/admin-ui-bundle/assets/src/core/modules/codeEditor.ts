@@ -37,7 +37,9 @@ export default class CodeEditor implements EmsModule {
             const [, type, name] = path.match(MODULE_PATH_PATTERN) as RegExpMatchArray
             const moduleName = `ace/${type}/${name}`
 
-            ace.config.setModuleLoader(moduleName, () => loader().then(() => ace.require(moduleName)))
+            ace.config.setModuleLoader(moduleName, () =>
+                loader().then(() => ace.require(moduleName))
+            )
         })
 
         ace.config.setModuleUrl('ace/mode/json_worker', jsonWorkerUrl)

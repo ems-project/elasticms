@@ -3,7 +3,7 @@ import JobActions from './jobActions'
 import ajaxRequest from '../components/ajaxRequest'
 
 vi.mock('../components/ajaxRequest', () => ({
-    default: { post: vi.fn() },
+    default: { post: vi.fn() }
 }))
 
 describe('JobActions', () => {
@@ -80,7 +80,9 @@ describe('JobActions', () => {
 
         const onSuccess = success.mock.calls[0][0]
 
-        expect(() => onSuccess({ jobId: '42', jobUrl: '/jobs/42/run', url: '/jobs/42' })).not.toThrow()
+        expect(() =>
+            onSuccess({ jobId: '42', jobUrl: '/jobs/42/run', url: '/jobs/42' })
+        ).not.toThrow()
         expect(ajaxRequest.post).toHaveBeenLastCalledWith('/jobs/42/run')
     })
 })

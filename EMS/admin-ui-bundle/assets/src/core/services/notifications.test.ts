@@ -13,7 +13,7 @@ const { toastShow, modalShow, Toast, Modal } = vi.hoisted(() => {
         }),
         Modal: vi.fn(function () {
             return { show: modalShow }
-        }),
+        })
     }
 })
 
@@ -46,7 +46,8 @@ describe('Notifications', () => {
 
     describe('init', () => {
         it('shows every existing toast', () => {
-            document.body.innerHTML = '<div class="toast" id="a"></div><div class="toast" id="b"></div>'
+            document.body.innerHTML =
+                '<div class="toast" id="a"></div><div class="toast" id="b"></div>'
 
             new Notifications().init()
 
@@ -80,7 +81,8 @@ describe('Notifications', () => {
         })
 
         it('appends activity messages with a plain-text title and updates the counter', () => {
-            document.body.innerHTML = '<ul id="activity-log"></ul><span id="activity-counter"></span>'
+            document.body.innerHTML =
+                '<ul id="activity-log"></ul><span id="activity-counter"></span>'
 
             dispatch('ems:activity:messages', ['<b>one</b>', 'two'])
 
@@ -92,7 +94,8 @@ describe('Notifications', () => {
         })
 
         it('ignores empty activity messages and a missing log', () => {
-            document.body.innerHTML = '<ul id="activity-log"></ul><span id="activity-counter"></span>'
+            document.body.innerHTML =
+                '<ul id="activity-log"></ul><span id="activity-counter"></span>'
 
             dispatch('ems:activity:messages', [])
             expect(document.querySelectorAll('ul#activity-log > li')).toHaveLength(0)
@@ -128,7 +131,7 @@ describe('Notifications', () => {
         it.each([
             ['ems:notice', 'bg-info', 'Notice', 'fa-info', true],
             ['ems:warning', 'bg-warning', 'Warning', 'fa-warning', true],
-            ['ems:error', 'bg-danger', 'Error', 'fa-ban', false],
+            ['ems:error', 'bg-danger', 'Error', 'fa-ban', false]
         ] as const)('renders %s as a toast', (type, level, title, icon, autohide) => {
             dispatch(type, ['first', 'second'])
 
@@ -138,7 +141,11 @@ describe('Notifications', () => {
             expect(toasts[0].querySelector('.toast-header')?.textContent).toContain(title)
             expect(toasts[0].querySelector('.icon')?.classList.contains(icon)).toBe(true)
             expect(toasts[1].querySelector('.toast-body')?.textContent).toContain('second')
-            expect(Toast).toHaveBeenCalledWith(toasts[0], { animation: true, autohide, delay: 5000 })
+            expect(Toast).toHaveBeenCalledWith(toasts[0], {
+                animation: true,
+                autohide,
+                delay: 5000
+            })
             expect(toastShow).toHaveBeenCalledTimes(2)
         })
 

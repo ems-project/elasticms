@@ -15,7 +15,8 @@ const MARKUP = `
     </form>
 `
 
-const getSelect = (): HTMLSelectElement => document.querySelector('#managed_alias_align_indexes') as HTMLSelectElement
+const getSelect = (): HTMLSelectElement =>
+    document.querySelector('#managed_alias_align_indexes') as HTMLSelectElement
 
 const getCheckbox = (value: string): HTMLInputElement =>
     document.querySelector(`input.align-index[value="${value}"]`) as HTMLInputElement
@@ -81,6 +82,8 @@ describe('ManagedAlias', () => {
         selects[1].value = 'alias-a'
         selects[1].dispatchEvent(new Event('change'))
 
-        expect(document.querySelectorAll<HTMLInputElement>('input.align-index')[3].checked).toBe(false)
+        expect(document.querySelectorAll<HTMLInputElement>('input.align-index')[3].checked).toBe(
+            false
+        )
     })
 })

@@ -104,19 +104,13 @@ describe('CodeEditor', () => {
         expect(mocks.ace.require).toHaveBeenCalledWith('ace/theme/chrome')
     })
 
-    it('registers the loaders only once per instance', async () => {
+    it('registers the loaders once when loads run concurrently', async () => {
         document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
         const codeEditor = new CodeEditor()
 
-        await codeEditor.load(document)
-        const calls = mocks.ace.config.setModuleLoader.mock.calls.length
+        await Promise.all([codeEditor.load(document), codeEditor.load(document)])
 
-        document.body.innerHTML = '<pre class="ems-code-editor"></pre>'
-        await codeEditor.load(document)
-
-        expect(mocks.ace.config.setModuleLoader).toHaveBeenCalledTimes(calls)
         expect(mocks.ace.config.setModuleUrl).toHaveBeenCalledTimes(1)
-        expect(mocks.ace.edit).toHaveBeenCalledTimes(2)
     })
 
     it('warns when a div container has no pre', async () => {

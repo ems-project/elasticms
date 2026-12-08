@@ -12,7 +12,7 @@ const loaders = import.meta.glob('/node_modules/ace-builds/src-noconflict/{mode,
 const MODULE_PATH_PATTERN = /\/(mode|theme|ext)-([^/]+)\.js$/
 
 export default class CodeEditor implements EmsModule {
-    private ace: AceModule | null = null
+    private acePromise: Promise<AceModule> | null = null
 
     public async load(target: Document | HTMLElement): Promise<void> {
         const containers = target.querySelectorAll<HTMLElement>(SELECTOR)
@@ -25,18 +25,17 @@ export default class CodeEditor implements EmsModule {
         containers.forEach((container) => this.init(ace, container))
     }
 
-    private async getAce(): Promise<AceModule> {
-        if (this.ace) {
-            return this.ace
-        }
+    private getAce(): Promise<AceModule> {
+        return (this.acePromise ??= this.initAce())
+    }
 
+    private async initAce(): Promise<AceModule> {
         const aceModule = await import('ace-builds')
         const ace = ((aceModule as { default?: AceModule }).default ?? aceModule) as AceModule
 
         Object.entries(loaders).forEach(([path, loader]) => {
             const [, type, name] = path.match(MODULE_PATH_PATTERN) as RegExpMatchArray
             const moduleName = `ace/${type}/${name}`
-
             ace.config.setModuleLoader(moduleName, () =>
                 loader().then(() => ace.require(moduleName))
             )
@@ -44,7 +43,7 @@ export default class CodeEditor implements EmsModule {
 
         ace.config.setModuleUrl('ace/mode/json_worker', jsonWorkerUrl)
 
-        return (this.ace = ace)
+        return ace
     }
 
     private init(ace: AceModule, container: HTMLElement): void {

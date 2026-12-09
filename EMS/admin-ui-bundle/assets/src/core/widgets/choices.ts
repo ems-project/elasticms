@@ -1,5 +1,5 @@
 import Choices from 'choices.js'
-import Sortable from 'sortablejs'
+import SortableWidget from './sortable'
 import type { InputChoice, Options } from 'choices.js'
 import { luma } from '../helpers/color'
 import { dispatchChangeEvent } from '../helpers/events'
@@ -132,9 +132,10 @@ export default class ChoicesWidget {
         const list = this.element.parentElement?.querySelector<HTMLElement>('div.choices__list')
         if (!list) return
 
-        Sortable.create(list, {
+        new SortableWidget(list, {
             draggable: '[data-item]',
-            forceFallback: true,
+            filter: '.choices__button',
+            preventOnFilter: false,
             onEnd: () => {
                 const order = Array.from(
                     list.querySelectorAll<HTMLElement>('[data-item]'),

@@ -1,10 +1,11 @@
+import type { SortableEvent } from 'sortablejs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchChangeEvent } from '../helpers/events'
-import Sortable from 'sortablejs'
 import ChoicesWidget from './choices'
+import SortableWidget from './sortable'
 
 vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
-vi.mock('sortablejs', () => ({ default: { create: vi.fn() } }))
+vi.mock('./sortable', () => ({ default: vi.fn() }))
 
 const render = (attributes = '', options = ''): HTMLSelectElement => {
     document.body.insertAdjacentHTML(
@@ -35,7 +36,7 @@ describe('ChoicesSelect', () => {
     beforeEach(() => {
         vi.stubGlobal('fetch', vi.fn())
         vi.mocked(dispatchChangeEvent).mockClear()
-        vi.mocked(Sortable.create).mockClear()
+        vi.mocked(SortableWidget).mockClear()
     })
 
     afterEach(() => {
@@ -296,7 +297,7 @@ describe('ChoicesSelect', () => {
     it('does not make the items sortable by default', () => {
         new ChoicesWidget(render('', '<option value="a" selected>Alice</option>'))
 
-        expect(Sortable.create).not.toHaveBeenCalled()
+        expect(SortableWidget).not.toHaveBeenCalled()
     })
 
     it('reorders the options when the items are sorted', () => {
@@ -309,13 +310,15 @@ describe('ChoicesSelect', () => {
         new ChoicesWidget(element)
 
         const list = items()[0].parentElement as HTMLElement
-        expect(Sortable.create).toHaveBeenCalledOnce()
-        const [[sortableList, options]] = vi.mocked(Sortable.create).mock.calls
+        expect(SortableWidget).toHaveBeenCalledOnce()
+        const [[sortableList, options]] = vi.mocked(SortableWidget).mock.calls
         expect(sortableList).toBe(list)
         expect(options?.draggable).toBe('[data-item]')
+        expect(options?.filter).toBe('.choices__button')
+        expect(options?.preventOnFilter).toBe(false)
 
         list.prepend(items()[2])
-        options?.onEnd?.({} as Sortable.SortableEvent)
+        options?.onEnd?.({} as SortableEvent)
 
         expect(Array.from(element.options, (option) => option.value)).toEqual(['c', 'a', 'b'])
         expect(dispatchChangeEvent).toHaveBeenCalledWith(element)
@@ -333,6 +336,6 @@ describe('ChoicesSelect', () => {
 
         new ChoicesWidget(element)
 
-        expect(Sortable.create).not.toHaveBeenCalled()
+        expect(SortableWidget).not.toHaveBeenCalled()
     })
 })

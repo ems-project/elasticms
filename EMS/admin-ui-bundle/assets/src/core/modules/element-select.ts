@@ -1,5 +1,5 @@
-import ChoicesWidget from '../widgets/choices'
 import type { EmsModule } from '../types/ems-module'
+import ChoicesWidget from '../widgets/choices'
 
 export default class Select implements EmsModule {
     load(target: Document | HTMLElement): void {

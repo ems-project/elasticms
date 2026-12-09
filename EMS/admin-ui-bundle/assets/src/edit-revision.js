@@ -42,8 +42,8 @@ function updateChoiceFieldTypes() {
                     const collectionLabelField = choice.data('collection-label-field')
 
                     collectionPanel
-                        .children('.panel-body')
-                        .children('.collection-panel-container')
+                        .find('.collection-panel-container')
+                        .first()
                         .children('.collection-item-panel')
                         .each(function () {
                             const collectionItem = $(this)

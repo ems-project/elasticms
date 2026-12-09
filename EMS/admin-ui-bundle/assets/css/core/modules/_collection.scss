@@ -1,0 +1,76 @@
+.collection-field > .card-body {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.collection-field > .card-body > .collection-panel,
+.collection-panel {
+  padding: 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-tertiary-bg);
+
+  > div:last-child {
+    margin-top: 1rem;
+  }
+
+  > .card-body {
+    padding: 0;
+  }
+
+  .collection-panel-container {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .collection-item-panel {
+    margin: 0;
+
+    > .card {
+      overflow: hidden;
+      background-color: var(--bs-body-bg);
+      border-color: var(--bs-border-color);
+      box-shadow: var(--bs-box-shadow-sm);
+    }
+  }
+}
+
+.collection-readonly-panel {
+  background-color: var(--bs-tertiary-bg);
+
+  .collection-readonly-item {
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+.collection-field > .card-body > .collection-panel {
+  padding: 0;
+  border: 0;
+}
+
+button.button-collapse::after,
+button.btn-collapse::after,
+button.button-collapse-all::before {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+
+button.button-collapse[aria-expanded="true"]::after,
+button.btn-collapse[aria-expanded="false"]::after {
+  content: "\f106";
+}
+
+button.button-collapse[aria-expanded="false"]::after,
+button.btn-collapse[aria-expanded="true"]::after {
+  content: "\f107";
+}
+
+button.button-collapse-all[aria-expanded="true"]::before {
+  content: "\f102";
+}
+
+button.button-collapse-all[aria-expanded="false"]::before {
+  content: "\f103";
+}

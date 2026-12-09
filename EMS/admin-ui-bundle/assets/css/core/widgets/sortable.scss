@@ -1,0 +1,30 @@
+.sortable-placeholder {
+  background: var(--bs-light-bg-subtle);
+  border: 1px dashed var(--bs-border-color);
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+.sortable-drag {
+  cursor: grabbing;
+  opacity: 1 !important;
+  box-shadow: var(--bs-box-shadow);
+}
+
+ul.sortable > li {
+  cursor: grab;
+}
+
+.choices__list--multiple {
+  .choices__item[data-item] {
+    cursor: grab;
+  }
+
+  .sortable-placeholder {
+    background: transparent !important;
+    border: 1px dashed var(--bs-border-color) !important;
+    color: transparent !important;
+  }
+}

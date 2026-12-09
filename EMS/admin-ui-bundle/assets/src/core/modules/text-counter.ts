@@ -2,7 +2,7 @@ import type { EmsModule } from '../types/ems-module.ts'
 
 const SELECTOR = '.text-counter[data-counter-label]'
 
-export default class ElementTextCounter implements EmsModule {
+export default class TextCounter implements EmsModule {
     public load(target: Document | HTMLElement): void {
         target.querySelectorAll<HTMLElement>(SELECTOR).forEach((span) => this.initCounter(span))
     }

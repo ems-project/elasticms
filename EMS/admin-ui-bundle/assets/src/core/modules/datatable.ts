@@ -1,7 +1,5 @@
-import $ from 'jquery'
-import 'datatables.net'
-import 'datatables.net-bs'
-import type { Config } from 'datatables.net'
+import DataTable from 'datatables.net-bs'
+import type { Config } from 'datatables.net-bs'
 import frenchLanguage from 'datatables.net-plugins/i18n/fr-FR.mjs'
 import dutchLanguage from 'datatables.net-plugins/i18n/nl-NL.mjs'
 import Core from '../core'
@@ -24,7 +22,7 @@ export default class Datatable implements EmsModule {
         const language = document.documentElement.lang.toLowerCase().split('-')[0]
         if (!options.language && languages[language]) options.language = languages[language]
 
-        const datatable = $(element).DataTable(options)
+        const datatable = new DataTable(element, options)
 
         const togglePaging = (): void => {
             const paging = element.closest('.dt-container')?.querySelector('.dt-paging')

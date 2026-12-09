@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ChoicesWidget from '../widgets/choices'
-import Select from './element-select'
+import Select from './select.ts'
 
 vi.mock('../widgets/choices', () => ({ default: vi.fn() }))
 

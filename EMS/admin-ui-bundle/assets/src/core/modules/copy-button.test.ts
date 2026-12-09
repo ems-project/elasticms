@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import ElementCopyButton from './element-copy-button.ts'
+import CopyButton from './copy-button.ts'
 
 describe('ElementCopyButton', () => {
-    let module: ElementCopyButton
+    let module: CopyButton
     let writeText: ReturnType<typeof vi.fn>
     let onError: Mock<(event: CustomEvent<string[]>) => void>
 
@@ -20,7 +20,7 @@ describe('ElementCopyButton', () => {
     const icon = () => document.querySelector('i')?.className
 
     beforeEach(() => {
-        module = new ElementCopyButton()
+        module = new CopyButton()
         writeText = vi.fn().mockResolvedValue(undefined)
         onError = vi.fn<(event: CustomEvent<string[]>) => void>()
         document.addEventListener('ems:error', onError)

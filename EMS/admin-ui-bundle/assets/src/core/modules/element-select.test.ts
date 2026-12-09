@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ChoicesSelect from '../widgets/choices-select'
+import ChoicesWidget from '../widgets/choices'
 import Select from './element-select'
 
-vi.mock('../widgets/choices-select', () => ({ default: vi.fn() }))
+vi.mock('../widgets/choices', () => ({ default: vi.fn() }))
 
-const pickedIds = (): string[] => vi.mocked(ChoicesSelect).mock.calls.map(([element]) => element.id)
+const pickedIds = (): string[] => vi.mocked(ChoicesWidget).mock.calls.map(([element]) => element.id)
 
 describe('Select', () => {
     afterEach(() => {
         document.body.innerHTML = ''
-        vi.mocked(ChoicesSelect).mockClear()
+        vi.mocked(ChoicesWidget).mockClear()
     })
 
     it('creates a choices select for object pickers and select2 selects in the target', () => {
@@ -40,6 +40,6 @@ describe('Select', () => {
 
         new Select().load(document)
 
-        expect(ChoicesSelect).not.toHaveBeenCalled()
+        expect(ChoicesWidget).not.toHaveBeenCalled()
     })
 })

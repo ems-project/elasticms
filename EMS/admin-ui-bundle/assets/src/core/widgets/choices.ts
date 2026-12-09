@@ -26,7 +26,7 @@ const property = (data: ChoiceFull, name: 'icon' | 'color'): string | null | und
     return data.element?.dataset[name] ?? custom?.[name]
 }
 
-export default class ChoicesSelect {
+export default class ChoicesWidget {
     readonly choices: Choices
 
     constructor(

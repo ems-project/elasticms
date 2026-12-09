@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchChangeEvent } from '../helpers/events'
 import Sortable from 'sortablejs'
-import ChoicesSelect from './choices-select'
+import ChoicesWidget from './choices'
 
 vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
 vi.mock('sortablejs', () => ({ default: { create: vi.fn() } }))
@@ -51,8 +51,8 @@ describe('ChoicesSelect', () => {
 
         const inputs = document.querySelectorAll<HTMLInputElement>('input.choices__input')
 
-        new ChoicesSelect(document.querySelectorAll('select')[0])
-        new ChoicesSelect(document.querySelectorAll('select')[1])
+        new ChoicesWidget(document.querySelectorAll('select')[0])
+        new ChoicesWidget(document.querySelectorAll('select')[1])
 
         const placeholders = Array.from(
             document.querySelectorAll<HTMLInputElement>('input.choices__input'),
@@ -70,7 +70,7 @@ describe('ChoicesSelect', () => {
              <option value="c" selected>Carol</option>`
         )
 
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         const [alice, bob, carol] = items()
         expect(alice.querySelector('i')?.className).toBe('fa fa-user')
@@ -88,7 +88,7 @@ describe('ChoicesSelect', () => {
             `<option value="a" selected>Alice</option>
              <option value="b" selected disabled>Bob</option>`
         )
-        const picker = new ChoicesSelect(element)
+        const picker = new ChoicesWidget(element)
 
         picker.choices.highlightAll()
 
@@ -99,7 +99,7 @@ describe('ChoicesSelect', () => {
     })
 
     it('renders an item that is highlighted when it is created', () => {
-        const picker = new ChoicesSelect(render())
+        const picker = new ChoicesWidget(render())
         const toElement = (html: string): HTMLElement => {
             const template = document.createElement('template')
             template.innerHTML = html.trim()
@@ -125,7 +125,7 @@ describe('ChoicesSelect', () => {
     })
 
     it('renders placeholder items', () => {
-        const picker = new ChoicesSelect(render())
+        const picker = new ChoicesWidget(render())
 
         picker.choices.setChoices(
             [{ value: 'x', label: 'Choose', placeholder: true, selected: true }],
@@ -139,7 +139,7 @@ describe('ChoicesSelect', () => {
 
     it('removes the choice when the remove button is clicked', () => {
         const element = render('', '<option value="a" selected>Alice</option>')
-        const picker = new ChoicesSelect(element)
+        const picker = new ChoicesWidget(element)
         const removeChoice = vi.spyOn(picker.choices, 'removeChoice')
 
         items()[0].querySelector('button')?.click()
@@ -154,7 +154,7 @@ describe('ChoicesSelect', () => {
              <option value="b" disabled>Bob</option>`
         )
 
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         const [alice, bob] = choiceElements()
         expect(alice.querySelector('i')?.className).toBe('fa fa-user')
@@ -171,14 +171,14 @@ describe('ChoicesSelect', () => {
             '<optgroup label="People"><option value="a">Alice</option></optgroup>'
         )
 
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         expect(choiceElements()[0].getAttribute('role')).toBe('treeitem')
     })
 
     it('dispatches an ems change event on change', () => {
         const element = render()
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         element.dispatchEvent(new Event('change'))
 
@@ -187,7 +187,7 @@ describe('ChoicesSelect', () => {
 
     it('does not search without dynamic loading', () => {
         const element = render()
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         search(element, 'alice')
 
@@ -203,7 +203,7 @@ describe('ChoicesSelect', () => {
             { id: 'user:1', text: 'Alice', icon: 'fa fa-user', color: '#000000' },
             { id: 'user:2', text: 'Bob' }
         ])
-        const picker = new ChoicesSelect(element)
+        const picker = new ChoicesWidget(element)
 
         search(element, '  ali ')
 
@@ -232,7 +232,7 @@ describe('ChoicesSelect', () => {
         const element = render('data-type="user"')
         respond([])
         const searchParams = new URLSearchParams({ extra: 'x' })
-        new ChoicesSelect(element, {
+        new ChoicesWidget(element, {
             type: 'page',
             dynamicLoading: true,
             searchApiUrl: '/custom',
@@ -253,7 +253,7 @@ describe('ChoicesSelect', () => {
     it('sends empty defaults and omits optional params', async () => {
         const element = render()
         respond([])
-        new ChoicesSelect(element, { dynamicLoading: true, searchApiUrl: '/api' })
+        new ChoicesWidget(element, { dynamicLoading: true, searchApiUrl: '/api' })
 
         search(element, 'a')
 
@@ -270,7 +270,7 @@ describe('ChoicesSelect', () => {
     it('clears the choices when the search has no results', async () => {
         const element = render('', '<option value="a">Alice</option>')
         respond([])
-        const picker = new ChoicesSelect(element, { dynamicLoading: true, searchApiUrl: '/api' })
+        const picker = new ChoicesWidget(element, { dynamicLoading: true, searchApiUrl: '/api' })
         const setChoices = vi.spyOn(picker.choices, 'setChoices')
 
         search(element, 'zzz')
@@ -284,7 +284,7 @@ describe('ChoicesSelect', () => {
         const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
         vi.mocked(fetch).mockRejectedValue(error)
         const element = render()
-        new ChoicesSelect(element, { dynamicLoading: true, searchApiUrl: '/api' })
+        new ChoicesWidget(element, { dynamicLoading: true, searchApiUrl: '/api' })
 
         search(element, 'a')
 
@@ -294,7 +294,7 @@ describe('ChoicesSelect', () => {
     })
 
     it('does not make the items sortable by default', () => {
-        new ChoicesSelect(render('', '<option value="a" selected>Alice</option>'))
+        new ChoicesWidget(render('', '<option value="a" selected>Alice</option>'))
 
         expect(Sortable.create).not.toHaveBeenCalled()
     })
@@ -306,7 +306,7 @@ describe('ChoicesSelect', () => {
              <option value="b" selected>Bob</option>
              <option value="c" selected>Carol</option>`
         )
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         const list = items()[0].parentElement as HTMLElement
         expect(Sortable.create).toHaveBeenCalledOnce()
@@ -331,7 +331,7 @@ describe('ChoicesSelect', () => {
             return selector === 'div.choices__list' ? null : querySelector.call(this, selector)
         })
 
-        new ChoicesSelect(element)
+        new ChoicesWidget(element)
 
         expect(Sortable.create).not.toHaveBeenCalled()
     })

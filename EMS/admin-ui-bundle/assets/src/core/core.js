@@ -10,7 +10,6 @@ import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
 import MediaLibrary from './plugins/mediaLibrary'
 import NestedSortable from './plugins/nestedSortables.ts'
-import Select from './plugins/select'
 import SymfonyCollection from './plugins/symfonyCollection'
 import WYSIWYG from './plugins/wysiwyg.ts'
 
@@ -45,7 +44,6 @@ class Core {
             new JsonMenuNested(),
             new MediaLibrary(),
             new NestedSortable(),
-            new Select(),
             new SymfonyCollection(),
             new WYSIWYG()
         ]

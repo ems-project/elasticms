@@ -1,67 +1,59 @@
 import Button from './plugins/button'
 import Choice from './plugins/choice'
 import Collection from './plugins/collection'
-import Datatable from './plugins/datatable'
 import Datetime from './plugins/datetime'
 import File from './plugins/file'
 import Form from './plugins/form'
 import Iframe from './plugins/iframe'
 import Image from './plugins/image'
-import Job from './plugins/job'
 import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
 import MediaLibrary from './plugins/mediaLibrary'
 import NestedSortable from './plugins/nestedSortables.ts'
 import ObjectPicker from './plugins/objectPicker'
-import SearchForm from './plugins/searchForm'
 import Select from './plugins/select'
 import SortableList from './plugins/sortableList'
 import SymfonyCollection from './plugins/symfonyCollection'
-import Text from './plugins/text'
-import Tooltip from './plugins/tooltip'
 import WYSIWYG from './plugins/wysiwyg.ts'
+
+import Notifications from './services/notifications'
 
 import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
 import Action from './components/action'
 
-import { EMS_ADDED_DOM_EVENT } from './events/addedDomEvent'
-import CtrlSaveEvent from './events/ctrlSaveEvent'
 import $ from 'jquery'
 import { initIcons } from './components/UI/Icons.ts'
+import { dispatchEmsEvent } from './helpers/events'
 
-const files = import.meta.glob('./modules/*.ts', { eager: true })
+const files = import.meta.glob(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true })
 const modules = Object.values(files).map((file) => new file.default())
 
 class Core {
     constructor() {
+        new Notifications().init()
         this._statusUpdateUrl = document.body.getAttribute('data-status-url')
         this._domListeners = [
             new Action(),
             new Button(),
             new Choice(),
             new Collection(),
-            new Datatable(),
             new Datetime(),
             new File(),
             new Form(),
             new Iframe(),
             new Image(),
-            new Job(),
             new JsonMenu(),
             new JsonMenuNested(),
             new MediaLibrary(),
             new NestedSortable(),
             new ObjectPicker(),
-            new SearchForm(),
             new Select(),
             new SortableList(),
             new SymfonyCollection(),
-            new Text(),
-            new Tooltip(),
             new WYSIWYG()
         ]
-        document.addEventListener(EMS_ADDED_DOM_EVENT, (event) => this.load(event.detail.target))
+        document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))
         this.coreReady()
     }
 
@@ -119,9 +111,9 @@ class Core {
     }
 
     initCtrlSaveEvent() {
-        $(document).keydown(function (e) {
+        $(document).keydown(function (event) {
             let key
-            const possible = [e.key, e.keyIdentifier, e.keyCode, e.which]
+            const possible = [event.key, event.keyIdentifier, event.keyCode, event.which]
 
             while (key === undefined && possible.length > 0) {
                 key = possible.pop()
@@ -129,11 +121,10 @@ class Core {
             if (
                 typeof key === 'number' &&
                 (key === 115 || key === 83) &&
-                (e.ctrlKey || e.metaKey) &&
-                !e.altKey
+                (event.ctrlKey || event.metaKey) &&
+                !event.altKey
             ) {
-                const event = new CtrlSaveEvent(e)
-                event.dispatch()
+                dispatchEmsEvent('ems:ctrl-save', { parentEvent: event })
             }
         })
     }

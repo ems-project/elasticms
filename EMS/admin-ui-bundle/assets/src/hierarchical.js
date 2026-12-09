@@ -1,6 +1,6 @@
 'use strict'
 import $ from 'jquery'
-import { AddedDomEvent } from './core/events/addedDomEvent'
+import { dispatchEmsEvent } from './core/helpers/events'
 
 $(document).ready(function () {
     const prototype = $('#hierarchical-row').data('hierarchical-item-url')
@@ -27,8 +27,7 @@ $(document).ready(function () {
                 $('#root-list').append(item)
                 const elements = item.get()
                 for (let i = 0; i < elements.length; ++i) {
-                    const event = new AddedDomEvent(elements[i])
-                    event.dispatch()
+                    dispatchEmsEvent('ems:dom-added', { target: elements[i] })
                 }
             })
         }

@@ -9,6 +9,7 @@ const componentChunks = ['MediaLibrary', 'Tiptap', 'UI', 'Wysiwyg']
 export default defineConfig({
     base: './',
     build: {
+        chunkSizeWarningLimit: 1700,
         manifest: true,
         outDir: '../public',
         sourcemap: false,
@@ -17,7 +18,10 @@ export default defineConfig({
         cssMinify: 'esbuild',
         rolldownOptions: {
             onwarn(warning, warn) {
-                if (warning.code === 'MODULE_LEVEL_DIRECTIVE' && warning.message.includes('ace-builds')) {
+                if (
+                    warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
+                    warning.message.includes('ace-builds')
+                ) {
                     return
                 }
 
@@ -46,8 +50,10 @@ export default defineConfig({
             }
         }
     },
-    css: {
-        devSourcemap: true
+    dev: {
+        sourcemap: {
+            css: true
+        }
     },
     plugins: [
         liveReload('../templates/**/*.twig'),

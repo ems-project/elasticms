@@ -1,5 +1,4 @@
-import { AddedDomEvent } from '../events/addedDomEvent'
-import { tooltipDataLinks } from './tooltip'
+import { dispatchEmsEvent } from './events'
 import { Modal } from 'bootstrap'
 import Promise from 'promise'
 
@@ -168,8 +167,7 @@ class AjaxModal {
             this.modal.querySelectorAll('input').forEach((input) => {
                 input.classList.add('ignore-ems-update')
             })
-            const event = new AddedDomEvent(this.modal)
-            event.dispatch()
+            dispatchEmsEvent('ems:dom-added', { target: this.modal })
         }
         if (Object.hasOwn(json, 'modalFooter')) {
             this.modal.querySelector('.ajax-modal-footer').innerHTML = json.modalFooter
@@ -200,8 +198,6 @@ class AjaxModal {
             })
             document.addEventListener('keydown', this.onKeyDown)
         }
-
-        tooltipDataLinks(this.modal)
 
         if (typeof callback === 'function') {
             callback(json, this.modal)

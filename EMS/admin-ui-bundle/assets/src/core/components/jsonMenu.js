@@ -1,5 +1,5 @@
 import $ from 'jquery'
-import { ChangeEvent } from '../events/ChangeEvent'
+import { dispatchChangeEvent } from '../helpers/events'
 import { v4 } from 'uuid'
 
 import '../librairies/nestedSortable'
@@ -94,8 +94,7 @@ export default class JsonMenu {
 
         const element = $('#' + uuid)
         this.addListeners(element)
-        const event = new ChangeEvent(document.getElementById(uuid))
-        event.dispatch()
+        dispatchChangeEvent(document.getElementById(uuid))
         this.relocate()
         this.setFocus(uuid)
     }

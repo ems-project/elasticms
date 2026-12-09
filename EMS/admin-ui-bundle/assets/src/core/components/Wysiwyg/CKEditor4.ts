@@ -1,4 +1,4 @@
-import ChangeEvent from '../../events/ChangeEvent.ts'
+import { dispatchChangeEvent } from '../../helpers/events'
 import { getWysiwygProfile, getWysiwygOptions, WysiwygProfile, WysiwygOptions } from './Wysiwyg.ts'
 
 declare let CKEDITOR: {
@@ -140,8 +140,7 @@ export default class CKEditor4 {
         } as CKEditorConfig)
         if (!this.element.classList.contains('ignore-ems-update')) {
             editor.on(opt.onChangeEvent ?? 'key', () => {
-                const changeEvent = new ChangeEvent(self.element)
-                changeEvent.dispatch()
+                dispatchChangeEvent(self.element)
             })
         }
 

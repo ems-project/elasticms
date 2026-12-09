@@ -1,5 +1,5 @@
 import { TempusDominus } from '@eonasdan/tempus-dominus'
-import ChangeEvent from '../events/ChangeEvent'
+import { dispatchChangeEvent } from '../helpers/events'
 
 class Datetime {
     load(target) {
@@ -123,8 +123,7 @@ class Datetime {
                 if (pickers[i].classList.contains('ignore-ems-update')) {
                     return
                 }
-                const event = new ChangeEvent(pickers[i])
-                event.dispatch()
+                dispatchChangeEvent(pickers[i])
             })
         }
     }

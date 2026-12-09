@@ -1,8 +1,8 @@
 import $ from 'jquery'
 import Choices from 'choices.js'
-import { ChangeEvent } from '../events/ChangeEvent'
 import { luma } from './color'
-import { stripHtmlTags } from './text'
+import { dispatchChangeEvent } from './events'
+import { stripHtmlTags } from './html'
 
 class ChoicePicker {
     constructor(element, config) {
@@ -88,8 +88,7 @@ class ChoicePicker {
         })
 
         element.addEventListener('change', (event) => {
-            const changeEvent = new ChangeEvent(event.target)
-            changeEvent.dispatch()
+            dispatchChangeEvent(event.target)
         })
 
         if (dynamicLoading) {
@@ -146,8 +145,7 @@ class ChoicePicker {
                     )
                     element.innerHTML = ''
                     options.forEach((option) => element.add(option))
-                    const changeEvent = new ChangeEvent(element)
-                    changeEvent.dispatch()
+                    dispatchChangeEvent(element)
                 }
             })
         }

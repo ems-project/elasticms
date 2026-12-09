@@ -3,7 +3,7 @@ import tiptapIframeCss from '@css/core/components/_wysiwyg_tiptap_iframe.scss?in
 
 import { TiptapEditor } from '../Tiptap/Editor.ts'
 import { TiptapModule } from '../Tiptap/Types.ts'
-import ChangeEvent from '../../events/ChangeEvent.ts'
+import { dispatchChangeEvent, dispatchEmsEvent } from '../../helpers/events'
 import IconSource from '@tabler/icons/outline/code.svg?raw'
 import IconSourceOff from '@tabler/icons/outline/code-off.svg?raw'
 import IconMaximize from '@tabler/icons/outline/arrows-maximize.svg?raw'
@@ -11,7 +11,6 @@ import IconMinimize from '@tabler/icons/outline/arrows-minimize.svg?raw'
 import { getWysiwygOptions, getWysiwygProfile, WysiwygOptions } from './Wysiwyg.ts'
 import { escapeHtml } from '../Tiptap/Helper.ts'
 import { html as beautifyHtml } from 'js-beautify'
-import { EMS_ADDED_DOM_EVENT } from '../../events/addedDomEvent'
 
 export default class Tiptap {
     textarea: HTMLTextAreaElement
@@ -75,8 +74,7 @@ export default class Tiptap {
             this.textarea.value = tiptapEditor.getHTML()
 
             if (this.wysiwygOptions.inRevision) {
-                const changeEvent = new ChangeEvent(this.textarea)
-                changeEvent.dispatch()
+                dispatchChangeEvent(this.textarea)
             }
         })
     }
@@ -185,9 +183,9 @@ export default class Tiptap {
                                         <pre>${escapeHtml(html)}</pre>
                                     </div>
                                 `
-                                document.dispatchEvent(
-                                    new CustomEvent(EMS_ADDED_DOM_EVENT, { detail: { target: this.sourceContainer } })
-                                )
+                                dispatchEmsEvent('ems:dom-added', {
+                                    target: this.sourceContainer
+                                })
                                 tiptapEditor.toolbar.setDisabled(true, ['Source', 'Maximize'])
                             } else {
                                 const hiddenInput = this.sourceContainer.querySelector('input')

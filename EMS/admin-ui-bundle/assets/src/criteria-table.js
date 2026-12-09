@@ -1,7 +1,6 @@
 'use strict'
 import ChoicePicker from './core/helpers/choicePicker.js'
 import ajaxRequest from './core/components/ajaxRequest.js'
-import notifications from './core/components/notifications.js'
 
 const form = document.querySelector('#criteria-form')
 
@@ -31,7 +30,7 @@ window.onload = function () {
                 criteriaField: form.dataset.criteriaField
             }
             ajaxRequest.post(form.dataset.addUrl, data).fail(function () {
-                notifications.outOfSync()
+                document.dispatchEvent(new CustomEvent('ems:out-of-sync'))
             })
         })
         element.addEventListener('removeItem', (event) => {
@@ -47,7 +46,7 @@ window.onload = function () {
                 criteriaField: form.dataset.criteriaField
             }
             ajaxRequest.post(form.dataset.removeUrl, data).fail(function () {
-                notifications.outOfSync()
+                document.dispatchEvent(new CustomEvent('ems:out-of-sync'))
             })
         })
     })

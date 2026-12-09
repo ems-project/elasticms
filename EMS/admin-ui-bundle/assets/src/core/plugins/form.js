@@ -1,15 +1,9 @@
 import $ from 'jquery'
 import ajaxRequest from '../components/ajaxRequest'
-import ChangeEvent from '../events/ChangeEvent'
-import DynamicForm from '../helpers/dynamic-form'
-import { EMS_CTRL_SAVE_EVENT } from '../events/ctrlSaveEvent'
-import { FormResponseEvent } from '../events/formResponseEvent'
-import { FormFailEvent } from '../events/formFailEvent'
+import { dispatchChangeEvent, dispatchEmsElementEvent } from '../helpers/events'
 
 class Form {
-    dynamicForms = []
     load(target) {
-        this.initDynamicForms(target)
         this.initAjaxSave(target)
         this.initFormChangeEvent(target)
     }
@@ -40,22 +34,17 @@ class Form {
                                     .parent()
                                     .addClass('has-error')
                             })
-
-                            if (undefined !== response.errors && response.errors.length > 0) {
-                                return
-                            }
-
-                            const event = new FormResponseEvent(form.get(0), response)
-                            event.dispatch()
                         })
                         .fail(function (response) {
-                            const event = new FormFailEvent(form.get(0), response)
-                            event.dispatch()
+                            dispatchEmsElementEvent(form.get(0), 'ems:form-fail', {
+                                form: form.get(0),
+                                response
+                            })
                         })
                 }
 
                 button.on('click', ajaxSave)
-                document.addEventListener(EMS_CTRL_SAVE_EVENT, (event) =>
+                document.addEventListener('ems:ctrl-save', (event) =>
                     ajaxSave(event.detail.parentEvent)
                 )
             })
@@ -71,16 +60,8 @@ class Form {
                 continue
             }
             inputs[i].addEventListener('keyup', function () {
-                const event = new ChangeEvent(inputs[i])
-                event.dispatch()
+                dispatchChangeEvent(inputs[i])
             })
-        }
-    }
-
-    initDynamicForms(target) {
-        const forms = target.querySelectorAll('form.dynamic-form')
-        for (let i = 0; i < forms.length; ++i) {
-            this.dynamicForms.push(new DynamicForm(forms[i]))
         }
     }
 }

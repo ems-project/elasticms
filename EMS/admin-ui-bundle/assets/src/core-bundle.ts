@@ -53,6 +53,6 @@ window.addEventListener('emsReady', async function () {
     observer.observe(document.body, { childList: true, subtree: true })
 })
 
-document.addEventListener('emsAddedDomEvent', function (e) {
+document.addEventListener('ems:dom-added', function (e) {
     new window.EmsListeners(e.detail.target)
 })

@@ -1,4 +1,4 @@
-import AddedDomEvent from '../events/addedDomEvent'
+import { dispatchEmsEvent } from '../helpers/events'
 
 export type DialogSize = 'xs' | 'sm' | 'md' | 'lg'
 
@@ -303,7 +303,7 @@ export class Dialog {
             this.close()
         } else {
             this.bindForm()
-            new AddedDomEvent(this.element).dispatch(this.options.doc)
+            dispatchEmsEvent('ems:dom-added', { target: this.element }, this.doc)
         }
     }
 

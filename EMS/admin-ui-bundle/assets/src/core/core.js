@@ -11,7 +11,6 @@ import JsonMenuNested from './plugins/jsonMenuNested'
 import MediaLibrary from './plugins/mediaLibrary'
 import NestedSortable from './plugins/nestedSortables.ts'
 import Select from './plugins/select'
-import SortableList from './plugins/sortableList'
 import SymfonyCollection from './plugins/symfonyCollection'
 import WYSIWYG from './plugins/wysiwyg.ts'
 
@@ -47,7 +46,6 @@ class Core {
             new MediaLibrary(),
             new NestedSortable(),
             new Select(),
-            new SortableList(),
             new SymfonyCollection(),
             new WYSIWYG()
         ]

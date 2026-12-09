@@ -28,13 +28,16 @@ const property = (data: ChoiceFull, name: 'icon' | 'color'): string | null | und
 
 export default class ChoicesWidget {
     readonly choices: Choices
+    private readonly placeholder: string
 
     constructor(
         private readonly element: HTMLSelectElement,
         private readonly config: ChoicesSelectConfig = {}
     ) {
+        this.placeholder = element.dataset.querySearchLabel ?? 'Search'
+
         this.choices = new Choices(element, {
-            placeholderValue: element.dataset.querySearchLabel ?? 'Search',
+            placeholderValue: this.placeholder,
             removeItemButton: true,
             allowHTML: true,
             removeItems: true,
@@ -47,6 +50,12 @@ export default class ChoicesWidget {
         })
 
         element.addEventListener('change', () => dispatchChangeEvent(element))
+
+        if (element.multiple) {
+            element.addEventListener('addItem', () => this.togglePlaceholder())
+            element.addEventListener('removeItem', () => this.togglePlaceholder())
+            this.togglePlaceholder()
+        }
 
         if (element.dataset.sortable) this.makeSortable()
 
@@ -126,6 +135,12 @@ export default class ChoicesWidget {
         } catch (error) {
             console.error('Error while retrieving data :', error)
         }
+    }
+
+    private togglePlaceholder(): void {
+        const hasValues = (this.choices.getValue(true) as string[]).length > 0
+        this.choices.input.placeholder = hasValues ? '' : this.placeholder
+        this.choices.input.setWidth()
     }
 
     private makeSortable(): void {

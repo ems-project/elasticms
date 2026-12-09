@@ -63,6 +63,18 @@ describe('ChoicesSelect', () => {
         expect(placeholders).toEqual(['Find', 'Search'])
     })
 
+    it('does not toggle the placeholder for a single select', () => {
+        document.body.insertAdjacentHTML('beforeend', '<select></select>')
+        const element = document.body.lastElementChild as HTMLSelectElement
+        const picker = new ChoicesWidget(element)
+        const setWidth = vi.spyOn(picker.choices.input, 'setWidth')
+
+        element.dispatchEvent(new Event('addItem'))
+        element.dispatchEvent(new Event('removeItem'))
+
+        expect(setWidth).not.toHaveBeenCalled()
+    })
+
     it('renders selected items with icon, contrasting color and remove button', () => {
         const element = render(
             '',

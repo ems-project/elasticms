@@ -606,21 +606,31 @@
 {% endblock %}
 
 {% block EMS_CoreBundle_Form_DataField_WysiwygFieldType %}
-    {% set doCompare = compare and dataField.rawData is not same as(compareRawData|emsco_get_string(dataField.fieldType.name)) %}
+    {% set doCompare = compare and dataField.rawData is not same as( compareRawData|emsco_get_string(dataField.fieldType.name) )  %}
     {% set color = not doCompare ? '' : not dataField.rawData ? 'bg-red' : not compareRawData|emsco_get_string(dataField.fieldType.name) ? 'bg-green' : 'bg-orange' %}
     <dl>
         <dt class="{{ color }}">
             {{ dataField.fieldType.translate('label', app.user) }} {% if emsco_is_super() %}({{ dataField.fieldType.name }}){% endif %}
             {{ component('ems_copy_button', {text: dataField.rawData}) }}
         </dt>
-        <dd>
-            <div class="card border">
+        <dd data-testid="field-value-{{ dataField.fieldType.name }}">
+            <div class="card">
                 {% set panelBody = emsco_diff_html(dataField.rawData, compare, dataField.fieldType.name, compareRawData) %}
-                <div class="{{ html_classes('card-body', {
-                    ("ems-styleset-#{dataField.fieldType.displayOptions.styles_set|default('default')}"): dataField.fieldType.displayOptions.styles_set_preview|default(false),
-                }) }}">
-                    {{ panelBody|raw }}
-                </div>
+                {% if dataField.rawData and dataField.fieldType.displayOptions.styles_set_preview|default(false) %}
+                    {% set displayOptions = dataField.fieldType.displayOptions %}
+                    {% set iframeUrl = path('emsco_wysiwyg_styleset_iframe', {
+                        'name': displayOptions.styles_set|default('default'),
+                        'language': dataField.formOptions.locale|default('en'),
+                        'emsLink': dataField.formOptions.referredEmsId|default(null),
+                        'field': dataField.fieldType.name,
+                        'fieldPath': dataField.fieldType.path
+                    }) %}
+                    <iframe src="{{ iframeUrl }}" class="styleset-preview panel-body" data-iframe-body="{{ panelBody|e('html_attr') }}"></iframe>
+                {% else %}
+                    <div class="card-body">
+                        {{ panelBody|raw }}
+                    </div>
+                {% endif %}
             </div>
         </dd>
     </dl>

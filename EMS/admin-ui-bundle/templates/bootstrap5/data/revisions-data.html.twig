@@ -17,10 +17,6 @@
     {%- if versionTo != 'now' -%}{%- set revisionColor = 'gray' -%}{%- endif -%}
 {% endif %}
 
-{%- block stylesheets %}
-    <link rel="stylesheet" href="{{ path('emsco_wysiwyg_styleset_all_prefixed_css') }}">
-{% endblock %}
-
 {% block title %}
     {{ 'title.revisions_of_content_type'|trans({
         contentType: revision.contentType.singularName,

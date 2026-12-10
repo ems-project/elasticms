@@ -1,3 +1,6 @@
+@import "@fortawesome/fontawesome-free/scss/functions";
+@import "@fortawesome/fontawesome-free/scss/variables";
+
 .collection-field > .card-body {
   background-color: var(--bs-tertiary-bg);
 }
@@ -53,24 +56,24 @@
 button.button-collapse::after,
 button.btn-collapse::after,
 button.button-collapse-all::before {
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
+  font-family: $fa-style-family;
+  font-weight: $fa-style;
 }
 
 button.button-collapse[aria-expanded="true"]::after,
 button.btn-collapse[aria-expanded="false"]::after {
-  content: "\f106";
+  content: $fa-var-angle-up;
 }
 
 button.button-collapse[aria-expanded="false"]::after,
 button.btn-collapse[aria-expanded="true"]::after {
-  content: "\f107";
+  content: $fa-var-angle-down;
 }
 
 button.button-collapse-all[aria-expanded="true"]::before {
-  content: "\f102";
+  content: $fa-var-angle-double-up;
 }
 
 button.button-collapse-all[aria-expanded="false"]::before {
-  content: "\f103";
+  content: $fa-var-angle-double-down;
 }

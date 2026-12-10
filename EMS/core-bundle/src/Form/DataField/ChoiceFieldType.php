@@ -70,19 +70,6 @@ class ChoiceFieldType extends DataFieldType
     }
 
     /**
-     * @return array<string, string>
-     */
-    public function choiceAttr(mixed $choiceValue, mixed $key, mixed $value): array
-    {
-        $out = [];
-        if (null !== $this->fakeIndex && \is_int($choiceValue) && $choiceValue >= $this->fakeIndex) {
-            $out['class'] = 'input-to-hide';
-        }
-
-        return $out;
-    }
-
-    /**
      * @param FormBuilderInterface<mixed> $builder
      * @param array<string, mixed>        $options
      */
@@ -102,7 +89,6 @@ class ChoiceFieldType extends DataFieldType
             'multiple' => $options['multiple'],
             'expanded' => $options['expanded'],
             'placeholder' => $options['placeholder'] ?? '',
-            'choice_attr' => $this->choiceAttr(...),
         ]);
     }
 

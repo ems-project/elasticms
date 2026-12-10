@@ -22,8 +22,6 @@ use function Symfony\Component\Translation\t;
 
 class ChoiceFieldType extends DataFieldType
 {
-    private ?int $fakeIndex = null;
-
     #[\Override]
     public function generateMcpSchema(FieldType $fieldType, callable $buildObjectSchema, bool $isOutputSchema = false): array
     {

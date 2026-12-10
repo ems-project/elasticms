@@ -1,6 +1,5 @@
 import Button from './plugins/button'
 import Choice from './plugins/choice'
-import Collection from './plugins/collection'
 import Datetime from './plugins/datetime'
 import File from './plugins/file'
 import Form from './plugins/form'
@@ -34,7 +33,6 @@ class Core {
             new Action(),
             new Button(),
             new Choice(),
-            new Collection(),
             new Datetime(),
             new File(),
             new Form(),

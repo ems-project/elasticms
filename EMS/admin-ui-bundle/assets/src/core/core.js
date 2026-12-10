@@ -9,7 +9,6 @@ import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
 import MediaLibrary from './plugins/mediaLibrary'
 import NestedSortable from './plugins/nestedSortables.ts'
-import SymfonyCollection from './plugins/symfonyCollection'
 
 import Notifications from './services/notifications'
 
@@ -40,8 +39,7 @@ class Core {
             new JsonMenu(),
             new JsonMenuNested(),
             new MediaLibrary(),
-            new NestedSortable(),
-            new SymfonyCollection(),
+            new NestedSortable()
         ]
         document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))
         this.coreReady()

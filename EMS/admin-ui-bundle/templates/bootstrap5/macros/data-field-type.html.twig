@@ -227,73 +227,66 @@
     {% set compareCollectionRawData = (attribute(compareRawData, dataField.fieldType.name) is defined ? attribute(compareRawData, dataField.fieldType.name) : null) %}
     {% set diffCount = dataField.getChildren|length - compareCollectionRawData|length %}
 
-    <div class="card border {% if collapsible %}collapsible-collection{% endif %}">
-        <div class="card-heading">
-            <h3 class="card-title">
+    <div class="card border collection-field{% if collapsible %} collapsible-collection{% endif %}">
+        <div class="card-header d-flex align-items-center gap-2">
+            <h3 class="card-title flex-grow-1 mb-0">
                 {% if dataField.fieldType.displayOptions.icon is defined %}
                     <i class="{{ dataField.fieldType.displayOptions.icon }}"></i>
                 {% endif %}
                 {{ dataField.fieldType.translate('label', app.user) }}
                 {% if emsco_is_super() %}({{ dataField.fieldType.name }}){% endif %}
-                {% if collapsible %}
-                    <div class="float-end">
-                        <div class="btn-group toggle-group" role="group">
-                            <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse"></button>
-                            <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse-all"></button>
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>
-                {% endif %}
             </h3>
-            {% if compare %}
-                {% if diffCount < 0 %}
-                    <del class="text-red">{{ 'message.collection_removed_items'|trans({count: -diffCount}) }}</del>
-                {% elseif diffCount > 0 %}
-                    <ins class="text-green">{{ 'message.collection_added_items'|trans({count: diffCount}) }}</ins>
-                {% endif %}
+            {% if collapsible %}
+                <div class="btn-group toggle-group ms-auto" role="group">
+                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"></button>
+                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"></button>
+                </div>
             {% endif %}
         </div>
-        <div class="card-body {% if collapsible %}collapse{% endif %}">
-            {% for idx, rawChild in dataField.rawData %}
-                {% set child = dataField.getChildren[loop.index0] %}
-                {% set subpath = path|merge([loop.index0]) %}
-                <div class="{% if dataField.fieldType.displayOptions.itemBootstrapClass is defined and dataField.fieldType.displayOptions.itemBootstrapClass %}{{ dataField.fieldType.displayOptions.itemBootstrapClass }}{% else %}col-md-12{% endif %}">
-                    <div class="card border">
-                        <div class="card-heading">
-                            <h3 class="card-title">
-                                {% if dataField.fieldType.displayOptions.icon is defined %}
-                                    <i class="{{ dataField.fieldType.displayOptions.icon }}"></i>
-                                {% endif %}
-                                {% if dataField.fieldType.displayOptions.singularLabel is defined %}
-                                    {{ dataField.fieldType.displayOptions.singularLabel }}
-                                {% endif %}
-                                #{{ idx + 1 }}
-
-                                {% if collapsible %}
-                                    <div class="float-end">
-                                        <div class="btn-group" role="group">
-                                            <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse"></button>
-                                        </div>
-                                    </div>
-                                    <div class="clearfix"></div>
-                                {% endif %}
-                            </h3>
-                        </div>
-                        <div class="card-body container-fluid {% if collapsible %}collapse{% endif %}">
-                            <div class="row">
-                                {% for grandchild in child.getChildren %}
-                                    <div class="{% if grandchild.fieldType.displayOptions.class is defined and grandchild.fieldType.displayOptions.class %}{{ grandchild.fieldType.displayOptions.class }}{% else %}col-md-12{% endif %}">
-                                        {{ _self.renderDataFieldBlock(grandchild, source, compare, (attribute(compareCollectionRawData, idx) is defined ? attribute(compareCollectionRawData, idx) : null), '', subpath, locale) }}
-                                    </div>
-                                    {% if grandchild.fieldType.displayOptions.lastOfRow is defined and grandchild.fieldType.displayOptions.lastOfRow %}
-                                        <div class="clearfix"></div>
+        <div class="card-body collection-readonly-panel{% if collapsible %} collapse{% endif %}">
+            {% if compare %}
+                {% if diffCount < 0 %}
+                    <p class="mb-3"><del class="text-red">{{ 'message.collection_removed_items'|trans({count: -diffCount}) }}</del></p>
+                {% elseif diffCount > 0 %}
+                    <p class="mb-3"><ins class="text-green">{{ 'message.collection_added_items'|trans({count: diffCount}) }}</ins></p>
+                {% endif %}
+            {% endif %}
+            <div class="row g-3">
+                {% for idx, rawChild in dataField.rawData %}
+                    {% set child = dataField.getChildren[loop.index0] %}
+                    {% set subpath = path|merge([loop.index0]) %}
+                    <div class="{{ dataField.fieldType.displayOptions.itemBootstrapClass|default('col-md-12') }}">
+                        <div class="card border collection-readonly-item">
+                            <div class="card-header d-flex align-items-center gap-2">
+                                <h4 class="card-title flex-grow-1 mb-0">
+                                    {% if dataField.fieldType.displayOptions.icon is defined %}
+                                        <i class="{{ dataField.fieldType.displayOptions.icon }}"></i>
                                     {% endif %}
-                                {% endfor %}
+                                    {% if dataField.fieldType.displayOptions.singularLabel is defined %}
+                                        {{ dataField.fieldType.displayOptions.singularLabel }}
+                                    {% endif %}
+                                    #{{ idx + 1 }}
+                                </h4>
+                                {% if collapsible %}
+                                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse ms-auto"></button>
+                                {% endif %}
+                            </div>
+                            <div class="card-body{% if collapsible %} collapse{% endif %}">
+                                <div class="row">
+                                    {% for grandchild in child.getChildren %}
+                                        <div class="{{ grandchild.fieldType.displayOptions.class|default('col-md-12') }}">
+                                            {{ _self.renderDataFieldBlock(grandchild, source, compare, (attribute(compareCollectionRawData, idx) is defined ? attribute(compareCollectionRawData, idx) : null), '', subpath, locale) }}
+                                        </div>
+                                        {% if grandchild.fieldType.displayOptions.lastOfRow|default(false) %}
+                                            <div class="w-100"></div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
         </div>
     </div>
     {{ _self.messages(dataField) }}

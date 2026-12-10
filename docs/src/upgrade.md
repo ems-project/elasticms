@@ -9,6 +9,8 @@ outline: [2, 2]
 
 ## 7.4
 
+- BC: ChoiceFieldType options `collection_label_field` & `linked_collection` have been removed.
+
 ### `ems:admin:backup` exports assets
 
 The `ems:admin:backup` command now exports assets in addition to configurations and documents.

@@ -1,9 +1,10 @@
 {% use 'bootstrap_5_layout.html.twig' %}
+{% use '@EMSAdminUI/bootstrap5/form/collection.html.twig' %}
 {% trans_default_domain 'emsco-core' %}
 
 {%- block form_row -%}
-    {%- if 'col-' not in row_attr.class|default('') -%}
-        {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' col-md-' ~ col|default(12))|trim}) -%}
+    {%- if col and 'col-' not in row_attr.class|default('') -%}
+        {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' col-md-' ~ col)|trim}) -%}
     {%- endif -%}
     {{- parent() -}}
 {%- endblock form_row -%}
@@ -367,28 +368,6 @@
 
 {% block holder_label -%}{%- endblock holder_label %}
 
-{% block collectionfieldtype_label -%}
-    {% if data.fieldType.displayOptions.label is defined %}
-        {% if data.fieldType.displayOptions.icon is defined %}
-            <i class="{{ data.fieldType.displayOptions.icon }}"></i>&nbsp;
-        {% endif %}
-        <label>{{ data.fieldType.displayOptions.label }}</label>
-    {% endif %}
-{%- endblock collectionfieldtype_label %}
-
-{%- block collectionitemtype_label -%}
-    {% if form.parent.vars.icon is defined %}<i class="{{ form.parent.vars.icon }}"></i>&nbsp;{% endif %}
-    <label>
-        {{- form.parent.vars.singularLabel }} #
-        {%- if name matches '/^\\d+$/' -%}
-            {{- name|number_format + 1 -}}
-        {%- else -%}{# placeholder for the prototype #}
-            {{- form.vars.label -}}
-        {%- endif -%}
-        <span class="collection-label-field"></span>
-    </label>
-{%- endblock collectionitemtype_label -%}
-
 {# Rows #}
 {% block bouttongroup_row -%}
 <div class="btn-group">
@@ -576,100 +555,6 @@
         {% endfor %}
     </div>
 {%- endblock tabsfieldtype_widget %}
-
-{% block collectionfieldtype_widget -%}
-    <div class="collection-panel"
-         data-name="{{ form.vars.name }}"
-         data-id="{{ form.vars.id }}"
-         data-label-field="{{ form.vars.labelField|e('html_attr') }}"
-         data-prototype-label="{{ form.vars.prototype.vars.label|e('html_attr') }}"
-         data-prototype-name="{{ form.vars.prototype.vars.name|e('html_attr') }}"
-         data-prototype="{{ form_row(form.vars.prototype)|e('html_attr') }}"
-        {% if (form|last).vars is defined %}
-            data-index="{{ (form|last).vars.name + 1 }}"
-        {% else %}
-            data-index="0"
-        {% endif %}>
-        {% set tempId = form.vars.name ~ '_' ~ random() %}
-        <div class="card-body{% if form.vars.sortable %} ems-sortable{% endif %}">
-            {{- form_widget(form, {attr: {class: 'collection-panel-container'}}) -}}
-        </div>
-        <div>
-              <div class="btn-group">
-                  {% if not form.vars.disabled %}
-                    <a href="#" class="btn btn-primary add-content-button  btn-sm"><i class="fa fa-plus"></i> {{ 'action.add'|trans({}, 'emsco-core') }}</a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-{%- endblock collectionfieldtype_widget %}
-
-{% block collectionfieldtype_row -%}
-    {% set collapsible = form.vars.data.fieldType.displayOptions.collapsible|default(false) %}
-{# <div class="form-group{% if class %} {{ class }}{% else %} col-xs-12 {% endif %}{% if (not compound or force_error|default(false)) and not valid %} has-error{% endif %}"> #}
-    <div class="card card-default {% if collapsible %}collapsible-collection{% endif %}">
-        <div class="card-heading">
-              {{- form_label(form) -}}
-
-            {% if collapsible %}
-                <div class="float-end">
-                    <div class="btn-group toggle-group" role="group">
-                        <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse"></button>
-                        <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse-all"></button>
-                    </div>
-                </div>
-                <div class="clearfix"></div>
-            {% endif %}
-
-          </div>
-          <div  class="card-body {% if collapsible %}collapse{% endif %}">
-            {{- form_widget(form) -}}
-        </div>
-        {{- form_errors(form) -}}
-    </div>
-{# </div> #}
-{% endblock collectionfieldtype_row %}
-
-{% block collectionitemtype_row -%}
-{% set collapsible = form.parent.vars.data.fieldType.displayOptions.collapsible|default(false) %}
-
-<div data-index="{{ form.vars.name }}" data-id="{{ form.vars.id }}" class="form-group collection-item-panel{% if form.parent.vars.itemBootstrapClass %} {{ form.parent.vars.itemBootstrapClass }}{% else %} col-xs-12 {% endif %}{% if (not compound or force_error|default(false)) and not valid %} has-error{% endif %}">
-    <div class="card card-default">
-        <div class="card-heading ems-handle">
-            {{ form_label(form) }}
-              <div class="btn-group float-end">
-                <button type="button" class="btn btn-danger btn-sm remove-content-button">
-                    <span class="fa fa-trash"></span>&nbsp;{{ 'action.remove'|trans({}, 'emsco-core') }}
-                </button>
-                {% if collapsible %}
-                    <div class="float-end">
-                        <div class="btn-group toggle-group" role="group">
-                            <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse"></button>
-                            <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-sm button-collapse-all"></button>
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>
-                {% endif %}
-            </div>
-          </div>
-
-          <div class="card-body {% if collapsible %}collapse{% endif %}">
-              <div class="row">
-              {% for child in form.iterator|filter(c => c.vars.name not in ['_ems_internal_deleted']) %}
-                <div class="{% if child.vars.data.fieldType.options.displayOptions.class is defined %}{{ child.vars.data.fieldType.options.displayOptions.class }}{% endif %}">
-                    {{- form_row(child) -}}
-                </div>
-                {% if child.vars.lastOfRow is defined and child.vars.lastOfRow %}
-                    <div class="clearfix"></div>
-                {% endif %}
-            {% endfor %}
-            </div>
-          </div>
-      {{- form_errors(form) -}}
-    </div>
-    {{ form_row(form._ems_internal_deleted) }}
-</div>
-{% endblock collectionitemtype_row %}
 
 {% block form_field_type_row %}
     {% for child in form.iterator %}

@@ -1,23 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { showModal, showToast } from '../adapters/bootstrap'
 import Notifications from './notifications'
 
-const { toastShow, modalShow, Toast, Modal } = vi.hoisted(() => {
-    const toastShow = vi.fn()
-    const modalShow = vi.fn()
-
-    return {
-        toastShow,
-        modalShow,
-        Toast: vi.fn(function () {
-            return { show: toastShow }
-        }),
-        Modal: vi.fn(function () {
-            return { show: modalShow }
-        })
-    }
-})
-
-vi.mock('bootstrap', () => ({ Toast, Modal }))
+vi.mock('../adapters/bootstrap', () => ({ showToast: vi.fn(), showModal: vi.fn() }))
 
 describe('Notifications', () => {
     let registered: Array<[string, EventListener]>
@@ -51,8 +36,7 @@ describe('Notifications', () => {
 
             new Notifications().init()
 
-            expect(Toast).toHaveBeenCalledTimes(2)
-            expect(toastShow).toHaveBeenCalledTimes(2)
+            expect(showToast).toHaveBeenCalledTimes(2)
         })
     })
 
@@ -141,12 +125,12 @@ describe('Notifications', () => {
             expect(toasts[0].querySelector('.toast-header')?.textContent).toContain(title)
             expect(toasts[0].querySelector('.icon')?.classList.contains(icon)).toBe(true)
             expect(toasts[1].querySelector('.toast-body')?.textContent).toContain('second')
-            expect(Toast).toHaveBeenCalledWith(toasts[0], {
+            expect(showToast).toHaveBeenCalledWith(toasts[0], {
                 animation: true,
                 autohide,
                 delay: 5000
             })
-            expect(toastShow).toHaveBeenCalledTimes(2)
+            expect(showToast).toHaveBeenCalledTimes(2)
         })
 
         it('does nothing without a toaster element', () => {
@@ -154,13 +138,13 @@ describe('Notifications', () => {
 
             dispatch('ems:error', ['message'])
 
-            expect(Toast).not.toHaveBeenCalled()
+            expect(showToast).not.toHaveBeenCalled()
         })
 
         it('ignores toast events whose detail is not an array', () => {
             dispatch('ems:notice')
 
-            expect(Toast).not.toHaveBeenCalled()
+            expect(showToast).not.toHaveBeenCalled()
             expect(document.querySelectorAll('#toaster > .toast')).toHaveLength(0)
         })
     })
@@ -172,14 +156,14 @@ describe('Notifications', () => {
 
             dispatch('ems:out-of-sync')
 
-            expect(Modal).toHaveBeenCalledWith(modal, { keyboard: false, backdrop: 'static' })
-            expect(modalShow).toHaveBeenCalledTimes(1)
+            expect(showModal).toHaveBeenCalledWith(modal, { keyboard: false, backdrop: 'static' })
+            expect(showModal).toHaveBeenCalledTimes(1)
         })
 
         it('does nothing when the modal is absent', () => {
             dispatch('ems:out-of-sync')
 
-            expect(Modal).not.toHaveBeenCalled()
+            expect(showModal).not.toHaveBeenCalled()
         })
     })
 })

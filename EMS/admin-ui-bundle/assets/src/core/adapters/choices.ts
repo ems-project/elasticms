@@ -1,11 +1,11 @@
 import Choices from 'choices.js'
-import SortableWidget from './sortable'
+import SortableAdapter from './sortable'
 import type { InputChoice, Options } from 'choices.js'
 import { luma } from '../helpers/color'
 import { dispatchChangeEvent } from '../helpers/events'
 import { stripHtmlTags } from '../helpers/html'
 
-export interface ChoicesSelectConfig {
+export interface ChoicesConfig {
     type?: string
     dynamicLoading?: boolean
     searchApiUrl?: string
@@ -26,13 +26,13 @@ const property = (data: ChoiceFull, name: 'icon' | 'color'): string | null | und
     return data.element?.dataset[name] ?? custom?.[name]
 }
 
-export default class ChoicesWidget {
+export default class ChoicesAdapter {
     readonly choices: Choices
     private readonly placeholder: string
 
     constructor(
         private readonly element: HTMLSelectElement,
-        private readonly config: ChoicesSelectConfig = {}
+        private readonly config: ChoicesConfig = {}
     ) {
         this.placeholder = element.dataset.querySearchLabel ?? 'Search'
 
@@ -147,7 +147,7 @@ export default class ChoicesWidget {
         const list = this.element.parentElement?.querySelector<HTMLElement>('div.choices__list')
         if (!list) return
 
-        new SortableWidget(list, {
+        new SortableAdapter(list, {
             draggable: '[data-item]',
             filter: '.choices__button',
             preventOnFilter: false,

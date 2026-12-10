@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Tooltip as BootstrapTooltip } from 'bootstrap'
+import { createTooltip } from '../adapters/bootstrap'
 import Tooltip from './tooltip'
 
-vi.mock('bootstrap', () => ({
-    Tooltip: vi.fn()
-}))
+vi.mock('../adapters/bootstrap', () => ({ createTooltip: vi.fn() }))
 
 describe('Tooltip', () => {
     let module: Tooltip
@@ -18,7 +16,7 @@ describe('Tooltip', () => {
         vi.clearAllMocks()
     })
 
-    it('creates a bootstrap tooltip for every data-toggle="tooltip" element', () => {
+    it('creates a tooltip for every data-toggle="tooltip" element', () => {
         document.body.innerHTML = `
             <span id="first" data-toggle="tooltip" title="one"></span>
             <a id="second" data-toggle="tooltip" title="two"></a>
@@ -26,9 +24,9 @@ describe('Tooltip', () => {
 
         module.load(document)
 
-        expect(BootstrapTooltip).toHaveBeenCalledTimes(2)
-        expect(BootstrapTooltip).toHaveBeenCalledWith(document.getElementById('first'))
-        expect(BootstrapTooltip).toHaveBeenCalledWith(document.getElementById('second'))
+        expect(createTooltip).toHaveBeenCalledTimes(2)
+        expect(createTooltip).toHaveBeenCalledWith(document.getElementById('first'))
+        expect(createTooltip).toHaveBeenCalledWith(document.getElementById('second'))
     })
 
     it('ignores elements without data-toggle="tooltip"', () => {
@@ -36,7 +34,7 @@ describe('Tooltip', () => {
 
         module.load(document)
 
-        expect(BootstrapTooltip).not.toHaveBeenCalled()
+        expect(createTooltip).not.toHaveBeenCalled()
     })
 
     it('only initializes tooltips inside the given target', () => {
@@ -47,7 +45,7 @@ describe('Tooltip', () => {
 
         module.load(document.getElementById('scope') as HTMLElement)
 
-        expect(BootstrapTooltip).toHaveBeenCalledTimes(1)
-        expect(BootstrapTooltip).toHaveBeenCalledWith(document.getElementById('inside'))
+        expect(createTooltip).toHaveBeenCalledTimes(1)
+        expect(createTooltip).toHaveBeenCalledWith(document.getElementById('inside'))
     })
 })

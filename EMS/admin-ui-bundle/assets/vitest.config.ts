@@ -11,10 +11,10 @@ export default defineConfig({
                 'src/core/helpers/**/*.ts',
                 'src/core/modules/**/*.ts',
                 'src/core/services/**/*.ts',
-                'src/core/widgets/**/*.ts',
+                'src/core/adapters/**/*.ts'
             ],
             reporter: ['text', 'html'],
-            reportsDirectory: 'coverage',
-        },
-    },
+            reportsDirectory: 'coverage'
+        }
+    }
 })

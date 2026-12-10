@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import DataTableAdapter from '../adapters/datatables'
 import Core from '../core'
 import Datatable from './datatable'
 
-vi.mock('../core', () => ({ default: { load: vi.fn() } }))
+const { onDraw } = vi.hoisted(() => ({ onDraw: vi.fn() }))
 
-const renderTable = (id: string, rows: number, options: object = {}): HTMLTableElement => {
+vi.mock('../core', () => ({ default: { load: vi.fn() } }))
+vi.mock('../adapters/datatables', () => ({
+    default: vi.fn(function (element: HTMLElement) {
+        return { api: { id: element.id }, onDraw }
+    })
+}))
+
+const renderTable = (id: string, rows: number, options?: string): HTMLTableElement => {
     const body = Array.from(
         { length: rows },
         (_, i) =>
@@ -13,45 +21,37 @@ const renderTable = (id: string, rows: number, options: object = {}): HTMLTableE
 
     document.body.insertAdjacentHTML(
         'beforeend',
-        `<table id="${id}" data-datatable='${JSON.stringify(options)}'>
-            <thead><tr><th>Select</th><th>Name</th></tr></thead>
-            <tbody>${body}</tbody>
-        </table>`
+        `<table id="${id}" data-datatable='${options ?? '{}'}'><tbody>${body}</tbody></table>`
     )
 
     return document.getElementById(id) as HTMLTableElement
 }
 
-const paging = (table: HTMLElement): Element | null | undefined =>
-    table.closest('.dt-container')?.querySelector('.dt-paging')
-
 describe('Datatable', () => {
     beforeEach(() => {
-        document.documentElement.lang = 'en'
         window.dataTables = undefined
-        vi.mocked(Core.load).mockClear()
     })
 
     afterEach(() => {
         document.body.innerHTML = ''
+        vi.clearAllMocks()
     })
 
-    it('initializes tables and registers them on window', () => {
-        renderTable('users', 3)
+    it('creates a datatable with the parsed options and registers its api on window', () => {
+        const table = renderTable('users', 3, '{"pageLength":25}')
 
         new Datatable().load(document)
 
-        expect(window.dataTables?.users).toBeDefined()
-        expect(window.dataTables?.users.rows().count()).toBe(3)
+        expect(DataTableAdapter).toHaveBeenCalledWith(table, { pageLength: 25 })
+        expect(window.dataTables?.users).toEqual({ id: 'users' })
     })
 
-    it('initializes tables with an empty data-datatable attribute', () => {
-        renderTable('empty', 1)
-        document.getElementById('empty')?.setAttribute('data-datatable', '')
+    it('uses empty options with an empty data-datatable attribute', () => {
+        const table = renderTable('empty', 1, '')
 
         new Datatable().load(document)
 
-        expect(window.dataTables?.empty).toBeDefined()
+        expect(DataTableAdapter).toHaveBeenCalledWith(table, {})
     })
 
     it('only loads tables inside the target', () => {
@@ -66,47 +66,13 @@ describe('Datatable', () => {
         expect(window.dataTables?.outside).toBeUndefined()
     })
 
-    it('uses the document language when no language option is given', () => {
-        document.documentElement.lang = 'nl-BE'
-        renderTable('nl', 1)
-
+    it('calls Core.load on draw', () => {
+        const table = renderTable('draw', 1)
         new Datatable().load(document)
 
-        expect(window.dataTables?.nl.i18n('search', '')).toBe('Zoeken:')
-    })
+        vi.mocked(onDraw).mock.calls[0][0]()
 
-    it('keeps an explicit language option', () => {
-        document.documentElement.lang = 'fr'
-        renderTable('custom', 1, { language: { search: 'Custom:' } })
-
-        new Datatable().load(document)
-
-        expect(window.dataTables?.custom.i18n('search', '')).toBe('Custom:')
-    })
-
-    it('hides paging with a single page and shows it with multiple pages', () => {
-        const single = renderTable('single', 5, { pageLength: 10 })
-        const multiple = renderTable('multiple', 15, { pageLength: 10 })
-
-        new Datatable().load(document)
-
-        expect(paging(single)?.classList.contains('d-none')).toBe(true)
-        expect(paging(multiple)?.classList.contains('d-none')).toBe(false)
-    })
-
-    it('updates paging visibility and calls Core.load on draw', () => {
-        const table = renderTable('filter', 15, { pageLength: 10 })
-        new Datatable().load(document)
-        vi.mocked(Core.load).mockClear()
-
-        window.dataTables?.filter.search('Row 14').draw()
-
-        expect(paging(table)?.classList.contains('d-none')).toBe(true)
         expect(Core.load).toHaveBeenCalledWith(table)
-
-        window.dataTables?.filter.search('').draw()
-
-        expect(paging(table)?.classList.contains('d-none')).toBe(false)
     })
 
     it('dispatches the button event with the checked values', () => {

@@ -1,4 +1,4 @@
-import { Modal, Toast } from 'bootstrap'
+import { showModal, showToast } from '../adapters/bootstrap'
 
 type ToastLevel = 'info' | 'warning' | 'danger'
 
@@ -18,7 +18,7 @@ export default class Notifications {
     private counter = 0
 
     init(): void {
-        document.querySelectorAll<HTMLElement>('.toast').forEach((el) => new Toast(el).show())
+        document.querySelectorAll<HTMLElement>('.toast').forEach((el) => showToast(el))
 
         document.addEventListener('ems:activity:start', () => this.startActivity())
         document.addEventListener('ems:activity:stop', () => this.stopActivity())
@@ -107,13 +107,13 @@ export default class Notifications {
             <div class="toast-body">${message}</div>
         `
         toaster.append(div)
-        new Toast(div, { animation: true, autohide, delay: 5000 }).show()
+        showToast(div, { animation: true, autohide, delay: 5000 })
     }
 
     private outOfSync(): void {
         const el = document.getElementById('data-out-of-sync')
         if (el) {
-            new Modal(el, { keyboard: false, backdrop: 'static' }).show()
+            showModal(el, { keyboard: false, backdrop: 'static' })
         }
     }
 }

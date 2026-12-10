@@ -1,6 +1,6 @@
-import { Collapse } from 'bootstrap'
 import type { EmsModule } from '../types/ems-module'
-import SortableWidget from '../widgets/sortable'
+import SortableAdapter from '../adapters/sortable'
+import { createCollapse } from '../adapters/bootstrap'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
 
 export function collectionItems(panel: Element): HTMLElement[] {
@@ -46,7 +46,7 @@ export default class Collection implements EmsModule {
 
     private initSortable(target: Document | HTMLElement): void {
         target.querySelectorAll<HTMLElement>('.ems-sortable > div').forEach((element) => {
-            new SortableWidget(element, { handle: '.ems-handle' })
+            new SortableAdapter(element, { handle: '.ems-handle' })
         })
     }
 
@@ -151,8 +151,8 @@ export default class Collection implements EmsModule {
         })
     }
 
-    private collapse(element: Element): Collapse {
-        return Collapse.getOrCreateInstance(element, { toggle: false })
+    private collapse(element: Element): ReturnType<typeof createCollapse> {
+        return createCollapse(element)
     }
 
     private isExpanded(button: HTMLElement): boolean {

@@ -1,4 +1,4 @@
-import type { Api } from 'datatables.net'
+import type { DataTableApi } from '../adapters/datatables'
 import type JsonMenuNestedComponent from '../core/components/jsonMenuNestedComponent'
 
 type EmsMessagesEvent = CustomEvent<string[] | null>
@@ -7,7 +7,7 @@ declare global {
     interface Window {
         jsonMenuNestedComponents: Record<string, JsonMenuNestedComponent>
         EmsListeners: typeof EmsListeners
-        dataTables?: Record<string, Api>
+        dataTables?: Record<string, DataTableApi>
     }
     interface HTMLElementEventMap {
         'ems:change': CustomEvent<{ form: HTMLFormElement; input: HTMLElement }>

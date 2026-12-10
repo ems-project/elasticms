@@ -1,7 +1,7 @@
 'use strict'
 
 import ajaxRequest from './core/components/ajaxRequest.js'
-import ChoicesWidget from './core/widgets/choices.ts'
+import ChoicesAdapter from './core/adapters/choices.ts'
 
 const form = document.querySelector('#criteria-form')
 
@@ -12,7 +12,7 @@ window.onload = function () {
         params.append('environment', form.dataset.environmentName ?? '')
         params.append('category', form.dataset.category ?? '')
 
-        new ChoicesWidget(element, {
+        new ChoicesAdapter(element, {
             dynamicLoading: true,
             searchApiUrl: form.dataset.apiSearch,
             searchParams: params,

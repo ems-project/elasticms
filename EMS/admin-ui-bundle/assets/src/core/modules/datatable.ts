@@ -1,14 +1,7 @@
-import DataTable from 'datatables.net-bs'
-import type { Config } from 'datatables.net-bs'
-import frenchLanguage from 'datatables.net-plugins/i18n/fr-FR.mjs'
-import dutchLanguage from 'datatables.net-plugins/i18n/nl-NL.mjs'
+import DataTableAdapter from '../adapters/datatables'
+import type { DataTableConfig } from '../adapters/datatables'
 import Core from '../core'
 import type { EmsModule } from '../types/ems-module.ts'
-
-const languages: Record<string, Config['language']> = {
-    fr: frenchLanguage,
-    nl: dutchLanguage
-}
 
 export default class Datatable implements EmsModule {
     load(target: Document | HTMLElement): void {
@@ -18,26 +11,14 @@ export default class Datatable implements EmsModule {
     }
 
     private init(element: HTMLElement): void {
-        const options = JSON.parse(element.dataset.datatable || '{}') as Config
-        const language = document.documentElement.lang.toLowerCase().split('-')[0]
-        if (!options.language && languages[language]) options.language = languages[language]
+        const options = JSON.parse(element.dataset.datatable || '{}') as DataTableConfig
+        const datatable = new DataTableAdapter(element, options)
 
-        const datatable = new DataTable(element, options)
-
-        const togglePaging = (): void => {
-            const paging = element.closest('.dt-container')?.querySelector('.dt-paging')
-            paging?.classList.toggle('d-none', datatable.page.info().pages <= 1)
-        }
-        togglePaging()
-        datatable.on('draw', () => {
-            togglePaging()
-            Core.load(element)
-        })
-
+        datatable.onDraw(() => Core.load(element))
         this.bindButtons(element)
 
         window.dataTables ??= {}
-        window.dataTables[element.id] = datatable
+        window.dataTables[element.id] = datatable.api
     }
 
     private bindButtons(element: HTMLElement): void {

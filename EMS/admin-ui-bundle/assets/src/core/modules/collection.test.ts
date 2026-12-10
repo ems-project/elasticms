@@ -1,13 +1,11 @@
-import { Collapse } from 'bootstrap'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createCollapse } from '../adapters/bootstrap'
+import SortableAdapter from '../adapters/sortable'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
-import SortableWidget from '../widgets/sortable'
 import Collection, { collectionItems } from './collection'
 
-vi.mock('bootstrap', () => ({
-    Collapse: {
-        getOrCreateInstance: vi.fn()
-    }
+vi.mock('../adapters/bootstrap', () => ({
+    createCollapse: vi.fn()
 }))
 
 vi.mock('../helpers/events', () => ({
@@ -15,7 +13,7 @@ vi.mock('../helpers/events', () => ({
     dispatchEmsEvent: vi.fn()
 }))
 
-vi.mock('../widgets/sortable', () => ({
+vi.mock('../adapters/sortable', () => ({
     default: vi.fn()
 }))
 
@@ -60,7 +58,7 @@ describe('Collection', () => {
     }
 
     beforeEach(() => {
-        vi.mocked(Collapse.getOrCreateInstance).mockReturnValue(collapse as unknown as Collapse)
+        vi.mocked(createCollapse).mockReturnValue(collapse)
     })
 
     afterEach(() => {
@@ -118,7 +116,7 @@ describe('Collection', () => {
         expect(panel.querySelector('.collection-label-field')?.textContent).toBe(' | First')
     })
 
-    it('initializes sortable widgets with the collection handle', () => {
+    it('initializes sortable adapters with the collection handle', () => {
         document.body.innerHTML = `
             <div class="ems-sortable"><div id="inside"></div></div>
             <div class="ems-sortable"><span id="ignored"></span></div>
@@ -126,8 +124,8 @@ describe('Collection', () => {
 
         collectionModule().load(document)
 
-        expect(SortableWidget).toHaveBeenCalledOnce()
-        expect(SortableWidget).toHaveBeenCalledWith(document.getElementById('inside'), {
+        expect(SortableAdapter).toHaveBeenCalledOnce()
+        expect(SortableAdapter).toHaveBeenCalledWith(document.getElementById('inside'), {
             handle: '.ems-handle'
         })
     })
@@ -277,10 +275,7 @@ describe('Collection', () => {
         expect(
             button.parentElement?.querySelectorAll('button')[1].getAttribute('aria-expanded')
         ).toBe('true')
-        expect(Collapse.getOrCreateInstance).toHaveBeenCalledWith(
-            document.querySelector('.collapse'),
-            { toggle: false }
-        )
+        expect(createCollapse).toHaveBeenCalledWith(document.querySelector('.collapse'))
         expect(collapse.toggle).toHaveBeenCalledOnce()
     })
 
@@ -292,7 +287,7 @@ describe('Collection', () => {
 
         Reflect.get(module, 'toggleOne').call(module, button)
 
-        expect(Collapse.getOrCreateInstance).not.toHaveBeenCalled()
+        expect(createCollapse).not.toHaveBeenCalled()
     })
 
     it('expands and collapses all items', () => {
@@ -338,7 +333,7 @@ describe('Collection', () => {
 
         document.querySelector<HTMLElement>('.button-collapse-all')?.click()
 
-        expect(Collapse.getOrCreateInstance).not.toHaveBeenCalled()
+        expect(createCollapse).not.toHaveBeenCalled()
     })
 
     it('ignores unrelated and nested collection click targets', () => {
@@ -358,6 +353,6 @@ describe('Collection', () => {
         document.getElementById('unrelated')?.click()
         document.querySelector<HTMLElement>('#inner .button-collapse')?.click()
 
-        expect(Collapse.getOrCreateInstance).toHaveBeenCalledOnce()
+        expect(createCollapse).toHaveBeenCalledOnce()
     })
 })

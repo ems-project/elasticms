@@ -1,10 +1,16 @@
-import Sortable from 'sortablejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import SortableAdapter from '../adapters/sortable'
 import SortableList from './sortable-list'
+
+vi.mock('../adapters/sortable', () => ({ default: vi.fn() }))
+
+const sortedIds = (): string[] =>
+    vi.mocked(SortableAdapter).mock.calls.map(([element]) => element.id)
 
 describe('SortableList', () => {
     afterEach(() => {
         document.body.innerHTML = ''
+        vi.mocked(SortableAdapter).mockClear()
     })
 
     it('makes every ul.sortable inside the document sortable', () => {
@@ -17,10 +23,10 @@ describe('SortableList', () => {
 
         new SortableList().load(document)
 
-        expect(Sortable.get(document.getElementById('a')!)?.option('fallbackOnBody')).toBe(true)
-        expect(Sortable.get(document.getElementById('b')!)).toBeInstanceOf(Sortable)
-        expect(Sortable.get(document.getElementById('c')!)).toBeUndefined()
-        expect(Sortable.get(document.getElementById('d')!)).toBeUndefined()
+        expect(sortedIds()).toEqual(['a', 'b'])
+        expect(SortableAdapter).toHaveBeenCalledWith(document.getElementById('a'), {
+            fallbackOnBody: true
+        })
     })
 
     it('only searches inside the given HTMLElement', () => {
@@ -31,7 +37,6 @@ describe('SortableList', () => {
 
         new SortableList().load(document.getElementById('scope')!)
 
-        expect(Sortable.get(document.getElementById('inside')!)).toBeInstanceOf(Sortable)
-        expect(Sortable.get(document.getElementById('outside')!)).toBeUndefined()
+        expect(sortedIds()).toEqual(['inside'])
     })
 })

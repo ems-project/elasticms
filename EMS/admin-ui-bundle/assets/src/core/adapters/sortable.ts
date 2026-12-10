@@ -9,7 +9,7 @@ const defaults: Options = {
     dragClass: 'sortable-drag'
 }
 
-export default class SortableWidget {
+export default class SortableAdapter {
     readonly sortable: Sortable
 
     constructor(element: HTMLElement, options: Options = {}) {

@@ -1,8 +1,8 @@
 import type { SortableEvent } from 'sortablejs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchChangeEvent } from '../helpers/events'
-import ChoicesWidget from './choices'
-import SortableWidget from './sortable'
+import ChoicesAdapter from './choices'
+import SortableAdapter from './sortable'
 
 vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
 vi.mock('./sortable', () => ({ default: vi.fn() }))
@@ -32,11 +32,11 @@ const respond = (items: object[]): void => {
 const requestedParams = (call = 0): URLSearchParams =>
     new URL(String(vi.mocked(fetch).mock.calls[call][0]), 'http://localhost').searchParams
 
-describe('ChoicesSelect', () => {
+describe('ChoicesAdapter', () => {
     beforeEach(() => {
         vi.stubGlobal('fetch', vi.fn())
         vi.mocked(dispatchChangeEvent).mockClear()
-        vi.mocked(SortableWidget).mockClear()
+        vi.mocked(SortableAdapter).mockClear()
     })
 
     afterEach(() => {
@@ -52,8 +52,8 @@ describe('ChoicesSelect', () => {
 
         const inputs = document.querySelectorAll<HTMLInputElement>('input.choices__input')
 
-        new ChoicesWidget(document.querySelectorAll('select')[0])
-        new ChoicesWidget(document.querySelectorAll('select')[1])
+        new ChoicesAdapter(document.querySelectorAll('select')[0])
+        new ChoicesAdapter(document.querySelectorAll('select')[1])
 
         const placeholders = Array.from(
             document.querySelectorAll<HTMLInputElement>('input.choices__input'),
@@ -66,7 +66,7 @@ describe('ChoicesSelect', () => {
     it('does not toggle the placeholder for a single select', () => {
         document.body.insertAdjacentHTML('beforeend', '<select></select>')
         const element = document.body.lastElementChild as HTMLSelectElement
-        const picker = new ChoicesWidget(element)
+        const picker = new ChoicesAdapter(element)
         const setWidth = vi.spyOn(picker.choices.input, 'setWidth')
 
         element.dispatchEvent(new Event('addItem'))
@@ -83,7 +83,7 @@ describe('ChoicesSelect', () => {
              <option value="c" selected>Carol</option>`
         )
 
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
         const [alice, bob, carol] = items()
         expect(alice.querySelector('i')?.className).toBe('fa fa-user')
@@ -101,7 +101,7 @@ describe('ChoicesSelect', () => {
             `<option value="a" selected>Alice</option>
              <option value="b" selected disabled>Bob</option>`
         )
-        const picker = new ChoicesWidget(element)
+        const picker = new ChoicesAdapter(element)
 
         picker.choices.highlightAll()
 
@@ -112,7 +112,7 @@ describe('ChoicesSelect', () => {
     })
 
     it('renders an item that is highlighted when it is created', () => {
-        const picker = new ChoicesWidget(render())
+        const picker = new ChoicesAdapter(render())
         const toElement = (html: string): HTMLElement => {
             const template = document.createElement('template')
             template.innerHTML = html.trim()
@@ -138,7 +138,7 @@ describe('ChoicesSelect', () => {
     })
 
     it('renders placeholder items', () => {
-        const picker = new ChoicesWidget(render())
+        const picker = new ChoicesAdapter(render())
 
         picker.choices.setChoices(
             [{ value: 'x', label: 'Choose', placeholder: true, selected: true }],
@@ -152,7 +152,7 @@ describe('ChoicesSelect', () => {
 
     it('removes the choice when the remove button is clicked', () => {
         const element = render('', '<option value="a" selected>Alice</option>')
-        const picker = new ChoicesWidget(element)
+        const picker = new ChoicesAdapter(element)
         const removeChoice = vi.spyOn(picker.choices, 'removeChoice')
 
         items()[0].querySelector('button')?.click()
@@ -167,7 +167,7 @@ describe('ChoicesSelect', () => {
              <option value="b" disabled>Bob</option>`
         )
 
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
         const [alice, bob] = choiceElements()
         expect(alice.querySelector('i')?.className).toBe('fa fa-user')
@@ -184,14 +184,14 @@ describe('ChoicesSelect', () => {
             '<optgroup label="People"><option value="a">Alice</option></optgroup>'
         )
 
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
         expect(choiceElements()[0].getAttribute('role')).toBe('treeitem')
     })
 
     it('dispatches an ems change event on change', () => {
         const element = render()
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
         element.dispatchEvent(new Event('change'))
 
@@ -200,7 +200,7 @@ describe('ChoicesSelect', () => {
 
     it('does not search without dynamic loading', () => {
         const element = render()
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
         search(element, 'alice')
 
@@ -216,7 +216,7 @@ describe('ChoicesSelect', () => {
             { id: 'user:1', text: 'Alice', icon: 'fa fa-user', color: '#000000' },
             { id: 'user:2', text: 'Bob' }
         ])
-        const picker = new ChoicesWidget(element)
+        const picker = new ChoicesAdapter(element)
 
         search(element, '  ali ')
 
@@ -245,7 +245,7 @@ describe('ChoicesSelect', () => {
         const element = render('data-type="user"')
         respond([])
         const searchParams = new URLSearchParams({ extra: 'x' })
-        new ChoicesWidget(element, {
+        new ChoicesAdapter(element, {
             type: 'page',
             dynamicLoading: true,
             searchApiUrl: '/custom',
@@ -266,7 +266,7 @@ describe('ChoicesSelect', () => {
     it('sends empty defaults and omits optional params', async () => {
         const element = render()
         respond([])
-        new ChoicesWidget(element, { dynamicLoading: true, searchApiUrl: '/api' })
+        new ChoicesAdapter(element, { dynamicLoading: true, searchApiUrl: '/api' })
 
         search(element, 'a')
 
@@ -283,7 +283,7 @@ describe('ChoicesSelect', () => {
     it('clears the choices when the search has no results', async () => {
         const element = render('', '<option value="a">Alice</option>')
         respond([])
-        const picker = new ChoicesWidget(element, { dynamicLoading: true, searchApiUrl: '/api' })
+        const picker = new ChoicesAdapter(element, { dynamicLoading: true, searchApiUrl: '/api' })
         const setChoices = vi.spyOn(picker.choices, 'setChoices')
 
         search(element, 'zzz')
@@ -297,7 +297,7 @@ describe('ChoicesSelect', () => {
         const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
         vi.mocked(fetch).mockRejectedValue(error)
         const element = render()
-        new ChoicesWidget(element, { dynamicLoading: true, searchApiUrl: '/api' })
+        new ChoicesAdapter(element, { dynamicLoading: true, searchApiUrl: '/api' })
 
         search(element, 'a')
 
@@ -307,9 +307,9 @@ describe('ChoicesSelect', () => {
     })
 
     it('does not make the items sortable by default', () => {
-        new ChoicesWidget(render('', '<option value="a" selected>Alice</option>'))
+        new ChoicesAdapter(render('', '<option value="a" selected>Alice</option>'))
 
-        expect(SortableWidget).not.toHaveBeenCalled()
+        expect(SortableAdapter).not.toHaveBeenCalled()
     })
 
     it('reorders the options when the items are sorted', () => {
@@ -319,11 +319,11 @@ describe('ChoicesSelect', () => {
              <option value="b" selected>Bob</option>
              <option value="c" selected>Carol</option>`
         )
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
         const list = items()[0].parentElement as HTMLElement
-        expect(SortableWidget).toHaveBeenCalledOnce()
-        const [[sortableList, options]] = vi.mocked(SortableWidget).mock.calls
+        expect(SortableAdapter).toHaveBeenCalledOnce()
+        const [[sortableList, options]] = vi.mocked(SortableAdapter).mock.calls
         expect(sortableList).toBe(list)
         expect(options?.draggable).toBe('[data-item]')
         expect(options?.filter).toBe('.choices__button')
@@ -346,8 +346,8 @@ describe('ChoicesSelect', () => {
             return selector === 'div.choices__list' ? null : querySelector.call(this, selector)
         })
 
-        new ChoicesWidget(element)
+        new ChoicesAdapter(element)
 
-        expect(SortableWidget).not.toHaveBeenCalled()
+        expect(SortableAdapter).not.toHaveBeenCalled()
     })
 })

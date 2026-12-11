@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AceAdapter from '../adapters/ace'
 import { dispatchChangeEvent } from '../helpers/events'
-import CodeEditor from './code-editor.ts'
+import FormCodeEditor from './form-code-editor.ts'
 
 const { onChange } = vi.hoisted(() => ({ onChange: vi.fn() }))
 
@@ -12,10 +12,10 @@ vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
 
 const load = async (html: string): Promise<void> => {
     document.body.innerHTML = html
-    await new CodeEditor().load(document)
+    await new FormCodeEditor().load(document)
 }
 
-describe('CodeEditor', () => {
+describe('FormCodeEditor', () => {
     afterEach(() => {
         document.body.innerHTML = ''
         vi.clearAllMocks()
@@ -93,7 +93,7 @@ describe('CodeEditor', () => {
         document.body.innerHTML =
             '<pre class="ems-code-editor"></pre><section><pre class="ems-code-editor"></pre><pre class="ems-code-editor"></pre></section>'
 
-        await new CodeEditor().load(document.querySelector('section')!)
+        await new FormCodeEditor().load(document.querySelector('section')!)
 
         expect(AceAdapter.create).toHaveBeenCalledTimes(2)
     })

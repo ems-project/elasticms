@@ -5,7 +5,7 @@ import { dispatchChangeEvent } from '../helpers/events'
 const SELECTOR = '.ems-code-editor'
 const DEFAULT_MAX_LINES = 15
 
-export default class CodeEditor implements EmsModule {
+export default class FormCodeEditor implements EmsModule {
     public async load(target: Document | HTMLElement): Promise<void> {
         const containers = Array.from(target.querySelectorAll<HTMLElement>(SELECTOR))
 

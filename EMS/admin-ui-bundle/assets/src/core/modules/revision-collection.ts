@@ -10,7 +10,7 @@ export function collectionItems(panel: Element): HTMLElement[] {
         : []
 }
 
-export default class Collection implements EmsModule {
+export default class RevisionCollection implements EmsModule {
     public load(target: Document | HTMLElement): void {
         this.initLabels(target)
         this.initSortable(target)

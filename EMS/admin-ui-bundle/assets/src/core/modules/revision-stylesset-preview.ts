@@ -1,12 +1,7 @@
 import type { EmsModule } from '../types/ems-module.ts'
 
 const SELECTOR = 'iframe[data-iframe-body]'
-const BOX_PROPERTIES = [
-    'border-top-width',
-    'border-bottom-width',
-    'padding-top',
-    'padding-bottom'
-]
+const BOX_PROPERTIES = ['border-top-width', 'border-bottom-width', 'padding-top', 'padding-bottom']
 
 export default class RevisionStylesSetPreview implements EmsModule {
     private readonly initializedIframes = new WeakSet<HTMLIFrameElement>()
@@ -23,46 +18,34 @@ export default class RevisionStylesSetPreview implements EmsModule {
     }
 
     private onMessage(iframe: HTMLIFrameElement, event: MessageEvent): void {
-        if (event.source !== iframe.contentWindow) {
+        const contentWindow = iframe.contentWindow
+        if (!contentWindow || event.source !== contentWindow) {
             return
         }
 
         if (event.data === 'ready') {
-            this.loadBody(iframe)
+            this.loadBody(iframe, contentWindow)
         } else if (event.data === 'resize') {
-            this.adjustHeight(iframe)
+            this.adjustHeight(iframe, contentWindow)
         } else {
             console.log(`Unknown event type: ${event.data}`)
         }
     }
 
-    private loadBody(iframe: HTMLIFrameElement): void {
-        const body = this.changeSelfTargetLinksToParent(
-            iframe.getAttribute('data-iframe-body') ?? ''
-        )
-        this.contentWindow(iframe)?.postMessage(body, '*')
+    private loadBody(iframe: HTMLIFrameElement, contentWindow: Window): void {
+        const body = this.changeSelfTargetLinksToParent(iframe.dataset.iframeBody ?? '')
+        contentWindow.postMessage(body, '*')
     }
 
-    private adjustHeight(iframe: HTMLIFrameElement): void {
-        const contentWindow = this.contentWindow(iframe)
-        if (!contentWindow) {
-            return
-        }
-
-        const computedStyle = contentWindow.getComputedStyle(iframe, null)
+    private adjustHeight(iframe: HTMLIFrameElement, contentWindow: Window): void {
+        const computedStyle = window.getComputedStyle(iframe)
         const extraHeight = BOX_PROPERTIES.reduce(
             (height, property) =>
-                height + Number.parseInt(computedStyle.getPropertyValue(property), 10),
+                height + (Number.parseInt(computedStyle.getPropertyValue(property), 10) || 0),
             0
         )
 
-        iframe.height = String(
-            contentWindow.document.documentElement.scrollHeight + extraHeight
-        )
-    }
-
-    private contentWindow(iframe: HTMLIFrameElement): Window | null {
-        return iframe.contentWindow ?? iframe.contentDocument?.defaultView ?? null
+        iframe.height = String(contentWindow.document.documentElement.scrollHeight + extraHeight)
     }
 
     private changeSelfTargetLinksToParent(body: string): string {

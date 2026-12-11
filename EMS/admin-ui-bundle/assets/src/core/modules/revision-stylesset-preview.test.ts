@@ -15,6 +15,19 @@ const dispatchMessage = (iframe: HTMLIFrameElement, data: unknown): void => {
     )
 }
 
+const mockComputedStyle = (values: Record<string, string>): void => {
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        getPropertyValue: (property: string) => values[property] ?? ''
+    } as CSSStyleDeclaration)
+}
+
+const mockScrollHeight = (iframe: HTMLIFrameElement, value: number): void => {
+    Object.defineProperty(iframe.contentWindow!.document.documentElement, 'scrollHeight', {
+        value,
+        configurable: true
+    })
+}
+
 describe('RevisionStylesSetPreview', () => {
     afterEach(() => {
         document.body.innerHTML = ''
@@ -37,6 +50,18 @@ describe('RevisionStylesSetPreview', () => {
         expect(addEventListener).toHaveBeenCalledWith('message', expect.any(Function))
     })
 
+    it('only initializes iframes inside the given target', () => {
+        document.body.innerHTML = `
+            <iframe data-iframe-body="outside"></iframe>
+            <div id="target"><iframe data-iframe-body="inside"></iframe></div>
+        `
+        const addEventListener = vi.spyOn(window, 'addEventListener')
+
+        new RevisionStylesSetPreview().load(document.querySelector<HTMLElement>('#target')!)
+
+        expect(addEventListener).toHaveBeenCalledOnce()
+    })
+
     it('ignores messages from another window', () => {
         const iframe = createIframe()
         const postMessage = vi.spyOn(iframe.contentWindow!, 'postMessage')
@@ -47,83 +72,77 @@ describe('RevisionStylesSetPreview', () => {
         expect(postMessage).not.toHaveBeenCalled()
     })
 
-    it('sends the parsed body and adds a parent target to links', () => {
+    it('ignores messages when the iframe has no content window', () => {
+        const iframe = createIframe()
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+        new RevisionStylesSetPreview().load(document)
+        Object.defineProperty(iframe, 'contentWindow', { value: null, configurable: true })
+
+        window.dispatchEvent(new MessageEvent('message', { data: 'unsupported', source: null }))
+
+        expect(log).not.toHaveBeenCalled()
+    })
+
+    it('sends the parsed body and adds a parent target to links without target', () => {
         const iframe = createIframe()
         iframe.dataset.iframeBody = `
             <a id="plain" href="/plain">Plain</a>
-            <a href="/blank" target="_blank">Blank</a>
+            <a id="blank" href="/blank" target="_blank">Blank</a>
         `
-        const postMessage = vi.spyOn(iframe.contentWindow!, 'postMessage').mockImplementation(
-            () => {}
-        )
+        const postMessage = vi
+            .spyOn(iframe.contentWindow!, 'postMessage')
+            .mockImplementation(() => {})
         new RevisionStylesSetPreview().load(document)
 
         dispatchMessage(iframe, 'ready')
 
         expect(postMessage).toHaveBeenCalledOnce()
+        expect(postMessage.mock.calls[0][1]).toBe('*')
         const body = String(postMessage.mock.calls[0][0])
-        const documentPreview = new DOMParser().parseFromString(body, 'text/html')
-        expect(documentPreview.querySelector('#plain')?.getAttribute('target')).toBe('_parent')
-        expect(documentPreview.querySelector('[target="_blank"]')?.textContent).toBe('Blank')
+        const preview = new DOMParser().parseFromString(body, 'text/html')
+        expect(preview.querySelector('#plain')?.getAttribute('target')).toBe('_parent')
+        expect(preview.querySelector('#blank')?.getAttribute('target')).toBe('_blank')
     })
 
     it('uses an empty body when the body attribute is missing', () => {
-        const iframe = document.createElement('iframe')
-        document.body.appendChild(iframe)
-        const postMessage = vi.spyOn(iframe.contentWindow!, 'postMessage').mockImplementation(
-            () => {}
-        )
-        const module = new RevisionStylesSetPreview()
+        const iframe = createIframe()
+        const postMessage = vi
+            .spyOn(iframe.contentWindow!, 'postMessage')
+            .mockImplementation(() => {})
+        new RevisionStylesSetPreview().load(document)
+        iframe.removeAttribute('data-iframe-body')
 
-        Reflect.get(module, 'loadBody').call(module, iframe)
+        dispatchMessage(iframe, 'ready')
 
         expect(postMessage).toHaveBeenCalledWith('<html><head></head><body></body></html>', '*')
     })
 
     it('resizes the iframe using the document and box dimensions', () => {
         const iframe = createIframe()
-        const contentWindow = iframe.contentWindow!
-        Object.defineProperty(contentWindow.document.documentElement, 'scrollHeight', {
-            value: 120,
-            configurable: true
+        mockScrollHeight(iframe, 120)
+        mockComputedStyle({
+            'border-top-width': '1px',
+            'border-bottom-width': '2px',
+            'padding-top': '3px',
+            'padding-bottom': '4px'
         })
-        vi.spyOn(contentWindow, 'getComputedStyle').mockReturnValue({
-            getPropertyValue: (property: string) =>
-                ({
-                    'border-top-width': '1px',
-                    'border-bottom-width': '2px',
-                    'padding-top': '3px',
-                    'padding-bottom': '4px'
-                })[property] ?? ''
-        } as CSSStyleDeclaration)
         new RevisionStylesSetPreview().load(document)
 
         dispatchMessage(iframe, 'resize')
 
+        expect(window.getComputedStyle).toHaveBeenCalledWith(iframe)
         expect(iframe.height).toBe('130')
     })
 
-    it('falls back to the document default view and handles a missing window', () => {
+    it('treats missing box dimensions as zero', () => {
         const iframe = createIframe()
-        const defaultView = iframe.contentDocument!.defaultView!
-        const postMessage = vi.spyOn(defaultView, 'postMessage').mockImplementation(() => {})
-        Object.defineProperty(iframe, 'contentWindow', {
-            value: null,
-            configurable: true
-        })
-        const module = new RevisionStylesSetPreview()
+        mockScrollHeight(iframe, 120)
+        mockComputedStyle({ 'padding-top': '5px' })
+        new RevisionStylesSetPreview().load(document)
 
-        Reflect.get(module, 'loadBody').call(module, iframe)
+        dispatchMessage(iframe, 'resize')
 
-        expect(postMessage).toHaveBeenCalledWith('<html><head></head><body></body></html>', '*')
-
-        Object.defineProperty(iframe, 'contentDocument', {
-            value: null,
-            configurable: true
-        })
-        expect(Reflect.get(module, 'contentWindow').call(module, iframe)).toBeNull()
-        expect(() => Reflect.get(module, 'loadBody').call(module, iframe)).not.toThrow()
-        expect(() => Reflect.get(module, 'adjustHeight').call(module, iframe)).not.toThrow()
+        expect(iframe.height).toBe('125')
     })
 
     it('logs unknown message types', () => {

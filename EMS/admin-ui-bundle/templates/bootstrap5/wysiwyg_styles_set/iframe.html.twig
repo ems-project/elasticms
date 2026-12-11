@@ -19,24 +19,26 @@
     <script src="{{ asset(styleSet.contentJs, 'emsch') }}"></script>
 {% endif %}
     <script type="application/javascript">
+        const parentOrigin = "{{ app.request.getSchemeAndHttpHost() }}";
         let loaded = false;
+
         const resizeFct = function() {
             if (!loaded) {
                 return;
             }
-            window.parent.postMessage("resize", "{{ app.request.getSchemeAndHttpHost() }}");
+            window.parent.postMessage("resize", parentOrigin);
         };
+
         const startReady = function() {
             if (loaded) {
                 return;
             }
-            window.parent.postMessage("ready", "{{ app.request.getSchemeAndHttpHost() }}");
+            window.parent.postMessage("ready", parentOrigin);
             setTimeout(startReady, 1000);
         };
 
         window.addEventListener('message', function(event) {
-            if (event.source !== window.parent) {
-                console.log('Not a parent\'s message');
+            if (event.source !== window.parent || event.origin !== parentOrigin || loaded) {
                 return;
             }
             loaded = true;

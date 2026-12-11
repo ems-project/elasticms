@@ -33,7 +33,6 @@ export default defineConfig({
                 calendar: 'src/calendar.js',
                 'criteria-table': 'src/criteria-table.js',
                 'criteria-view': 'src/criteria-view.js',
-                'edit-revision': 'src/edit-revision.js',
                 hierarchical: 'src/hierarchical.js',
                 inline_editor: 'src/core/inline-editor/editor.ts',
                 inline_editor_iframe: 'src/core/inline-editor/iframe.ts',

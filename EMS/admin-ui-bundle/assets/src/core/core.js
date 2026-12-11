@@ -16,9 +16,7 @@ import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
 import Action from './components/action'
 
-import $ from 'jquery'
 import { initIcons } from './components/UI/Icons.ts'
-import { dispatchEmsEvent } from './helpers/events'
 
 const files = import.meta.glob(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true })
 const modules = Object.values(files).map((file) => new file.default())
@@ -63,7 +61,6 @@ class Core {
             document.addEventListener('DOMContentLoaded', () => this.load(document))
         }
         this.initStatusRefresh()
-        this.initCtrlSaveEvent()
         initIcons(document.body)
         this.components = [new RevisionTask(), new Modal()]
     }
@@ -96,25 +93,6 @@ class Core {
         }
 
         xhr.send()
-    }
-
-    initCtrlSaveEvent() {
-        $(document).keydown(function (event) {
-            let key
-            const possible = [event.key, event.keyIdentifier, event.keyCode, event.which]
-
-            while (key === undefined && possible.length > 0) {
-                key = possible.pop()
-            }
-            if (
-                typeof key === 'number' &&
-                (key === 115 || key === 83) &&
-                (event.ctrlKey || event.metaKey) &&
-                !event.altKey
-            ) {
-                dispatchEmsEvent('ems:ctrl-save', { parentEvent: event })
-            }
-        })
     }
 }
 

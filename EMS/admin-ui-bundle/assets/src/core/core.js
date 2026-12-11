@@ -1,5 +1,4 @@
 import Button from './plugins/button'
-import Choice from './plugins/choice'
 import Datetime from './plugins/datetime'
 import File from './plugins/file'
 import Form from './plugins/form'
@@ -27,7 +26,6 @@ class Core {
         this._domListeners = [
             new Action(),
             new Button(),
-            new Choice(),
             new Datetime(),
             new File(),
             new Form(),

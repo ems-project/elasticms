@@ -1,7 +1,7 @@
 import type { EmsModule } from '../types/ems-module.ts'
 
 interface StatusResponse {
-    body: string
+    status: string
     title: string
 }
 
@@ -33,20 +33,42 @@ export default class StatusRefresh implements EmsModule {
         try {
             const response = await fetch(updateUrl, { headers: { Accept: 'application/json' } })
             if (!response.ok) {
-                this.showError(statusLink, response.status)
+                this.render(statusLink, 'red', `Error ${response.status}`)
                 return
             }
 
-            const status = (await response.json()) as StatusResponse
-            statusLink.innerHTML = status.body
-            statusLink.setAttribute('title', status.title)
+            const { status, title } = (await response.json()) as StatusResponse
+            this.render(
+                statusLink,
+                status,
+                statusLink.getAttribute(`data-title-${status}`) ?? title
+            )
         } catch {
-            this.showError(statusLink, 0)
+            this.render(statusLink, 'red', 'Error 0')
         }
     }
 
-    private showError(statusLink: HTMLElement, status: number): void {
-        statusLink.setAttribute('title', `Error ${status}`)
-        statusLink.innerHTML = `<i class="fa fa-circle fa-2xs text-red"></i><span class="visually-hidden">Error ${status}</span>`
+    private render(statusLink: HTMLElement, status: string, title: string): void {
+        const dot = statusLink.querySelector<HTMLElement>('[data-status-dot]')
+        if (dot) {
+            const classes = Array.from(dot.attributes)
+                .filter((attribute) => attribute.name.startsWith('data-class-'))
+                .map((attribute) => attribute.value)
+                .filter(Boolean)
+            const statusClass =
+                dot.getAttribute(`data-class-${status}`) ?? dot.getAttribute('data-class-unknown')
+
+            dot.classList.remove(...classes)
+            if (statusClass) {
+                dot.classList.add(statusClass)
+            }
+        }
+
+        const label = statusLink.querySelector('[data-status-label]')
+        if (label) {
+            label.textContent = title
+        }
+
+        statusLink.setAttribute('title', title)
     }
 }

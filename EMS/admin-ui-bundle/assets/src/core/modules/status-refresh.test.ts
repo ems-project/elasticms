@@ -25,6 +25,8 @@ const setVisibility = (state: DocumentVisibilityState): void => {
 }
 
 const statusLink = (): HTMLElement => document.getElementById('status-overview')!
+const statusDot = (): Element => statusLink().querySelector('[data-status-dot]')!
+const statusLabel = (): Element => statusLink().querySelector('[data-status-label]')!
 
 describe('StatusRefresh', () => {
     beforeEach(() => {
@@ -32,7 +34,15 @@ describe('StatusRefresh', () => {
         vi.stubGlobal('fetch', fetchMock)
         setVisibility('visible')
         document.body.dataset.statusUrl = STATUS_URL
-        document.body.innerHTML = '<a id="status-overview"></a>'
+        document.body.innerHTML = `
+            <a id="status-overview" title="Green"
+               data-title-green="Green" data-title-yellow="Yellow" data-title-red="Red">
+                <span class="navbar-status-dot bg-success" data-status-dot
+                      data-class-green="bg-success" data-class-yellow="bg-warning"
+                      data-class-red="bg-danger" data-class-unknown="bg-secondary"></span>
+                <span data-status-label>Green</span>
+            </a>
+        `
     })
 
     afterEach(() => {
@@ -63,7 +73,6 @@ describe('StatusRefresh', () => {
     })
 
     it('does not fetch before the first interval', async () => {
-        fetchMock.mockResolvedValue(jsonResponse({ body: '', title: '' }))
         new StatusRefresh().load(document)
 
         vi.advanceTimersByTime(REFRESH_INTERVAL - 1)
@@ -73,7 +82,7 @@ describe('StatusRefresh', () => {
     })
 
     it('initializes only once', async () => {
-        fetchMock.mockResolvedValue(jsonResponse({ body: '', title: '' }))
+        fetchMock.mockResolvedValue(jsonResponse({ status: 'green', title: 'Green' }))
         const module = new StatusRefresh()
 
         module.load(document)
@@ -83,8 +92,8 @@ describe('StatusRefresh', () => {
         expect(fetchMock).toHaveBeenCalledOnce()
     })
 
-    it('updates the status link with the response', async () => {
-        fetchMock.mockResolvedValue(jsonResponse({ body: '<span>OK</span>', title: 'All good' }))
+    it('uses the translated title for a known status', async () => {
+        fetchMock.mockResolvedValue(jsonResponse({ status: 'yellow', title: 'Yellow: degraded' }))
         new StatusRefresh().load(document)
 
         await tick()
@@ -92,21 +101,36 @@ describe('StatusRefresh', () => {
         expect(fetchMock).toHaveBeenCalledWith(STATUS_URL, {
             headers: { Accept: 'application/json' }
         })
-        expect(statusLink().innerHTML).toBe('<span>OK</span>')
-        expect(statusLink().getAttribute('title')).toBe('All good')
+        expect(statusDot().className).toBe('navbar-status-dot bg-warning')
+        expect(statusLabel().textContent).toBe('Yellow')
+        expect(statusLink().getAttribute('title')).toBe('Yellow')
+    })
+
+    it('falls back to the response title and unknown class for an unknown status', async () => {
+        fetchMock.mockResolvedValue(jsonResponse({ status: 'blue', title: '<b>Blue</b>' }))
+        new StatusRefresh().load(document)
+
+        await tick()
+
+        expect(statusDot().className).toBe('navbar-status-dot bg-secondary')
+        expect(statusLabel().textContent).toBe('<b>Blue</b>')
+        expect(statusLink().querySelector('b')).toBeNull()
     })
 
     it('refreshes on every interval', async () => {
         fetchMock
-            .mockResolvedValueOnce(jsonResponse({ body: 'first', title: 'First' }))
-            .mockResolvedValueOnce(jsonResponse({ body: 'second', title: 'Second' }))
+            .mockResolvedValueOnce(jsonResponse({ status: 'yellow', title: 'Yellow' }))
+            .mockResolvedValueOnce(jsonResponse({ status: 'green', title: 'Green' }))
         new StatusRefresh().load(document)
 
         await tick()
+        expect(statusDot().className).toBe('navbar-status-dot bg-warning')
+
         await tick()
 
         expect(fetchMock).toHaveBeenCalledTimes(2)
-        expect(statusLink().textContent).toBe('second')
+        expect(statusDot().className).toBe('navbar-status-dot bg-success')
+        expect(statusLabel().textContent).toBe('Green')
     })
 
     it('shows the http status on an error response', async () => {
@@ -115,9 +139,9 @@ describe('StatusRefresh', () => {
 
         await tick()
 
+        expect(statusDot().className).toBe('navbar-status-dot bg-danger')
+        expect(statusLabel().textContent).toBe('Error 500')
         expect(statusLink().getAttribute('title')).toBe('Error 500')
-        expect(statusLink().querySelector('.visually-hidden')?.textContent).toBe('Error 500')
-        expect(statusLink().querySelector('i.text-red')).not.toBeNull()
     })
 
     it('shows error 0 when the request fails', async () => {
@@ -126,6 +150,7 @@ describe('StatusRefresh', () => {
 
         await tick()
 
+        expect(statusDot().className).toBe('navbar-status-dot bg-danger')
         expect(statusLink().getAttribute('title')).toBe('Error 0')
     })
 
@@ -141,7 +166,19 @@ describe('StatusRefresh', () => {
 
         await tick()
 
+        expect(statusDot().className).toBe('navbar-status-dot bg-danger')
         expect(statusLink().getAttribute('title')).toBe('Error 0')
+    })
+
+    it('keeps the dot untouched when no class mapping is present', async () => {
+        statusDot().outerHTML = '<span class="navbar-status-dot bg-success" data-status-dot></span>'
+        fetchMock.mockResolvedValue(jsonResponse({ status: 'yellow', title: 'Yellow' }))
+        new StatusRefresh().load(document)
+
+        await tick()
+
+        expect(statusDot().className).toBe('navbar-status-dot bg-success')
+        expect(statusLabel().textContent).toBe('Yellow')
     })
 
     it('skips the request when the status link is missing', async () => {
@@ -162,9 +199,20 @@ describe('StatusRefresh', () => {
         expect(fetchMock).not.toHaveBeenCalled()
 
         setVisibility('visible')
-        fetchMock.mockResolvedValue(jsonResponse({ body: 'back', title: 'Back' }))
+        fetchMock.mockResolvedValue(jsonResponse({ status: 'green', title: 'Green' }))
         await tick()
 
         expect(fetchMock).toHaveBeenCalledOnce()
+    })
+
+    it('only updates the title when dot and label are missing', async () => {
+        document.body.innerHTML = '<a id="status-overview" title="Green" data-title-red="Red"></a>'
+        fetchMock.mockResolvedValue(jsonResponse({ status: 'red', title: 'Red: broken' }))
+        new StatusRefresh().load(document)
+
+        await tick()
+
+        expect(statusLink().getAttribute('title')).toBe('Red')
+        expect(statusLink().childElementCount).toBe(0)
     })
 })

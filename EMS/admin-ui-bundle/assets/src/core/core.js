@@ -7,7 +7,6 @@ import Iframe from './plugins/iframe'
 import Image from './plugins/image'
 import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
-import MediaLibrary from './plugins/mediaLibrary'
 import NestedSortable from './plugins/nestedSortables.ts'
 
 import Notifications from './services/notifications'
@@ -36,7 +35,6 @@ class Core {
             new Image(),
             new JsonMenu(),
             new JsonMenuNested(),
-            new MediaLibrary(),
             new NestedSortable()
         ]
         document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))

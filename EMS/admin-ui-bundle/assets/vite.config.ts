@@ -42,8 +42,11 @@ export default defineConfig({
                 codeSplitting: {
                     groups: [
                         ...componentChunks,
-                        { name: 'plugin-media-library', test: /plugins\/mediaLibrary/ },
-                        { name: 'plugin-wysiwyg', test: /plugins\/wysiwyg/ }
+                        {
+                            name: 'component-media-library',
+                            test: /modules\/component-media-library/
+                        },
+                        { name: 'form-wysiwyg', test: /modules\/form-wysiwyg/ }
                     ]
                 }
             }

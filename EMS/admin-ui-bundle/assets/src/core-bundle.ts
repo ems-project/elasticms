@@ -2,11 +2,11 @@ import '../css/core/_core_bundle.scss'
 
 import FormWysiwyg from './core/modules/form-wysiwyg.ts'
 import { getWysiwygProfile } from './core/components/Wysiwyg/Wysiwyg.ts'
-import MediaLibraryPlugin from './core/plugins/mediaLibrary.ts'
+import ComponentMediaLibrary from './core/modules/component-media-library.ts'
 import { initIcons } from './core/components/UI/Icons.ts'
 import { observeAddedElements } from './core/helpers/observe-added-elements.ts'
 
-const mediaLibrary = new MediaLibraryPlugin()
+const mediaLibrary = new ComponentMediaLibrary()
 
 window.addEventListener('emsReady', () => {
     initIcons(document.body)

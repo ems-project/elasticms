@@ -28,6 +28,8 @@ describe('JobActions', () => {
     })
 
     it('posts every data-start-job-url element inside the target', async () => {
+        const reload = vi.fn()
+        module = new JobActions({ reload })
         document.body.innerHTML = `
             <div id="scope"><div id="start" data-start-job-url="/jobs/1/start"></div></div>
             <div id="outside" data-start-job-url="/jobs/2/start"></div>
@@ -38,6 +40,7 @@ describe('JobActions', () => {
 
         expect(fetchMock).toHaveBeenCalledTimes(1)
         expect(fetchMock).toHaveBeenCalledWith('/jobs/1/start', { method: 'POST' })
+        expect(reload).toHaveBeenCalledOnce()
     })
 
     it('does not request a job before the request-job link is clicked', () => {

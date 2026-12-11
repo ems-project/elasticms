@@ -1,16 +1,11 @@
 import Button from './plugins/button'
-import Choice from './plugins/choice'
 import Datetime from './plugins/datetime'
 import File from './plugins/file'
 import Form from './plugins/form'
-import Iframe from './plugins/iframe'
 import Image from './plugins/image'
 import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
-import MediaLibrary from './plugins/mediaLibrary'
 import NestedSortable from './plugins/nestedSortables.ts'
-import SymfonyCollection from './plugins/symfonyCollection'
-import WYSIWYG from './plugins/wysiwyg.ts'
 
 import Notifications from './services/notifications'
 
@@ -18,9 +13,7 @@ import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
 import Action from './components/action'
 
-import $ from 'jquery'
 import { initIcons } from './components/UI/Icons.ts'
-import { dispatchEmsEvent } from './helpers/events'
 
 const files = import.meta.glob(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true })
 const modules = Object.values(files).map((file) => new file.default())
@@ -28,22 +21,16 @@ const modules = Object.values(files).map((file) => new file.default())
 class Core {
     constructor() {
         new Notifications().init()
-        this._statusUpdateUrl = document.body.getAttribute('data-status-url')
         this._domListeners = [
             new Action(),
             new Button(),
-            new Choice(),
             new Datetime(),
             new File(),
             new Form(),
-            new Iframe(),
             new Image(),
             new JsonMenu(),
             new JsonMenuNested(),
-            new MediaLibrary(),
-            new NestedSortable(),
-            new SymfonyCollection(),
-            new WYSIWYG()
+            new NestedSortable()
         ]
         document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))
         this.coreReady()
@@ -66,59 +53,8 @@ class Core {
         } else {
             document.addEventListener('DOMContentLoaded', () => this.load(document))
         }
-        this.initStatusRefresh()
-        this.initCtrlSaveEvent()
         initIcons(document.body)
         this.components = [new RevisionTask(), new Modal()]
-    }
-
-    initStatusRefresh() {
-        const self = this
-        window.setInterval(function () {
-            self.updateStatus()
-        }, 180000)
-    }
-
-    updateStatus() {
-        const xhr = new XMLHttpRequest()
-        xhr.open('GET', this._statusUpdateUrl, true)
-
-        xhr.onreadystatechange = function () {
-            if (this.readyState !== 4) {
-                return
-            }
-
-            const statusLink = document.getElementById('status-overview')
-            if (this.status === 200) {
-                const json = JSON.parse(xhr.responseText)
-                statusLink.innerHTML = json.body
-                statusLink.setAttribute('title', json.title)
-            } else {
-                statusLink.setAttribute('title', `Error ${xhr.status}`)
-                statusLink.innerHTML = `<i class="fa fa-circle fa-2xs text-red"></i><span class="visually-hidden">Error ${xhr.status}</span>`
-            }
-        }
-
-        xhr.send()
-    }
-
-    initCtrlSaveEvent() {
-        $(document).keydown(function (event) {
-            let key
-            const possible = [event.key, event.keyIdentifier, event.keyCode, event.which]
-
-            while (key === undefined && possible.length > 0) {
-                key = possible.pop()
-            }
-            if (
-                typeof key === 'number' &&
-                (key === 115 || key === 83) &&
-                (event.ctrlKey || event.metaKey) &&
-                !event.altKey
-            ) {
-                dispatchEmsEvent('ems:ctrl-save', { parentEvent: event })
-            }
-        })
     }
 }
 

@@ -6,6 +6,9 @@
     {%- if col and 'col-' not in row_attr.class|default('') -%}
         {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' col-md-' ~ col)|trim}) -%}
     {%- endif -%}
+    {%- set row_attr = row_attr|merge({
+        class: (row_attr.class|default('mb-3') ~ ' form-group')|trim
+    }) -%}
     {{- parent() -}}
 {%- endblock form_row -%}
 

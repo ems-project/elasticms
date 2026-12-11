@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createCollapse } from '../adapters/bootstrap'
 import SortableAdapter from '../adapters/sortable'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
-import Collection, { collectionItems } from './collection'
+import RevisionCollection, { collectionItems } from './revision-collection.ts'
 
 vi.mock('../adapters/bootstrap', () => ({
     createCollapse: vi.fn()
@@ -17,7 +17,7 @@ vi.mock('../adapters/sortable', () => ({
     default: vi.fn()
 }))
 
-const collectionModule = (): Collection => new Collection()
+const collectionModule = (): RevisionCollection => new RevisionCollection()
 
 describe('collectionItems', () => {
     afterEach(() => {
@@ -50,7 +50,7 @@ describe('collectionItems', () => {
     })
 })
 
-describe('Collection', () => {
+describe('RevisionCollection', () => {
     const collapse = {
         toggle: vi.fn(),
         hide: vi.fn(),

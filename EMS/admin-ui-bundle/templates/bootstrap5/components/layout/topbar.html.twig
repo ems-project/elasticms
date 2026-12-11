@@ -60,16 +60,25 @@
                     {{ include('@EMSAdminUI/bootstrap5/elements/dev-panel.html.twig') }}
                 {% endif %}
 
-                {%- set statusTitle = 'cluster.status'|trans({color: this.status}, 'emsco-core') -%}
-                {%- set statusColor = {green: 'success', yellow: 'warning', red: 'danger'}[this.status|default('red')]|default('secondary') -%}
+                {%- set status = this.status|default('red') -%}
+                {%- set titles = {
+                    green: 'cluster.status'|trans({color: 'green'}, 'emsco-core'),
+                    yellow: 'cluster.status'|trans({color: 'yellow'}, 'emsco-core'),
+                    red: 'cluster.status'|trans({color: 'red'}, 'emsco-core')
+                } -%}
+                {%- set statusClasses = {green: 'bg-success', yellow: 'bg-warning', red: 'bg-danger', unknown: 'bg-secondary'} -%}
+                {%- set statusTitle = titles[status]|default('cluster.status'|trans({color: status}, 'emsco-core')) -%}
 
                 <li class="nav-item">
-                    <a href="{{ path('elasticsearch.status') }}" id="status-overview" class="nav-link" title="{{ statusTitle }}">
+                    <a href="{{ path('elasticsearch.status') }}" id="status-overview" class="nav-link"
+                       title="{{ statusTitle|e('html_attr') }}"
+                        {%- for key, title in titles %} data-title-{{ key }}="{{ title|e('html_attr') }}"{% endfor %}>
                         <span class="position-relative d-inline-flex">
                             <i class="fa fa-heartbeat"></i>
-                            <span class="navbar-status-dot bg-{{ statusColor }}"></span>
+                            <span class="navbar-status-dot {{ statusClasses[status]|default(statusClasses.unknown) }}" data-status-dot
+                                  {%- for key, class in statusClasses %} data-class-{{ key }}="{{ class }}"{% endfor %}></span>
                         </span>
-                        <span class="visually-hidden">{{ statusTitle }}</span>
+                        <span class="visually-hidden" data-status-label>{{ statusTitle }}</span>
                     </a>
                 </li>
 

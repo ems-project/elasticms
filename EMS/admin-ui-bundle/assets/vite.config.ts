@@ -33,7 +33,6 @@ export default defineConfig({
                 calendar: 'src/calendar.js',
                 'criteria-table': 'src/criteria-table.js',
                 'criteria-view': 'src/criteria-view.js',
-                'edit-revision': 'src/edit-revision.js',
                 hierarchical: 'src/hierarchical.js',
                 inline_editor: 'src/core/inline-editor/editor.ts',
                 inline_editor_iframe: 'src/core/inline-editor/iframe.ts',
@@ -43,8 +42,11 @@ export default defineConfig({
                 codeSplitting: {
                     groups: [
                         ...componentChunks,
-                        { name: 'plugin-media-library', test: /plugins\/mediaLibrary/ },
-                        { name: 'plugin-wysiwyg', test: /plugins\/wysiwyg/ }
+                        {
+                            name: 'component-media-library',
+                            test: /modules\/component-media-library/
+                        },
+                        { name: 'form-wysiwyg', test: /modules\/form-wysiwyg/ }
                     ]
                 }
             }

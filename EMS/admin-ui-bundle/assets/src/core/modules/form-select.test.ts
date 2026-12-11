@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ChoicesAdapter from '../adapters/choices'
-import Select from './select.ts'
+import FormSelect from './form-select.ts'
 
 vi.mock('../adapters/choices', () => ({ default: vi.fn() }))
 
 const pickedIds = (): string[] =>
     vi.mocked(ChoicesAdapter).mock.calls.map(([element]) => element.id)
 
-describe('Select', () => {
+describe('FormSelect', () => {
     afterEach(() => {
         document.body.innerHTML = ''
         vi.mocked(ChoicesAdapter).mockClear()
@@ -23,7 +23,7 @@ describe('Select', () => {
                 <input class="select2" id="input">
             </div>`
 
-        new Select().load(document.getElementById('target') as HTMLElement)
+        new FormSelect().load(document.getElementById('target') as HTMLElement)
 
         expect(pickedIds()).toEqual(['object', 'select2'])
     })
@@ -31,7 +31,7 @@ describe('Select', () => {
     it('creates one choice picker for a select with both classes', () => {
         document.body.innerHTML = '<select class="objectpicker select2" id="both"></select>'
 
-        new Select().load(document)
+        new FormSelect().load(document)
 
         expect(pickedIds()).toEqual(['both'])
     })
@@ -39,7 +39,7 @@ describe('Select', () => {
     it('does nothing without pickers', () => {
         document.body.innerHTML = '<select></select>'
 
-        new Select().load(document)
+        new FormSelect().load(document)
 
         expect(ChoicesAdapter).not.toHaveBeenCalled()
     })

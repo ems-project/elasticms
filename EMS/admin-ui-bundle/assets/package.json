@@ -47,7 +47,6 @@
         }
     },
     "dependencies": {
-        "@a2lix/symfony-collection": "0.6.1",
         "@elasticms/file-uploader": "1.0.2",
         "@eonasdan/tempus-dominus": "6.9.11",
         "@fontsource/inter": "5.2.8",

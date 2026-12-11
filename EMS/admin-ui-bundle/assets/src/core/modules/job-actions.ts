@@ -12,6 +12,8 @@ interface JobResponse {
 }
 
 export default class JobActions implements EmsModule {
+    public constructor(private readonly navigation: Pick<Location, 'reload'> = window.location) {}
+
     public load(target: Document | HTMLElement): void {
         this.loadStartJobs(target)
         this.loadRequestJobs(target)
@@ -25,7 +27,7 @@ export default class JobActions implements EmsModule {
 
     private async startJob(url: string): Promise<void> {
         await fetch(url, { method: 'POST' }).catch(console.error)
-        location.reload()
+        this.navigation.reload()
     }
 
     private loadRequestJobs(target: Document | HTMLElement): void {

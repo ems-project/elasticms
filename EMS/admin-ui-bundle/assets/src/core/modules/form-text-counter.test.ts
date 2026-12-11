@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import TextCounter from './text-counter.ts'
+import FormTextCounter from './form-text-counter.ts'
 
 describe('ElementTextCounter', () => {
-    let module: TextCounter
+    let module: FormTextCounter
 
     beforeEach(() => {
-        module = new TextCounter()
+        module = new FormTextCounter()
     })
 
     afterEach(() => {

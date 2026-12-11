@@ -2,7 +2,6 @@ import Button from './plugins/button'
 import Datetime from './plugins/datetime'
 import File from './plugins/file'
 import Form from './plugins/form'
-import Iframe from './plugins/iframe'
 import Image from './plugins/image'
 import JsonMenu from './plugins/jsonMenu'
 import JsonMenuNested from './plugins/jsonMenuNested'
@@ -29,7 +28,6 @@ class Core {
             new Datetime(),
             new File(),
             new Form(),
-            new Iframe(),
             new Image(),
             new JsonMenu(),
             new JsonMenuNested(),

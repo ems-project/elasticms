@@ -9,7 +9,7 @@ interface Feedback {
     timeoutId: ReturnType<typeof setTimeout>
 }
 
-export default class CopyButton implements EmsModule {
+export default class FormCopyButton implements EmsModule {
     private readonly pending = new WeakSet<HTMLButtonElement>()
     private readonly feedback = new Map<HTMLButtonElement, Feedback>()
 

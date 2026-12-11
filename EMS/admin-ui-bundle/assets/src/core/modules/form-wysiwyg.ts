@@ -3,7 +3,7 @@ import { getWysiwygProfile } from '../components/Wysiwyg/Wysiwyg.ts'
 
 type EditorConstructor = new (element: HTMLTextAreaElement) => unknown
 
-export default class Wysiwyg implements EmsModule {
+export default class FormWysiwyg implements EmsModule {
     private static readonly selector = 'textarea.ems-wysiwyg, textarea.ems-wysiwyg-revision'
     readonly editors: unknown[] = []
     private editorClass: Promise<EditorConstructor> | null = null
@@ -19,10 +19,10 @@ export default class Wysiwyg implements EmsModule {
     }
 
     private findElements(target: HTMLElement): HTMLTextAreaElement[] {
-        if (target instanceof HTMLTextAreaElement && target.matches(Wysiwyg.selector))
+        if (target instanceof HTMLTextAreaElement && target.matches(FormWysiwyg.selector))
             return [target]
 
-        return Array.from(target.querySelectorAll<HTMLTextAreaElement>(Wysiwyg.selector))
+        return Array.from(target.querySelectorAll<HTMLTextAreaElement>(FormWysiwyg.selector))
     }
 
     private resolveEditor(): Promise<EditorConstructor> {

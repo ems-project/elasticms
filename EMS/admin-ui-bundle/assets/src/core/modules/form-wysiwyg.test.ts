@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import Wysiwyg from './wysiwyg.ts'
+import FormWysiwyg from './form-wysiwyg.ts'
 
 const { profile, Tiptap, CKEditor4 } = vi.hoisted(() => ({
     profile: { editor: 'tiptap' },
@@ -11,7 +11,7 @@ vi.mock('../components/Wysiwyg/Wysiwyg.ts', () => ({ getWysiwygProfile: () => pr
 vi.mock('../components/Wysiwyg/Tiptap.ts', () => ({ default: Tiptap }))
 vi.mock('../components/Wysiwyg/CKEditor4.ts', () => ({ default: CKEditor4 }))
 
-describe('Wysiwyg', () => {
+describe('FormWysiwyg', () => {
     beforeEach(() => {
         vi.clearAllMocks()
         profile.editor = 'tiptap'
@@ -23,7 +23,7 @@ describe('Wysiwyg', () => {
     })
 
     it('initializes matching textareas with tiptap', async () => {
-        const module = new Wysiwyg()
+        const module = new FormWysiwyg()
         await module.load(document.body)
 
         expect(Tiptap).toHaveBeenCalledTimes(2)
@@ -33,7 +33,7 @@ describe('Wysiwyg', () => {
 
     it('uses CKEditor4 when the profile is not tiptap', async () => {
         profile.editor = 'ckeditor'
-        await new Wysiwyg().load(document.body)
+        await new FormWysiwyg().load(document.body)
 
         expect(CKEditor4).toHaveBeenCalledTimes(2)
         expect(Tiptap).not.toHaveBeenCalled()
@@ -41,14 +41,14 @@ describe('Wysiwyg', () => {
 
     it('initializes the target itself when it matches', async () => {
         const textarea = document.querySelector<HTMLTextAreaElement>('.ems-wysiwyg')!
-        await new Wysiwyg().load(textarea)
+        await new FormWysiwyg().load(textarea)
 
         expect(Tiptap).toHaveBeenCalledOnce()
         expect(Tiptap).toHaveBeenCalledWith(textarea)
     })
 
     it('does not initialize an element twice', async () => {
-        const module = new Wysiwyg()
+        const module = new FormWysiwyg()
         await module.load(document.body)
         await module.load(document.body)
 
@@ -60,7 +60,7 @@ describe('Wysiwyg', () => {
 
     it('does nothing without matching elements', async () => {
         document.body.innerHTML = '<textarea class="other"></textarea>'
-        const module = new Wysiwyg()
+        const module = new FormWysiwyg()
         await module.load(document.body)
 
         expect(module.editors).toHaveLength(0)

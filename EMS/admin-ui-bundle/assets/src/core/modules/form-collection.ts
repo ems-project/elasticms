@@ -1,13 +1,13 @@
 import type { EmsModule } from '../types/ems-module.ts'
 
-export default class SymfonyCollection implements EmsModule {
+export default class FormCollection implements EmsModule {
     private static readonly selector = '.symfony-collection'
 
     load(target: Document | HTMLElement): void {
         const collections =
-            target instanceof HTMLElement && target.matches(SymfonyCollection.selector)
+            target instanceof HTMLElement && target.matches(FormCollection.selector)
                 ? [target]
-                : Array.from(target.querySelectorAll<HTMLElement>(SymfonyCollection.selector))
+                : Array.from(target.querySelectorAll<HTMLElement>(FormCollection.selector))
 
         collections.forEach((collection) => this.initCollection(collection))
     }

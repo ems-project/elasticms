@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import SymfonyCollection from './symfony-collection.ts'
+import FormCollection from './form-collection.ts'
 
 const render = (className = 'symfony-collection'): HTMLElement => {
     document.body.innerHTML = `
@@ -13,7 +13,7 @@ const render = (className = 'symfony-collection'): HTMLElement => {
         </div>
     `
     const collection = document.querySelector<HTMLElement>(`.${className}`)!
-    new SymfonyCollection().load(document.body)
+    new FormCollection().load(document.body)
 
     return collection
 }
@@ -21,7 +21,7 @@ const render = (className = 'symfony-collection'): HTMLElement => {
 const addButton = (collection: HTMLElement) => collection.lastElementChild as HTMLButtonElement
 const entries = (collection: HTMLElement) => Array.from(collection.children).slice(0, -1)
 
-describe('SymfonyCollection', () => {
+describe('FormCollection', () => {
     afterEach(() => {
         vi.restoreAllMocks()
     })
@@ -81,7 +81,7 @@ describe('SymfonyCollection', () => {
 
     it('does not initialize twice', () => {
         const collection = render()
-        new SymfonyCollection().load(document.body)
+        new FormCollection().load(document.body)
 
         expect(collection.querySelectorAll(':scope > button')).toHaveLength(1)
     })
@@ -90,7 +90,7 @@ describe('SymfonyCollection', () => {
         document.body.innerHTML = '<div class="symfony-collection"></div>'
         const collection = document.querySelector<HTMLElement>('.symfony-collection')!
 
-        new SymfonyCollection().load(collection)
+        new FormCollection().load(collection)
 
         expect(collection.querySelector(':scope > button')).not.toBeNull()
     })
@@ -102,7 +102,7 @@ describe('SymfonyCollection', () => {
             </div>
         `
         const collection = document.querySelector<HTMLElement>('.symfony-collection')!
-        new SymfonyCollection().load(document.body)
+        new FormCollection().load(document.body)
 
         const add = collection.lastElementChild as HTMLButtonElement
         const remove = collection.firstElementChild!.querySelector('button')!
@@ -116,7 +116,7 @@ describe('SymfonyCollection', () => {
     it('does nothing when there is no prototype', () => {
         document.body.innerHTML = '<div class="symfony-collection"></div>'
         const collection = document.querySelector<HTMLElement>('.symfony-collection')!
-        new SymfonyCollection().load(document.body)
+        new FormCollection().load(document.body)
         ;(collection.lastElementChild as HTMLButtonElement).click()
 
         expect(collection.children).toHaveLength(1)
@@ -132,7 +132,7 @@ describe('SymfonyCollection', () => {
             </div>
         `
         const collection = document.querySelector<HTMLElement>('.symfony-collection')!
-        new SymfonyCollection().load(document.body)
+        new FormCollection().load(document.body)
 
         const add = collection.lastElementChild as HTMLButtonElement
         add.click()

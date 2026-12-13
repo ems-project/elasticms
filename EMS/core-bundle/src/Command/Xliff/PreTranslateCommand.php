@@ -6,8 +6,13 @@ namespace EMS\CoreBundle\Command\Xliff;
 
 use EMS\CoreBundle\Command\AbstractCoreCommand;
 use EMS\CoreBundle\Commands;
+use EMS\CoreBundle\Core\Xliff\ExactSegmentMatcher;
+use EMS\CoreBundle\Core\Xliff\PreTranslateCount;
 use EMS\CoreBundle\Core\Xliff\PreTranslatedXliff;
 use EMS\CoreBundle\Core\Xliff\PreTranslateReport;
+use EMS\CoreBundle\Core\Xliff\SegmentMatcherInterface;
+use EMS\CoreBundle\Core\Xliff\SegmentText;
+use EMS\Xliff\Model\Document;
 use EMS\Xliff\Xliff;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
@@ -73,10 +78,16 @@ final class PreTranslateCommand extends AbstractCoreCommand
         $report = new PreTranslateReport();
         $output = new PreTranslatedXliff($package->getSourceLocale(), $package->getTargetLocale());
 
+        $translatedDocuments = [];
+        foreach ($translatedXliff->getPackage()->getDocuments() as $translatedDocument) {
+            $translatedDocuments[$translatedDocument->id] = $translatedDocument;
+        }
+
         $this->io->progressStart(\count($package->getDocuments()));
         foreach ($package->getDocuments() as $document) {
             $output->addDocument($document);
-            $report->addDocument($document->id, \count($document->getSegments()));
+            $count = $this->preTranslateDocument($document, $translatedDocuments[$document->id] ?? null);
+            $report->addDocument($document->id, \count($document->getSegments()), $count);
             $this->io->progressAdvance();
         }
         $this->io->progressFinish();
@@ -87,14 +98,45 @@ final class PreTranslateCommand extends AbstractCoreCommand
         }
 
         $this->io->success(\sprintf(
-            'Processed %d document(s) and %d segment(s), %d pre-translated. Output: %s',
+            'Processed %d document(s) and %d segment(s), %d segment(s) (%d word(s)) pre-translated. Output: %s',
             $report->countDocuments(),
             $report->countSegments(),
             $report->countPretranslated(),
+            $report->countPretranslatedWords(),
             $this->outputFilename
         ));
 
         return self::EXECUTE_SUCCESS;
+    }
+
+    private function preTranslateDocument(Document $document, ?Document $translatedDocument): PreTranslateCount
+    {
+        if (null === $translatedDocument) {
+            return new PreTranslateCount();
+        }
+
+        /** @var SegmentMatcherInterface[] $matchers */
+        $matchers = [new ExactSegmentMatcher()];
+
+        $segments = 0;
+        $words = 0;
+        foreach ($document->getSegments() as $segment) {
+            if ([] !== $segment->getTargetNodes()) {
+                continue;
+            }
+            foreach ($matchers as $matcher) {
+                $translatedSegment = $matcher->match($segment, $translatedDocument);
+                if (null === $translatedSegment) {
+                    continue;
+                }
+                $segment->addTargetNodes($translatedSegment->getTargetNodes());
+                ++$segments;
+                $words += SegmentText::countWords($segment->getSourceNodes());
+                break;
+            }
+        }
+
+        return new PreTranslateCount($segments, $words);
     }
 
     private function loadXliff(string $filename): Xliff

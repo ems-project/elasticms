@@ -168,6 +168,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
                     continue;
                 }
                 $segment->addTargetNodes($translatedSegment->getTargetNodes());
+                $segment->markAsFinal();
                 ++$segments;
                 $words += $segmentWords;
                 $stat = $matcherStats[$matcher->getName()] ?? ['segments' => 0, 'words' => 0];

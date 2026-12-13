@@ -6,6 +6,8 @@ namespace EMS\CoreBundle\Command\Xliff;
 
 use EMS\CoreBundle\Command\AbstractCoreCommand;
 use EMS\CoreBundle\Commands;
+use EMS\CoreBundle\Core\Xliff\PreTranslatedXliff;
+use EMS\CoreBundle\Core\Xliff\PreTranslateReport;
 use EMS\Xliff\Xliff;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
@@ -67,10 +69,29 @@ final class PreTranslateCommand extends AbstractCoreCommand
         $translatedXliff = $this->loadXliff($this->translatedXliffFilename);
         $this->assertCompatibleLocales($xliff, $translatedXliff);
 
+        $package = $xliff->getPackage();
+        $report = new PreTranslateReport();
+        $output = new PreTranslatedXliff($package->getSourceLocale(), $package->getTargetLocale());
+
+        $this->io->progressStart(\count($package->getDocuments()));
+        foreach ($package->getDocuments() as $document) {
+            $output->addDocument($document);
+            $report->addDocument($document->id, \count($document->getSegments()));
+            $this->io->progressAdvance();
+        }
+        $this->io->progressFinish();
+
+        $output->save($this->outputFilename);
+        if (null !== $this->reportFilename) {
+            $report->save($this->reportFilename);
+        }
+
         $this->io->success(\sprintf(
-            'Loaded %d source document(s) and %d translated document(s).',
-            \count($xliff->getPackage()->getDocuments()),
-            \count($translatedXliff->getPackage()->getDocuments())
+            'Processed %d document(s) and %d segment(s), %d pre-translated. Output: %s',
+            $report->countDocuments(),
+            $report->countSegments(),
+            $report->countPretranslated(),
+            $this->outputFilename
         ));
 
         return self::EXECUTE_SUCCESS;

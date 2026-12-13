@@ -12,15 +12,17 @@ final class PreTranslateReport
     private int $documents = 0;
     private int $segments = 0;
     private int $pretranslated = 0;
-    /** @var array<string, array{segments: int, pretranslated: int}> */
+    private int $pretranslatedWords = 0;
+    /** @var array<string, array{segments: int, pretranslated: int, pretranslatedWords: int}> */
     private array $documentStats = [];
 
-    public function addDocument(string $documentId, int $segments, int $pretranslated = 0): void
+    public function addDocument(string $documentId, int $segments, PreTranslateCount $pretranslated = new PreTranslateCount()): void
     {
         ++$this->documents;
         $this->segments += $segments;
-        $this->pretranslated += $pretranslated;
-        $this->documentStats[$documentId] = ['segments' => $segments, 'pretranslated' => $pretranslated];
+        $this->pretranslated += $pretranslated->segments;
+        $this->pretranslatedWords += $pretranslated->words;
+        $this->documentStats[$documentId] = ['segments' => $segments, 'pretranslated' => $pretranslated->segments, 'pretranslatedWords' => $pretranslated->words];
     }
 
     public function countDocuments(): int
@@ -38,8 +40,13 @@ final class PreTranslateReport
         return $this->pretranslated;
     }
 
+    public function countPretranslatedWords(): int
+    {
+        return $this->pretranslatedWords;
+    }
+
     /**
-     * @return array{documents: int, segments: int, pretranslated: int, details: array<string, array{segments: int, pretranslated: int}>}
+     * @return array{documents: int, segments: int, pretranslated: int, pretranslatedWords: int, details: array<string, array{segments: int, pretranslated: int, pretranslatedWords: int}>}
      */
     public function toArray(): array
     {
@@ -47,6 +54,7 @@ final class PreTranslateReport
             'documents' => $this->documents,
             'segments' => $this->segments,
             'pretranslated' => $this->pretranslated,
+            'pretranslatedWords' => $this->pretranslatedWords,
             'details' => $this->documentStats,
         ];
     }

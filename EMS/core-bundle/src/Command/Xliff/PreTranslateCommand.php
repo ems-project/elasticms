@@ -81,13 +81,13 @@ final class PreTranslateCommand extends AbstractCoreCommand
 
         $translatedDocuments = [];
         foreach ($translatedXliff->getPackage()->getDocuments() as $translatedDocument) {
-            $translatedDocuments[$translatedDocument->id] = $translatedDocument;
+            $translatedDocuments[$this->documentKey($translatedDocument)] = $translatedDocument;
         }
 
         $this->io->progressStart(\count($package->getDocuments()));
         foreach ($package->getDocuments() as $document) {
             $output->addDocument($document);
-            $count = $this->preTranslateDocument($document, $translatedDocuments[$document->id] ?? null);
+            $count = $this->preTranslateDocument($document, $translatedDocuments[$this->documentKey($document)] ?? null);
             $report->addDocument($document->id, \count($document->getSegments()), $count);
             $this->io->progressAdvance();
         }
@@ -108,6 +108,13 @@ final class PreTranslateCommand extends AbstractCoreCommand
         ));
 
         return self::EXECUTE_SUCCESS;
+    }
+
+    private function documentKey(Document $document): string
+    {
+        $parts = \explode(':', $document->id);
+
+        return \count($parts) > 2 ? \implode(':', \array_slice($parts, 0, -1)) : $document->id;
     }
 
     private function preTranslateDocument(Document $document, ?Document $translatedDocument): PreTranslateCount

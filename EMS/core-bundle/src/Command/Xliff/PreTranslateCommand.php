@@ -72,6 +72,11 @@ final class PreTranslateCommand extends AbstractCoreCommand
         $this->io->text(\sprintf('Pre-translating %s with %s', $this->xliffFilename, $this->translatedXliffFilename));
 
         $xliff = $this->loadXliff($this->xliffFilename);
+        if (0 ===\count($xliff->getPackage()->getDocuments())) {
+            $this->io->warning('No documents found');
+            
+            return self::EXECUTE_ERROR;
+        }
         $translatedXliff = $this->loadXliff($this->translatedXliffFilename);
         $this->assertCompatibleLocales($xliff, $translatedXliff);
 
@@ -185,14 +190,19 @@ final class PreTranslateCommand extends AbstractCoreCommand
 
         $xliff = Xliff::create();
         $xliff->fromFile($filename);
+        $countDocument = \count($xliff->getPackage()->getDocuments());
+        if (0 === $countDocument) {
+            $this->io->warning(\sprintf('The XLIFF file "%s" doesn\'t contain document.', $filename));
+        } else {
+            $this->io->text(\sprintf(
+                'Loaded %s (%d document(s), %s to %s).',
+                $filename,
+                $countDocument,
+                $xliff->getPackage()->getSourceLocale(),
+                $xliff->getPackage()->getTargetLocale()
+            ));
+        }
 
-        $this->io->text(\sprintf(
-            'Loaded %s (%d document(s), %s to %s).',
-            $filename,
-            \count($xliff->getPackage()->getDocuments()),
-            $xliff->getPackage()->getSourceLocale(),
-            $xliff->getPackage()->getTargetLocale()
-        ));
 
         return $xliff;
     }

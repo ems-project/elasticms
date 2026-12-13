@@ -65,9 +65,6 @@ final class PreTranslateReport
     }
 
     /**
-     * Rows: documents, segments, words. A document is "translated" when all its segments were already translated,
-     * "pretranslated" when the pre-translation completed it, "remaining" otherwise.
-     *
      * @return array<string, array{total: int, translated: array{count: int, percent: float}, pretranslated: array{count: int, percent: float}, remaining: array{count: int, percent: float}}>
      */
     public function toTable(): array
@@ -80,8 +77,6 @@ final class PreTranslateReport
     }
 
     /**
-     * Pre-translated segments and words per segment matcher.
-     *
      * @return array<string, array{segments: int, words: int}>
      */
     public function toMatcherTable(): array

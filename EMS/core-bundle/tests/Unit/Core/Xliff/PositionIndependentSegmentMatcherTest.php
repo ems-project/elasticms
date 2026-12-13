@@ -16,6 +16,11 @@ use PHPUnit\Framework\TestCase;
 
 class PositionIndependentSegmentMatcherTest extends TestCase
 {
+    public function testName(): void
+    {
+        self::assertSame('Position independent', new PositionIndependentSegmentMatcher()->getName());
+    }
+
     public function testSameContentWithDifferentId(): void
     {
         $source = $this->source(['Hello']);

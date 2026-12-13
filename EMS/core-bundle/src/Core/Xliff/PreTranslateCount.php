@@ -13,6 +13,8 @@ final readonly class PreTranslateCount
         public int $totalWords = 0,
         public int $translatedSegments = 0,
         public int $translatedWords = 0,
+        /** @var array<string, array{segments: int, words: int}> */
+        public array $matchers = [],
     ) {
     }
 

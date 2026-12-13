@@ -118,6 +118,12 @@ final class PreTranslateCommand extends AbstractCoreCommand
         $rows = [];
         foreach ($report->toTable() as $name => $row) {
             $rows[] = [$name, $row['total'], $format($row['translated']), $format($row['pretranslated']), $format($row['remaining'])];
+            if ('documents' === $name) {
+                continue;
+            }
+            foreach ($report->toMatcherTable() as $matcherName => $stat) {
+                $rows[] = [\sprintf('  | %s', $matcherName), '', '', $stat['segments' === $name ? 'segments' : 'words'], ''];
+            }
         }
         $this->io->table(['', 'Total', 'Already translated', 'Pre-translated', 'To translate'], $rows);
     }
@@ -138,6 +144,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
         }
 
         $total = $totalWords = $translated = $translatedWords = $segments = $words = 0;
+        $matcherStats = [];
         foreach ($document->getSegments() as $segment) {
             $segmentWords = SegmentText::countWords($segment->getSourceNodes());
             ++$total;
@@ -158,11 +165,13 @@ final class PreTranslateCommand extends AbstractCoreCommand
                 $segment->addTargetNodes($translatedSegment->getTargetNodes());
                 ++$segments;
                 $words += $segmentWords;
+                $stat = $matcherStats[$matcher->getName()] ?? ['segments' => 0, 'words' => 0];
+                $matcherStats[$matcher->getName()] = ['segments' => $stat['segments'] + 1, 'words' => $stat['words'] + $segmentWords];
                 break;
             }
         }
 
-        return new PreTranslateCount($segments, $words, $total, $totalWords, $translated, $translatedWords);
+        return new PreTranslateCount($segments, $words, $total, $totalWords, $translated, $translatedWords, $matcherStats);
     }
 
     private function loadXliff(string $filename): Xliff

@@ -25,6 +25,12 @@ final class PositionIndependentSegmentMatcher implements SegmentMatcherInterface
     }
 
     #[\Override]
+    public function getName(): string
+    {
+        return 'Position independent';
+    }
+
+    #[\Override]
     public function match(Segment $segment, Document $translatedDocument): ?Segment
     {
         $source = SegmentText::plainText($segment->getSourceNodes());

@@ -11,6 +11,12 @@ use EMS\Xliff\Xliff;
 final class ExactSegmentMatcher implements SegmentMatcherInterface
 {
     #[\Override]
+    public function getName(): string
+    {
+        return 'Exact segment';
+    }
+
+    #[\Override]
     public function match(Segment $segment, Document $translatedDocument): ?Segment
     {
         $source = SegmentText::plainText($segment->getSourceNodes());

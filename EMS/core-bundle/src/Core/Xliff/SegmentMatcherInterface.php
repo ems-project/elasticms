@@ -9,6 +9,8 @@ use EMS\Xliff\Model\Segment;
 
 interface SegmentMatcherInterface
 {
+    public function getName(): string;
+
     /**
      * Returns the already translated segment (with target nodes) that can be reused for the segment, null otherwise.
      */

@@ -19,6 +19,11 @@ class ExactSegmentMatcherTest extends TestCase
         $this->matcher = new ExactSegmentMatcher();
     }
 
+    public function testName(): void
+    {
+        self::assertSame('Exact segment', $this->matcher->getName());
+    }
+
     public function testMatchFinalSegmentWithSameSource(): void
     {
         $segment = $this->createDocument('a:1:1', 'Hello world')->getSegments()[0];

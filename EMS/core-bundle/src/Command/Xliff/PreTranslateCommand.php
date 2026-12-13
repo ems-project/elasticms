@@ -88,7 +88,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
         foreach ($package->getDocuments() as $document) {
             $output->addDocument($document);
             $count = $this->preTranslateDocument($document, $translatedDocuments[$this->documentKey($document)] ?? null);
-            $report->addDocument($document->id, \count($document->getSegments()), $count);
+            $report->addDocument($document->id, $count->totalSegments, $count);
             $this->io->progressAdvance();
         }
         $this->io->progressFinish();
@@ -107,7 +107,19 @@ final class PreTranslateCommand extends AbstractCoreCommand
             $this->outputFilename
         ));
 
+        $this->renderTable($report);
+
         return self::EXECUTE_SUCCESS;
+    }
+
+    private function renderTable(PreTranslateReport $report): void
+    {
+        $format = static fn (array $cell): string => \sprintf('%d (%.1f%%)', $cell['count'], $cell['percent']);
+        $rows = [];
+        foreach ($report->toTable() as $name => $row) {
+            $rows[] = [$name, $row['total'], $format($row['translated']), $format($row['pretranslated']), $format($row['remaining'])];
+        }
+        $this->io->table(['', 'Total', 'Already translated', 'Pre-translated', 'To translate'], $rows);
     }
 
     private function documentKey(Document $document): string
@@ -119,17 +131,23 @@ final class PreTranslateCommand extends AbstractCoreCommand
 
     private function preTranslateDocument(Document $document, ?Document $translatedDocument): PreTranslateCount
     {
-        if (null === $translatedDocument) {
-            return new PreTranslateCount();
+        /** @var SegmentMatcherInterface[] $matchers */
+        $matchers = [];
+        if (null !== $translatedDocument) {
+            $matchers = [new ExactSegmentMatcher(), new PositionIndependentSegmentMatcher($document)];
         }
 
-        /** @var SegmentMatcherInterface[] $matchers */
-        $matchers = [new ExactSegmentMatcher(), new PositionIndependentSegmentMatcher($translatedDocument)];
-
-        $segments = 0;
-        $words = 0;
+        $total = $totalWords = $translated = $translatedWords = $segments = $words = 0;
         foreach ($document->getSegments() as $segment) {
-            if ([] !== $segment->getTargetNodes()) {
+            $segmentWords = SegmentText::countWords($segment->getSourceNodes());
+            ++$total;
+            $totalWords += $segmentWords;
+            if (Xliff::STATE_FINAL === $segment->getState()) {
+                ++$translated;
+                $translatedWords += $segmentWords;
+                continue;
+            }
+            if ([] !== $segment->getTargetNodes() || null === $translatedDocument) {
                 continue;
             }
             foreach ($matchers as $matcher) {
@@ -139,12 +157,12 @@ final class PreTranslateCommand extends AbstractCoreCommand
                 }
                 $segment->addTargetNodes($translatedSegment->getTargetNodes());
                 ++$segments;
-                $words += SegmentText::countWords($segment->getSourceNodes());
+                $words += $segmentWords;
                 break;
             }
         }
 
-        return new PreTranslateCount($segments, $words);
+        return new PreTranslateCount($segments, $words, $total, $totalWords, $translated, $translatedWords);
     }
 
     private function loadXliff(string $filename): Xliff

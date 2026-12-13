@@ -13,6 +13,11 @@ final class PreTranslateReport
     private int $segments = 0;
     private int $pretranslated = 0;
     private int $pretranslatedWords = 0;
+    private int $words = 0;
+    private int $translatedDocuments = 0;
+    private int $translatedSegments = 0;
+    private int $translatedWords = 0;
+    private int $pretranslatedDocuments = 0;
     /** @var array<string, array{segments: int, pretranslated: int, pretranslatedWords: int}> */
     private array $documentStats = [];
 
@@ -20,6 +25,14 @@ final class PreTranslateReport
     {
         ++$this->documents;
         $this->segments += $segments;
+        $this->words += $pretranslated->totalWords;
+        $this->translatedSegments += $pretranslated->translatedSegments;
+        $this->translatedWords += $pretranslated->translatedWords;
+        if ($pretranslated->translatedSegments === $segments) {
+            ++$this->translatedDocuments;
+        } elseif (0 === $pretranslated->remainingSegments()) {
+            ++$this->pretranslatedDocuments;
+        }
         $this->pretranslated += $pretranslated->segments;
         $this->pretranslatedWords += $pretranslated->words;
         $this->documentStats[$documentId] = ['segments' => $segments, 'pretranslated' => $pretranslated->segments, 'pretranslatedWords' => $pretranslated->words];
@@ -46,7 +59,37 @@ final class PreTranslateReport
     }
 
     /**
-     * @return array{documents: int, segments: int, pretranslated: int, pretranslatedWords: int, details: array<string, array{segments: int, pretranslated: int, pretranslatedWords: int}>}
+     * Rows: documents, segments, words. A document is "translated" when all its segments were already translated,
+     * "pretranslated" when the pre-translation completed it, "remaining" otherwise.
+     *
+     * @return array<string, array{total: int, translated: array{count: int, percent: float}, pretranslated: array{count: int, percent: float}, remaining: array{count: int, percent: float}}>
+     */
+    public function toTable(): array
+    {
+        return [
+            'documents' => self::row($this->documents, $this->translatedDocuments, $this->pretranslatedDocuments),
+            'segments' => self::row($this->segments, $this->translatedSegments, $this->pretranslated),
+            'words' => self::row($this->words, $this->translatedWords, $this->pretranslatedWords),
+        ];
+    }
+
+    /**
+     * @return array{total: int, translated: array{count: int, percent: float}, pretranslated: array{count: int, percent: float}, remaining: array{count: int, percent: float}}
+     */
+    private static function row(int $total, int $translated, int $pretranslated): array
+    {
+        $cell = static fn (int $count): array => ['count' => $count, 'percent' => 0 === $total ? 0.0 : \round($count / $total * 100, 1)];
+
+        return [
+            'total' => $total,
+            'translated' => $cell($translated),
+            'pretranslated' => $cell($pretranslated),
+            'remaining' => $cell($total - $translated - $pretranslated),
+        ];
+    }
+
+    /**
+     * @return array{documents: int, segments: int, pretranslated: int, pretranslatedWords: int, table: array<string, mixed>, details: array<string, array{segments: int, pretranslated: int, pretranslatedWords: int}>}
      */
     public function toArray(): array
     {
@@ -55,6 +98,7 @@ final class PreTranslateReport
             'segments' => $this->segments,
             'pretranslated' => $this->pretranslated,
             'pretranslatedWords' => $this->pretranslatedWords,
+            'table' => $this->toTable(),
             'details' => $this->documentStats,
         ];
     }

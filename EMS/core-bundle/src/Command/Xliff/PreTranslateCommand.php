@@ -7,6 +7,7 @@ namespace EMS\CoreBundle\Command\Xliff;
 use EMS\CoreBundle\Command\AbstractCoreCommand;
 use EMS\CoreBundle\Commands;
 use EMS\CoreBundle\Core\Xliff\ExactSegmentMatcher;
+use EMS\CoreBundle\Core\Xliff\PositionIndependentSegmentMatcher;
 use EMS\CoreBundle\Core\Xliff\PreTranslateCount;
 use EMS\CoreBundle\Core\Xliff\PreTranslatedXliff;
 use EMS\CoreBundle\Core\Xliff\PreTranslateReport;
@@ -116,7 +117,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
         }
 
         /** @var SegmentMatcherInterface[] $matchers */
-        $matchers = [new ExactSegmentMatcher()];
+        $matchers = [new ExactSegmentMatcher(), new PositionIndependentSegmentMatcher($translatedDocument)];
 
         $segments = 0;
         $words = 0;

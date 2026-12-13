@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace EMS\Xliff\Tests\Unit\Xliff;
 
-use EMS\Xliff\Model\Segment;
 use EMS\Xliff\Model\Inline\Text;
+use EMS\Xliff\Model\Segment;
 use EMS\Xliff\Options;
 use EMS\Xliff\Version;
 use EMS\Xliff\Xliff;

@@ -6,6 +6,7 @@ namespace EMS\CoreBundle\Command\Xliff;
 
 use EMS\CoreBundle\Command\AbstractCoreCommand;
 use EMS\CoreBundle\Commands;
+use EMS\Xliff\Xliff;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -35,7 +36,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
         $this
             ->addArgument(self::ARGUMENT_XLIFF_FILE, InputArgument::REQUIRED, 'XLIFF file to pre-translate')
             ->addArgument(self::ARGUMENT_TRANSLATED_XLIFF_FILE, InputArgument::REQUIRED, 'Already translated XLIFF file used as translation memory')
-            ->addOption(self::OPTION_OUTPUT, null, InputOption::VALUE_REQUIRED, 'Path of the pre-translated XLIFF file to generate')
+            ->addOption(self::OPTION_OUTPUT, null, InputOption::VALUE_REQUIRED, 'Path of the pre-translated XLIFF file to generate', 'output.xliff')
             ->addOption(self::OPTION_REPORT, null, InputOption::VALUE_REQUIRED, 'Path of the JSON report to generate')
         ;
     }
@@ -62,9 +63,52 @@ final class PreTranslateCommand extends AbstractCoreCommand
     {
         $this->io->text(\sprintf('Pre-translating %s with %s', $this->xliffFilename, $this->translatedXliffFilename));
 
-        // TODO: load both XLIFF files, copy matching translations into the source file,
-        // write the result to $this->outputFilename and the JSON report to $this->reportFilename.
+        $xliff = $this->loadXliff($this->xliffFilename);
+        $translatedXliff = $this->loadXliff($this->translatedXliffFilename);
+        $this->assertCompatibleLocales($xliff, $translatedXliff);
+
+        $this->io->success(\sprintf(
+            'Loaded %d source document(s) and %d translated document(s).',
+            \count($xliff->getPackage()->getDocuments()),
+            \count($translatedXliff->getPackage()->getDocuments())
+        ));
 
         return self::EXECUTE_SUCCESS;
+    }
+
+    private function loadXliff(string $filename): Xliff
+    {
+        if (!\is_file($filename)) {
+            throw new \RuntimeException(\sprintf('The XLIFF file "%s" does not exist or is not a file.', $filename));
+        }
+        if (!\is_readable($filename)) {
+            throw new \RuntimeException(\sprintf('The XLIFF file "%s" is not readable.', $filename));
+        }
+
+        $xliff = Xliff::create();
+        $xliff->fromFile($filename);
+
+        $this->io->text(\sprintf(
+            'Loaded %s (%d document(s), %s to %s).',
+            $filename,
+            \count($xliff->getPackage()->getDocuments()),
+            $xliff->getPackage()->getSourceLocale(),
+            $xliff->getPackage()->getTargetLocale()
+        ));
+
+        return $xliff;
+    }
+
+    private function assertCompatibleLocales(Xliff $xliff, Xliff $translatedXliff): void
+    {
+        $sourcePackage = $xliff->getPackage();
+        $translatedPackage = $translatedXliff->getPackage();
+
+        if (
+            $sourcePackage->getSourceLocale() !== $translatedPackage->getSourceLocale()
+            || $sourcePackage->getTargetLocale() !== $translatedPackage->getTargetLocale()
+        ) {
+            throw new \RuntimeException(\sprintf('Incompatible XLIFF locales: %s to %s cannot be pre-translated with %s to %s.', $sourcePackage->getSourceLocale(), $sourcePackage->getTargetLocale(), $translatedPackage->getSourceLocale(), $translatedPackage->getTargetLocale()));
+        }
     }
 }

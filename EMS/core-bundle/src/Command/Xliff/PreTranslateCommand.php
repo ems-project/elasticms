@@ -58,11 +58,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
 
         $this->xliffFilename = $this->getArgumentString(self::ARGUMENT_XLIFF_FILE);
         $this->translatedXliffFilename = $this->getArgumentString(self::ARGUMENT_TRANSLATED_XLIFF_FILE);
-        $output = $this->getOptionStringNull(self::OPTION_OUTPUT);
-        if (null === $output) {
-            throw new \RuntimeException(\sprintf('The %s option is required', self::OPTION_OUTPUT));
-        }
-        $this->outputFilename = $output;
+        $this->outputFilename = $this->getOptionString(self::OPTION_OUTPUT);
         $this->reportFilename = $this->getOptionStringNull(self::OPTION_REPORT);
     }
 
@@ -72,9 +68,9 @@ final class PreTranslateCommand extends AbstractCoreCommand
         $this->io->text(\sprintf('Pre-translating %s with %s', $this->xliffFilename, $this->translatedXliffFilename));
 
         $xliff = $this->loadXliff($this->xliffFilename);
-        if (0 ===\count($xliff->getPackage()->getDocuments())) {
+        if (0 === \count($xliff->getPackage()->getDocuments())) {
             $this->io->warning('No documents found');
-            
+
             return self::EXECUTE_ERROR;
         }
         $translatedXliff = $this->loadXliff($this->translatedXliffFilename);
@@ -203,7 +199,6 @@ final class PreTranslateCommand extends AbstractCoreCommand
                 $xliff->getPackage()->getTargetLocale()
             ));
         }
-
 
         return $xliff;
     }

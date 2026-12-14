@@ -69,6 +69,19 @@ const MOMENT_TOKENS: Record<string, string> = {
     T: 'a'
 }
 
+const DATEPICKER_TOKENS: Record<string, string> = {
+    yyyy: 'yyyy',
+    yy: 'yy',
+    MM: 'MMMM',
+    M: 'MMM',
+    mm: 'MM',
+    m: 'M',
+    DD: 'EEEE',
+    D: 'EEE',
+    dd: 'dd',
+    d: 'd'
+}
+
 export default class Datetime implements EmsModule {
     private readonly loaded = new WeakSet<HTMLInputElement>()
 
@@ -143,7 +156,10 @@ export default class Datetime implements EmsModule {
             config.firstWeekday = Number(data.weekStart)
         }
         if (data.dateFormat) {
-            config.format = this.normalizeFormat(data.dateFormat)
+            config.format = this.normalizeFormat(
+                data.dateFormat,
+                kind === 'date' ? DATEPICKER_TOKENS : MOMENT_TOKENS
+            )
         }
         const disabledWeekdays = data.dateDaysOfWeekDisabled ?? data.daysOfWeekDisabled
         if (disabledWeekdays) {
@@ -188,7 +204,7 @@ export default class Datetime implements EmsModule {
             config.firstWeekday = display.locale.firstDay
         }
         if (display.locale?.format !== undefined) {
-            config.format = this.normalizeFormat(display.locale.format)
+            config.format = this.normalizeFormat(display.locale.format, MOMENT_TOKENS)
         }
         if (display.timePicker !== undefined) {
             config.withTime = display.timePicker
@@ -247,8 +263,16 @@ export default class Datetime implements EmsModule {
 
         return value
             .split(config.separator)
-            .map((part) => parseDate(part, config.format))
+            .map((part) => this.safeParse(part, config.format))
             .filter((date): date is Date => date !== null)
+    }
+
+    private safeParse(value: string, format: string): Date | null {
+        try {
+            return parseDate(value, format)
+        } catch {
+            return null
+        }
     }
 
     private parseWeekdays(source: string): number[] {
@@ -260,11 +284,11 @@ export default class Datetime implements EmsModule {
             .filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
     }
 
-    private normalizeFormat(source: string): string {
-        const tokens = Object.keys(MOMENT_TOKENS).sort((a, b) => b.length - a.length)
-        const regex = new RegExp(tokens.join('|'), 'g')
+    private normalizeFormat(source: string, map: Record<string, string>): string {
+        const tokens = Object.keys(map).sort((a, b) => b.length - a.length)
+        const regex = new RegExp([...tokens, '[A-Za-z]+'].join('|'), 'g')
 
-        return source.replace(regex, (match) => MOMENT_TOKENS[match] ?? match)
+        return source.replace(regex, (match) => map[match] ?? `'${match}'`)
     }
 
     private notify(input: HTMLInputElement): void {

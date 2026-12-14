@@ -1,5 +1,6 @@
 import ajaxRequest from '../components/ajaxRequest'
 import type { EmsModule } from '../types/ems-module.ts'
+import { serializeForm } from '../helpers/form'
 
 declare const CKEDITOR:
     | {
@@ -136,7 +137,7 @@ export default class RevisionAutoSave implements EmsModule {
         this.requestPending = true
         this.updateEditors()
 
-        const request = ajaxRequest.post(updateUrl, this.serialize(form))
+        const request = ajaxRequest.post(updateUrl, serializeForm(form))
         request.success((response: AutoSaveResponse) =>
             this.showFormErrors(response?.formErrors ?? [])
         )
@@ -151,16 +152,6 @@ export default class RevisionAutoSave implements EmsModule {
             this.dirtyPublish = false
             this.save(publish)
         })
-    }
-
-    private serialize(form: HTMLFormElement): string {
-        const parameters = new URLSearchParams()
-        new FormData(form).forEach((value, key) => {
-            if (typeof value === 'string') {
-                parameters.append(key, value)
-            }
-        })
-        return parameters.toString()
     }
 
     private updateEditors(): void {

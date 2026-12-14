@@ -33,7 +33,7 @@ make start
 - [Mailpit](http://mailserver.localhost): A mail catcher
 - [MinIO](http://minio.localhost): A S3 like service
 - [Tika](http://tika.localhost): Text extraction service
-- [Mercure](http://mercure.localhost/.well-known/mercure): A real-time communication solution
+- [Mercure](http://localhost:3000/.well-known/mercure): A real-time communication solution
 - Redis: for cache and sessions
 - Postgres: default database (port: 5432, user: postgres, pass: adminpg)
 

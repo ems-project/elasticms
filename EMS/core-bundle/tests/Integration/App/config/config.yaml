@@ -43,8 +43,8 @@ twig:
 mercure:
     hubs:
         default:
-            url: 'http://mercure.localhost/.well-known/mercure'
-            public_url: 'http://mercure.localhost/.well-known/mercure'
+            url: 'http://localhost:3000/.well-known/mercure'
+            public_url: 'http://localhost:3000/.well-known/mercure'
             jwt:
                 secret: '0Qq7Zsoj9QAOIHptsF3J3PdZPQAxqwWDXWS8O27+C8w='
                 publish: '*'

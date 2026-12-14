@@ -18,12 +18,11 @@ export default class Action {
 function setupMercure(targetRevisionId) {
     fetch('/mercure/token')
         .then((response) => response.json())
-        .then((data) => {
-            const url = new URL(data.url)
-            url.searchParams.append('authorization', data.token)
-            data.topics.forEach((topic) => url.searchParams.append('topic', topic))
+        .then(({ url, topics }) => {
+            const hubUrl = new URL(url)
+            topics.forEach((topic) => hubUrl.searchParams.append('match', topic))
 
-            const eventSource = new EventSource(url)
+            const eventSource = new EventSource(hubUrl, { withCredentials: true })
             eventSource.onmessage = (event) => {
                 const { revisionId, response } = JSON.parse(event.data)
                 if (revisionId === targetRevisionId) applyResponse(response)

@@ -2,6 +2,7 @@ when@dev:
     web_profiler:
         toolbar: true
         intercept_redirects: false
+        excluded_ajax_paths: '^/((index|app(_[\w]+)?)\.php/)?_wdt|/\.well-known/mercure'
 
     framework:
         profiler:

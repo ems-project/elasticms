@@ -3,11 +3,12 @@ import type { Options } from 'vanilla-calendar-pro'
 
 const mocks = vi.hoisted(() => ({
     init: vi.fn(),
-    calls: [] as { input: HTMLInputElement; options: Options }[]
+    calls: [] as { input: HTMLInputElement; options: Options }[],
+    mutations: [] as MutationCallback[]
 }))
 
 vi.mock('vanilla-calendar-pro', () => ({
-    time: { name: 'time' },
+    months: { name: 'months' },
     weeks: { name: 'weeks' },
     Calendar: class {
         constructor(input: HTMLInputElement, options: Options) {
@@ -17,181 +18,259 @@ vi.mock('vanilla-calendar-pro', () => ({
     }
 }))
 
-vi.mock('vanilla-calendar-pro/styles/index.css', () => ({}))
+vi.stubGlobal(
+    'MutationObserver',
+    class {
+        constructor(callback: MutationCallback) {
+            mocks.mutations.push(callback)
+        }
+        observe = vi.fn()
+    }
+)
 
 import { createCalendar } from './vanilla-calendar'
-import type { CalendarOptions } from './vanilla-calendar'
-
-interface Context {
-    selectedDates: string[]
-    selectedHours: string
-    selectedMinutes: string
-    selectedKeeping: 'AM' | 'PM' | null
-}
+import type { CalendarOptions, TimeOptions } from './vanilla-calendar'
 
 function setup(options: Partial<CalendarOptions> = {}) {
     const input = document.createElement('input')
+    const mainElement = document.createElement('div')
     const onChange = vi.fn()
     createCalendar(input, { mode: 'single', onChange, ...options })
     const { options: calendarOptions } = mocks.calls[mocks.calls.length - 1]
-    const change = (context: Partial<Context>) =>
+    const init = () => calendarOptions.onInit?.({ context: { mainElement } } as never)
+    const change = (selectedDates: string[]) =>
         calendarOptions.onChangeToInput?.(
-            {
-                context: {
-                    selectedDates: [],
-                    selectedHours: '00',
-                    selectedMinutes: '00',
-                    selectedKeeping: null,
-                    ...context
-                }
-            } as never,
+            { context: { selectedDates } } as never,
             new Event('change') as never
         )
 
-    return { input, onChange, calendarOptions, change }
+    return { input, mainElement, onChange, calendarOptions, init, change }
+}
+
+function timeOptions(overrides: Partial<TimeOptions> = {}): TimeOptions {
+    return {
+        withSeconds: false,
+        step: 300,
+        labels: ['Start time', 'End time'],
+        ...overrides
+    }
 }
 
 describe('vanilla-calendar adapter', () => {
     beforeEach(() => {
         mocks.calls.length = 0
+        mocks.mutations.length = 0
         mocks.init.mockClear()
     })
 
-    it('creates and initialises a calendar on the input with defaults', () => {
-        const { input, calendarOptions } = setup()
+    it('creates and initialises a calendar with defaults', () => {
+        const { input, calendarOptions, init } = setup()
+        const today = document.createElement('span')
+        today.setAttribute('data-vc-date-today', '')
+
+        calendarOptions.onCreateDateEls?.({} as never, today as never)
 
         expect(mocks.calls[0].input).toBe(input)
         expect(mocks.init).toHaveBeenCalledOnce()
         expect(calendarOptions).toMatchObject({
             inputMode: true,
             enableJumpToSelectedDate: true,
+            selectedTheme: 'system',
+            themeAttrDetect: 'html[data-bs-theme]',
+            selectedWeekends: [],
             selectionDatesMode: 'single',
-            firstWeekday: 1,
-            timeStepMinute: 1
+            firstWeekday: 1
         })
-        expect(calendarOptions.selectionTimeMode).toBeUndefined()
         expect(calendarOptions.selectedDates).toBeUndefined()
+        expect(today.hasAttribute('data-vc-date-today')).toBe(false)
+        init()
     })
 
     it('maps all optional settings', () => {
+        const selected = [new Date(2026, 0, 5), new Date(2026, 11, 11)]
         const { calendarOptions } = setup({
             mode: 'multiple',
-            hourCycle: 24,
             firstWeekday: 0,
             disabledWeekdays: [0, 6],
-            minHour: 8,
-            maxHour: 18,
-            minuteStep: 15,
+            highlightedWeekdays: [1, 3],
+            highlightToday: true,
             weekNumbers: true,
-            locale: 'nl-BE'
+            locale: 'nl-BE',
+            selected
         })
 
         expect(calendarOptions).toMatchObject({
             selectionDatesMode: 'multiple',
-            selectionTimeMode: 24,
             firstWeekday: 0,
+            selectedWeekends: [1, 3],
             disableWeekdays: [0, 6],
-            timeMinHour: 8,
-            timeMaxHour: 18,
-            timeStepMinute: 15,
             enableWeekNumbers: true,
-            locale: 'nl-BE'
+            locale: 'nl-BE',
+            selectedDates: ['2026-01-05', '2026-12-11']
         })
+        expect(calendarOptions.onCreateDateEls).toBeUndefined()
+        expect(calendarOptions.type).toBeUndefined()
+        expect(calendarOptions.displayMonthsCount).toBeUndefined()
+        expect(calendarOptions.monthsToSwitch).toBeUndefined()
     })
 
-    it('preselects dates', () => {
-        const { calendarOptions } = setup({
-            mode: 'multiple',
-            selected: [new Date(2026, 0, 5), new Date(2026, 11, 11)]
-        })
-
-        expect(calendarOptions.selectedDates).toEqual(['2026-01-05', '2026-12-11'])
-        expect(calendarOptions.selectedTime).toBeUndefined()
-    })
-
-    it('preselects a range', () => {
+    it('configures a range from its selected edges', () => {
         const { calendarOptions } = setup({
             mode: 'range',
-            selected: [new Date(2026, 11, 1), new Date(2026, 11, 11)]
+            selected: [new Date(2026, 11, 11), new Date(2026, 11, 5), new Date(2026, 11, 20)]
         })
 
-        expect(calendarOptions.selectionDatesMode).toBe('multiple-ranged')
-        expect(calendarOptions.selectedDates).toEqual(['2026-12-01:2026-12-11'])
+        expect(calendarOptions).toMatchObject({
+            type: 'multiple',
+            displayMonthsCount: 2,
+            monthsToSwitch: 1,
+            selectionDatesMode: 'multiple-ranged',
+            selectedDates: ['2026-12-11:2026-12-20']
+        })
     })
 
-    it('preselects a single day range', () => {
-        const { calendarOptions } = setup({ mode: 'range', selected: [new Date(2026, 11, 1)] })
+    it('keeps a single selected range date ungrouped', () => {
+        const { calendarOptions } = setup({
+            mode: 'range',
+            selected: [new Date(2026, 11, 1)]
+        })
 
         expect(calendarOptions.selectedDates).toEqual(['2026-12-01'])
     })
 
-    it.each([
-        [24, new Date(2026, 11, 11, 15, 4), '15:04'],
-        [12, new Date(2026, 11, 11, 15, 4), '03:04 PM'],
-        [12, new Date(2026, 11, 11, 0, 30), '12:30 AM']
-    ] as const)('preselects the time in %s hour mode', (hourCycle, date, expected) => {
-        const { calendarOptions } = setup({ hourCycle, selected: [date] })
-
-        expect(calendarOptions.selectedTime).toBe(expected)
-    })
-
-    it('ignores an empty selection', () => {
-        const { calendarOptions } = setup({ selected: [] })
-
-        expect(calendarOptions.selectedDates).toBeUndefined()
-    })
-
-    it('reports sorted dates without time', () => {
+    it('reports sorted calendar dates without time', () => {
         const { onChange, change } = setup({ mode: 'multiple' })
 
-        change({ selectedDates: ['2026-12-11', '2026-01-05'] })
+        change(['2026-12-11', '2026-01-05'])
 
         expect(onChange).toHaveBeenCalledWith([new Date(2026, 0, 5), new Date(2026, 11, 11)])
     })
 
-    it('reports an empty selection', () => {
+    it('reports an empty calendar selection', () => {
         const { onChange, change } = setup()
 
-        change({})
+        change([])
 
         expect(onChange).toHaveBeenCalledWith([])
     })
 
-    it('reports the edges of a range', () => {
+    it('reports only the edges of a range', () => {
         const { onChange, change } = setup({ mode: 'range' })
 
-        change({ selectedDates: ['2026-12-03', '2026-12-01', '2026-12-02'] })
+        change(['2026-12-03', '2026-12-01', '2026-12-02'])
 
         expect(onChange).toHaveBeenCalledWith([new Date(2026, 11, 1), new Date(2026, 11, 3)])
     })
 
-    it('reports a single day range', () => {
-        const { onChange, change } = setup({ mode: 'range' })
+    it('creates, configures and attaches one time input', () => {
+        const { input, mainElement, init } = setup({
+            selected: [new Date(2026, 11, 11, 15, 4)],
+            time: timeOptions({ min: '08:00', max: '18:59' })
+        })
+        input.disabled = true
+        init()
+        const timeInput = mainElement.querySelector<HTMLInputElement>('input[type="time"]')!
 
-        change({ selectedDates: ['2026-12-01'] })
-
-        expect(onChange).toHaveBeenCalledWith([new Date(2026, 11, 1)])
+        expect(timeInput.value).toBe('15:04')
+        expect(timeInput.step).toBe('300')
+        expect(timeInput.min).toBe('08:00')
+        expect(timeInput.max).toBe('18:59')
+        expect(timeInput.getAttribute('aria-label')).toBe('Start time')
+        expect(timeInput.disabled).toBe(false)
     })
 
-    it.each([
-        [24, '15', null, 15],
-        [12, '03', 'PM', 15],
-        [12, '12', 'PM', 12],
-        [12, '12', 'AM', 0],
-        [12, '09', 'AM', 9]
-    ] as const)(
-        'applies the time in %s hour mode (%s %s)',
-        (hourCycle, hours, keeping, expected) => {
-            const { onChange, change } = setup({ hourCycle })
+    it('copies disabled state and seconds into a time input and blurs on wheel', () => {
+        const input = document.createElement('input')
+        input.disabled = true
+        const onChange = vi.fn()
+        createCalendar(input, {
+            mode: 'single',
+            selected: [new Date(2026, 11, 11, 15, 4, 27)],
+            time: timeOptions({ withSeconds: true, step: 1 }),
+            onChange
+        })
+        const calendarOptions = mocks.calls[mocks.calls.length - 1].options
+        const mainElement = document.createElement('div')
+        calendarOptions.onInit?.({ context: { mainElement } } as never)
+        const timeInput = mainElement.querySelector<HTMLInputElement>('input[type="time"]')!
+        const blur = vi.spyOn(timeInput, 'blur')
 
-            change({
-                selectedDates: ['2026-12-11'],
-                selectedHours: hours,
-                selectedMinutes: '45',
-                selectedKeeping: keeping
-            })
+        timeInput.dispatchEvent(new WheelEvent('wheel'))
 
-            expect(onChange).toHaveBeenCalledWith([new Date(2026, 11, 11, expected, 45)])
-        }
-    )
+        expect(timeInput.value).toBe('15:04:27')
+        expect(timeInput.disabled).toBe(true)
+        expect(blur).toHaveBeenCalledOnce()
+    })
+
+    it('uses an empty value when no date was preselected', () => {
+        const { mainElement, init } = setup({ time: timeOptions() })
+
+        init()
+
+        expect(mainElement.querySelector<HTMLInputElement>('input[type="time"]')?.value).toBe('')
+    })
+
+    it('applies a changed time to the selected date', () => {
+        const { mainElement, onChange, init, change } = setup({ time: timeOptions() })
+        init()
+        change(['2026-12-11'])
+        const timeInput = mainElement.querySelector<HTMLInputElement>('input[type="time"]')!
+        timeInput.value = '15:45:12'
+
+        timeInput.dispatchEvent(new Event('change'))
+
+        expect(onChange).toHaveBeenLastCalledWith([new Date(2026, 11, 11, 15, 45, 12)])
+    })
+
+    it('applies separate times to range endpoints', () => {
+        const { mainElement, onChange, init, change } = setup({
+            mode: 'range',
+            selected: [new Date(2026, 11, 1, 8, 15), new Date(2026, 11, 3, 17, 30)],
+            time: timeOptions()
+        })
+        init()
+        const [start, end] = [
+            ...mainElement.querySelectorAll<HTMLInputElement>('input[type="time"]')
+        ]
+        change(['2026-12-01', '2026-12-02', '2026-12-03'])
+        start.value = '09:20'
+        end.value = '18:40'
+
+        end.dispatchEvent(new Event('change'))
+
+        expect(onChange).toHaveBeenLastCalledWith([
+            new Date(2026, 11, 1, 9, 20),
+            new Date(2026, 11, 3, 18, 40)
+        ])
+    })
+
+    it('does not emit a range until both endpoints are selected', () => {
+        const { mainElement, onChange, init, change } = setup({
+            mode: 'range',
+            time: timeOptions()
+        })
+        init()
+        change(['2026-12-01'])
+
+        expect(onChange).not.toHaveBeenCalled()
+
+        mainElement
+            .querySelector<HTMLInputElement>('input[type="time"]')!
+            .dispatchEvent(new Event('change'))
+        expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('reattaches the time container if the calendar removes it', () => {
+        const { mainElement, init } = setup({ time: timeOptions() })
+        init()
+        const container = mainElement.firstElementChild!
+        mainElement.removeChild(container)
+
+        mocks.mutations[0]([], mocks.mutations[0] as never)
+
+        expect(mainElement.firstElementChild).toBe(container)
+
+        mocks.mutations[0]([], mocks.mutations[0] as never)
+        expect(mainElement.childElementCount).toBe(1)
+    })
 })

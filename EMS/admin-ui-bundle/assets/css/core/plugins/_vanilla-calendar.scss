@@ -23,6 +23,16 @@
   color: var(--bs-primary-text-emphasis);
 }
 
+.vc [data-vc-ems-time] {
+  display: flex;
+  gap: .5rem;
+  margin-top: .75rem;
+
+  input {
+    flex: 1;
+  }
+}
+
 .form-control[readonly] {
   background-color: var(--bs-body-bg);
   cursor: pointer;

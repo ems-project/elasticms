@@ -1,5 +1,5 @@
 import { createCalendar } from '../adapters/vanilla-calendar.ts'
-import type { CalendarOptions, DateSelectionMode, HourCycle } from '../adapters/vanilla-calendar.ts'
+import type { DateSelectionMode, TimeOptions } from '../adapters/vanilla-calendar.ts'
 import { formatDate, parseDate } from '../adapters/date-fns.ts'
 import { dispatchChangeEvent } from '../helpers/events.ts'
 import type { EmsModule } from '../types/ems-module.ts'
@@ -12,7 +12,6 @@ interface PickerConfig {
     separator: string
     withTime: boolean
     withSeconds: boolean
-    hourCycle: HourCycle
     minuteStep: number
     firstWeekday: number
     disabledWeekdays?: number[]
@@ -27,7 +26,6 @@ interface PickerConfig {
 interface DisplayOption {
     locale?: { firstDay?: number; format?: string }
     timePicker?: boolean
-    timePicker24Hour?: boolean
     showWeekNumbers?: boolean
     timePickerIncrement?: number
 }
@@ -45,6 +43,8 @@ const DEFAULT_FORMATS: Record<PickerKind, string> = {
     range: 'dd/MM/yyyy',
     time: 'HH:mm'
 }
+
+const TIME_LABELS: [string, string] = ['Start time', 'End time']
 
 const MOMENT_TOKENS: Record<string, string> = {
     YYYY: 'yyyy',
@@ -105,19 +105,16 @@ export default class Datetime implements EmsModule {
             return
         }
 
-        const options: CalendarOptions = {
+        createCalendar(input, {
             mode: config.mode,
-            hourCycle: config.withTime ? config.hourCycle : undefined,
             firstWeekday: config.firstWeekday,
             disabledWeekdays: config.disabledWeekdays,
             highlightedWeekdays: config.highlightedWeekdays,
             highlightToday: config.highlightToday,
-            minHour: config.minHour,
-            maxHour: config.maxHour,
-            minuteStep: config.minuteStep,
             weekNumbers: config.weekNumbers,
             locale: config.locale,
             selected: this.parseValue(input.value, config),
+            time: config.withTime ? this.timeOptions(input, config) : undefined,
             onChange: (dates) => {
                 const value = dates
                     .map((date) => formatDate(date, config.format))
@@ -128,9 +125,20 @@ export default class Datetime implements EmsModule {
                 input.value = value
                 this.notify(input)
             }
-        }
+        })
+    }
 
-        createCalendar(input, options)
+    private timeOptions(input: HTMLInputElement, config: PickerConfig): TimeOptions {
+        return {
+            withSeconds: config.withSeconds,
+            step: config.withSeconds ? 1 : config.minuteStep * 60,
+            min: config.minHour !== undefined ? `${pad(config.minHour)}:00` : undefined,
+            max: config.maxHour !== undefined ? `${pad(config.maxHour)}:59` : undefined,
+            labels: [
+                input.dataset.timeStartLabel ?? TIME_LABELS[0],
+                input.dataset.timeEndLabel ?? TIME_LABELS[1]
+            ]
+        }
     }
 
     private buildConfig(input: HTMLInputElement, kind: PickerKind): PickerConfig {
@@ -141,7 +149,6 @@ export default class Datetime implements EmsModule {
             separator: kind === 'range' ? ' - ' : ',',
             withTime: kind === 'datetime' || kind === 'time',
             withSeconds: false,
-            hourCycle: 24,
             minuteStep: 1,
             firstWeekday: 1,
             highlightedWeekdays: [],
@@ -178,11 +185,9 @@ export default class Datetime implements EmsModule {
         }
         if (data.showMeridian !== undefined) {
             const meridian = data.showMeridian === 'true'
-            config.hourCycle = meridian ? 12 : 24
-            config.withSeconds = Boolean(data.showSeconds)
             config.format = [
                 meridian ? 'h:mm' : 'H:mm',
-                config.withSeconds ? ':ss' : '',
+                data.showSeconds ? ':ss' : '',
                 meridian ? ' a' : ''
             ].join('')
         }
@@ -195,6 +200,7 @@ export default class Datetime implements EmsModule {
         if (data.dateLocale) {
             config.locale = data.dateLocale
         }
+        config.withSeconds = config.withTime && config.format.includes('s')
 
         return config
     }
@@ -209,7 +215,6 @@ export default class Datetime implements EmsModule {
         if (display.timePicker !== undefined) {
             config.withTime = display.timePicker
         }
-        config.hourCycle = display.timePicker24Hour ? 24 : 12
         if (display.showWeekNumbers) {
             config.weekNumbers = true
         }
@@ -230,13 +235,12 @@ export default class Datetime implements EmsModule {
     }
 
     private loadTimeInput(input: HTMLInputElement, config: PickerConfig): void {
-        const nativeFormat = config.withSeconds ? 'HH:mm:ss' : 'HH:mm'
         const native = document.createElement('input')
         const [current] = this.parseValue(input.value, config)
 
         native.type = 'time'
         native.step = String(config.withSeconds ? 1 : config.minuteStep * 60)
-        native.value = current ? formatDate(current, nativeFormat) : ''
+        native.value = current ? formatDate(current, this.nativeFormat(config)) : ''
         native.disabled = input.disabled
         native.required = input.required
         native.className = input.className
@@ -250,10 +254,15 @@ export default class Datetime implements EmsModule {
         input.after(native)
 
         native.addEventListener('change', () => {
-            const date = parseDate(native.value, 'HH:mm:ss') ?? parseDate(native.value, 'HH:mm')
+            const date =
+                this.safeParse(native.value, 'HH:mm:ss') ?? this.safeParse(native.value, 'HH:mm')
             input.value = date ? formatDate(date, config.format) : ''
             this.notify(input)
         })
+    }
+
+    private nativeFormat(config: PickerConfig): string {
+        return config.withSeconds ? 'HH:mm:ss' : 'HH:mm'
     }
 
     private parseValue(value: string, config: PickerConfig): Date[] {
@@ -297,4 +306,8 @@ export default class Datetime implements EmsModule {
         }
         dispatchChangeEvent(input)
     }
+}
+
+function pad(value: number): string {
+    return String(value).padStart(2, '0')
 }

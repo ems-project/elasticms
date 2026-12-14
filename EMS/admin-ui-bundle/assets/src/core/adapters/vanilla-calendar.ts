@@ -1,22 +1,26 @@
-import { Calendar, months, time, weeks } from 'vanilla-calendar-pro'
+import { Calendar, months, weeks } from 'vanilla-calendar-pro'
 import type { Options } from 'vanilla-calendar-pro'
 
-export type HourCycle = 12 | 24
 export type DateSelectionMode = 'single' | 'multiple' | 'range'
+
+export interface TimeOptions {
+    withSeconds: boolean
+    step: number
+    min?: string
+    max?: string
+    labels: [string, string]
+}
 
 export interface CalendarOptions {
     mode: DateSelectionMode
-    hourCycle?: HourCycle
     firstWeekday?: number
     disabledWeekdays?: number[]
     highlightedWeekdays?: number[]
     highlightToday?: boolean
-    minHour?: number
-    maxHour?: number
-    minuteStep?: number
     weekNumbers?: boolean
     locale?: string
     selected?: Date[]
+    time?: TimeOptions
     onChange(dates: Date[]): void
 }
 
@@ -27,31 +31,39 @@ const SELECTION_MODES: Record<DateSelectionMode, Options['selectionDatesMode']> 
 }
 
 export function createCalendar(input: HTMLInputElement, options: CalendarOptions): void {
+    const selected = options.selected ?? []
+    const timeInputs = options.time
+        ? createTimeInputs(input, options.time, options.mode, selected)
+        : []
+    let dates = selected.map(startOfDay)
+
+    const emit = (): void => {
+        if (options.mode === 'range' && dates.length === 1) {
+            return
+        }
+        options.onChange(
+            dates.map((date, index) => applyTime(date, timeInputs, options.mode, index))
+        )
+    }
+
+    timeInputs.forEach((timeInput) => timeInput.addEventListener('change', emit))
+
     const calendar = new Calendar(input, {
         ...toCalendarOptions(options),
-        onChangeToInput: (self) => {
-            const { selectedDates, selectedHours, selectedMinutes, selectedKeeping } = self.context
-            const dates = [...selectedDates].sort()
-            if (options.mode === 'range' && dates.length === 1) {
-                return
+        onInit: (self) => {
+            if (timeInputs.length > 0) {
+                attachTimeInputs(self.context.mainElement, timeInputs)
             }
+        },
+        onChangeToInput: (self) => {
+            const sorted = [...self.context.selectedDates].sort()
             const picked =
-                options.mode === 'range' && dates.length > 1
-                    ? [dates[0], dates[dates.length - 1]]
-                    : dates
+                options.mode === 'range' && sorted.length > 1
+                    ? [sorted[0], sorted[sorted.length - 1]]
+                    : sorted
 
-            options.onChange(
-                picked.map((iso) => {
-                    const date = fromIso(iso)
-                    if (options.hourCycle) {
-                        date.setHours(
-                            to24Hour(Number(selectedHours), selectedKeeping),
-                            Number(selectedMinutes)
-                        )
-                    }
-                    return date
-                })
-            )
+            dates = picked.map(fromIso)
+            emit()
         }
     })
     calendar.init()
@@ -61,13 +73,12 @@ function toCalendarOptions(options: CalendarOptions): Options {
     const result: Options = {
         inputMode: true,
         enableJumpToSelectedDate: true,
-        extensions: [months, time, weeks],
+        extensions: [months, weeks],
         selectedTheme: 'system',
         themeAttrDetect: 'html[data-bs-theme]',
         selectedWeekends: (options.highlightedWeekdays ?? []) as Options['selectedWeekends'],
         selectionDatesMode: SELECTION_MODES[options.mode],
-        firstWeekday: (options.firstWeekday ?? 1) as Options['firstWeekday'],
-        timeStepMinute: options.minuteStep ?? 1
+        firstWeekday: (options.firstWeekday ?? 1) as Options['firstWeekday']
     }
 
     if (!options.highlightToday) {
@@ -80,17 +91,8 @@ function toCalendarOptions(options: CalendarOptions): Options {
         result.displayMonthsCount = 2
         result.monthsToSwitch = 1
     }
-    if (options.hourCycle) {
-        result.selectionTimeMode = options.hourCycle
-    }
     if (options.disabledWeekdays) {
         result.disableWeekdays = options.disabledWeekdays as Options['disableWeekdays']
-    }
-    if (options.minHour !== undefined) {
-        result.timeMinHour = options.minHour as Options['timeMinHour']
-    }
-    if (options.maxHour !== undefined) {
-        result.timeMaxHour = options.maxHour as Options['timeMaxHour']
     }
     if (options.weekNumbers) {
         result.enableWeekNumbers = true
@@ -99,47 +101,81 @@ function toCalendarOptions(options: CalendarOptions): Options {
         result.locale = options.locale
     }
     if (options.selected?.length) {
-        Object.assign(result, toSelection(options.selected, options))
+        result.selectedDates = toSelectedDates(options.selected, options.mode)
     }
 
     return result
 }
 
-function toSelection(selected: Date[], options: CalendarOptions): Partial<Options> {
+function createTimeInputs(
+    input: HTMLInputElement,
+    time: TimeOptions,
+    mode: DateSelectionMode,
+    selected: Date[]
+): HTMLInputElement[] {
+    const sources = mode === 'range' ? [selected[0], selected[selected.length - 1]] : [selected[0]]
+
+    return sources.map((source, index) => {
+        const timeInput = document.createElement('input')
+        timeInput.type = 'time'
+        timeInput.className = 'form-control form-control-sm'
+        timeInput.step = String(time.step)
+        timeInput.value = source ? toTimeValue(source, time.withSeconds) : ''
+        timeInput.disabled = input.disabled
+        timeInput.setAttribute('aria-label', time.labels[index])
+        if (time.min) {
+            timeInput.min = time.min
+        }
+        if (time.max) {
+            timeInput.max = time.max
+        }
+        return timeInput
+    })
+}
+
+function attachTimeInputs(mainElement: HTMLElement, timeInputs: HTMLInputElement[]): void {
+    const container = document.createElement('div')
+    container.dataset.vcEmsTime = ''
+    container.append(...timeInputs)
+    mainElement.appendChild(container)
+
+    new MutationObserver(() => {
+        if (!mainElement.contains(container)) {
+            mainElement.appendChild(container)
+        }
+    }).observe(mainElement, { childList: true })
+}
+
+function applyTime(
+    date: Date,
+    timeInputs: HTMLInputElement[],
+    mode: DateSelectionMode,
+    index: number
+): Date {
+    const timeInput = timeInputs[mode === 'range' && index > 0 ? 1 : 0]
+    const [hours = 0, minutes = 0, seconds = 0] = (timeInput?.value ?? '').split(':').map(Number)
+    const result = new Date(date)
+    result.setHours(hours, minutes, seconds, 0)
+
+    return result
+}
+
+function toTimeValue(date: Date, withSeconds: boolean): string {
+    const value = `${pad(date.getHours())}:${pad(date.getMinutes())}`
+
+    return withSeconds ? `${value}:${pad(date.getSeconds())}` : value
+}
+
+function toSelectedDates(selected: Date[], mode: DateSelectionMode): Options['selectedDates'] {
     const isoDates = selected.map(toIso)
-    const selection: Partial<Options> = {
-        selectedDates:
-            options.mode === 'range' && isoDates.length > 1
-                ? [`${isoDates[0]}:${isoDates[isoDates.length - 1]}` as const]
-                : isoDates
-    }
 
-    if (options.hourCycle) {
-        selection.selectedTime = toTime(selected[0], options.hourCycle)
-    }
-
-    return selection
+    return mode === 'range' && isoDates.length > 1
+        ? [`${isoDates[0]}:${isoDates[isoDates.length - 1]}` as const]
+        : isoDates
 }
 
-function to24Hour(hours: number, keeping: 'AM' | 'PM' | null): number {
-    if (keeping === 'PM') {
-        return (hours % 12) + 12
-    }
-    if (keeping === 'AM') {
-        return hours % 12
-    }
-
-    return hours
-}
-
-function toTime(date: Date, hourCycle: HourCycle): string {
-    const minutes = pad(date.getMinutes())
-    if (hourCycle === 24) {
-        return `${pad(date.getHours())}:${minutes}`
-    }
-    const hours = date.getHours() % 12 || 12
-
-    return `${pad(hours)}:${minutes} ${date.getHours() < 12 ? 'AM' : 'PM'}`
+function startOfDay(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
 function toIso(date: Date): `${number}-${number}-${number}` {

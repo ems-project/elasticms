@@ -1,0 +1,29 @@
+@use 'vanilla-calendar-pro/styles/index';
+
+.vc {
+  --vc-date-weekend-color: var(--bs-primary);
+  --vc-week-day-off-color: var(--bs-primary);
+
+  font-family: inherit;
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.vc[data-vc-input] {
+  box-shadow: var(--bs-box-shadow);
+  border: 1px solid var(--bs-border-color);
+}
+
+.vc[data-vc-theme] .vc-date[data-vc-date-selected] .vc-date__btn {
+  background-color: var(--bs-primary);
+  color: #fff;
+}
+
+.vc[data-vc-theme] .vc-date[data-vc-date-selected="middle"] .vc-date__btn {
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+.form-control[readonly] {
+  background-color: var(--bs-body-bg);
+  cursor: pointer;
+}

@@ -1,5 +1,4 @@
 import Button from './plugins/button'
-import Datetime from './plugins/datetime'
 import File from './plugins/file'
 import Form from './plugins/form'
 import Image from './plugins/image'
@@ -24,7 +23,6 @@ class Core {
         this._domListeners = [
             new Action(),
             new Button(),
-            new Datetime(),
             new File(),
             new Form(),
             new Image(),

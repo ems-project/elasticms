@@ -1,4 +1,4 @@
-import { Calendar, time, weeks } from 'vanilla-calendar-pro'
+import { Calendar, months, time, weeks } from 'vanilla-calendar-pro'
 import type { Options } from 'vanilla-calendar-pro'
 
 export type HourCycle = 12 | 24
@@ -32,6 +32,9 @@ export function createCalendar(input: HTMLInputElement, options: CalendarOptions
         onChangeToInput: (self) => {
             const { selectedDates, selectedHours, selectedMinutes, selectedKeeping } = self.context
             const dates = [...selectedDates].sort()
+            if (options.mode === 'range' && dates.length === 1) {
+                return
+            }
             const picked =
                 options.mode === 'range' && dates.length > 1
                     ? [dates[0], dates[dates.length - 1]]
@@ -58,7 +61,7 @@ function toCalendarOptions(options: CalendarOptions): Options {
     const result: Options = {
         inputMode: true,
         enableJumpToSelectedDate: true,
-        extensions: [time, weeks],
+        extensions: [months, time, weeks],
         selectedTheme: 'system',
         themeAttrDetect: 'html[data-bs-theme]',
         selectedWeekends: (options.highlightedWeekdays ?? []) as Options['selectedWeekends'],
@@ -71,6 +74,11 @@ function toCalendarOptions(options: CalendarOptions): Options {
         result.onCreateDateEls = (_, dateEl) => {
             dateEl.removeAttribute('data-vc-date-today')
         }
+    }
+    if (options.mode === 'range') {
+        result.type = 'multiple'
+        result.displayMonthsCount = 2
+        result.monthsToSwitch = 1
     }
     if (options.hourCycle) {
         result.selectionTimeMode = options.hourCycle

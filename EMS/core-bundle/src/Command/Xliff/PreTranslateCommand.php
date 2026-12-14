@@ -155,7 +155,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
                 $translatedWords += $segmentWords;
                 continue;
             }
-            if ([] !== $segment->getTargetNodes() || null === $translatedDocument) {
+            if (null === $translatedDocument) {
                 continue;
             }
             foreach ($matchers as $matcher) {
@@ -163,7 +163,7 @@ final class PreTranslateCommand extends AbstractCoreCommand
                 if (null === $translatedSegment) {
                     continue;
                 }
-                $segment->addTargetNodes($translatedSegment->getTargetNodes());
+                $segment->replaceTargetNodes($translatedSegment->getTargetNodes());
                 $segment->markAsFinal();
                 ++$segments;
                 $words += $segmentWords;

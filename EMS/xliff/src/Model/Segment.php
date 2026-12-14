@@ -79,6 +79,14 @@ class Segment
         $this->targetNodes = \array_merge($this->targetNodes, $nodes);
     }
 
+    /**
+     * @param Node[] $nodes
+     */
+    public function replaceTargetNodes(array $nodes): void
+    {
+        $this->targetNodes = $nodes;
+    }
+
     public function markAsFinal(): void
     {
         $this->state = Xliff::STATE_FINAL;

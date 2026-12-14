@@ -32,18 +32,14 @@ const SELECTION_MODES: Record<DateSelectionMode, Options['selectionDatesMode']> 
 
 export function createCalendar(input: HTMLInputElement, options: CalendarOptions): void {
     const selected = options.selected ?? []
-    const timeInputs = options.time
-        ? createTimeInputs(input, options.time, options.mode, selected)
-        : []
+    const timeInputs = options.time ? createTimeInputs(input, options.time, options.mode, selected) : []
     let dates = selected.map(startOfDay)
 
     const emit = (): void => {
         if (options.mode === 'range' && dates.length === 1) {
             return
         }
-        options.onChange(
-            dates.map((date, index) => applyTime(date, timeInputs, options.mode, index))
-        )
+        options.onChange(dates.map((date, index) => applyTime(date, timeInputs, options.mode, index)))
     }
 
     timeInputs.forEach((timeInput) => timeInput.addEventListener('change', emit))
@@ -118,7 +114,6 @@ function createTimeInputs(
     return sources.map((source, index) => {
         const timeInput = document.createElement('input')
         timeInput.type = 'time'
-        timeInput.className = 'form-control form-control-sm'
         timeInput.step = String(time.step)
         timeInput.value = source ? toTimeValue(source, time.withSeconds) : ''
         timeInput.disabled = input.disabled

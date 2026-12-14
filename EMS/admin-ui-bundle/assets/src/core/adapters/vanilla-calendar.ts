@@ -10,6 +10,7 @@ export interface CalendarOptions {
     firstWeekday?: number
     disabledWeekdays?: number[]
     highlightedWeekdays?: number[]
+    highlightToday?: boolean
     minHour?: number
     maxHour?: number
     minuteStep?: number
@@ -66,6 +67,11 @@ function toCalendarOptions(options: CalendarOptions): Options {
         timeStepMinute: options.minuteStep ?? 1
     }
 
+    if (!options.highlightToday) {
+        result.onCreateDateEls = (_, dateEl) => {
+            dateEl.removeAttribute('data-vc-date-today')
+        }
+    }
     if (options.hourCycle) {
         result.selectionTimeMode = options.hourCycle
     }

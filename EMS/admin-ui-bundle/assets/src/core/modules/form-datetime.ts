@@ -17,6 +17,7 @@ interface PickerConfig {
     firstWeekday: number
     disabledWeekdays?: number[]
     highlightedWeekdays: number[]
+    highlightToday: boolean
     minHour?: number
     maxHour?: number
     weekNumbers: boolean
@@ -97,6 +98,7 @@ export default class Datetime implements EmsModule {
             firstWeekday: config.firstWeekday,
             disabledWeekdays: config.disabledWeekdays,
             highlightedWeekdays: config.highlightedWeekdays,
+            highlightToday: config.highlightToday,
             minHour: config.minHour,
             maxHour: config.maxHour,
             minuteStep: config.minuteStep,
@@ -130,6 +132,7 @@ export default class Datetime implements EmsModule {
             minuteStep: 1,
             firstWeekday: 1,
             highlightedWeekdays: [],
+            highlightToday: false,
             weekNumbers: false
         }
 
@@ -149,6 +152,10 @@ export default class Datetime implements EmsModule {
         const highlightedWeekdays = data.dateDaysOfWeekHighlighted ?? data.daysOfWeekHighlighted
         if (highlightedWeekdays) {
             config.highlightedWeekdays = this.parseWeekdays(highlightedWeekdays)
+        }
+        const todayHighlight = data.dateTodayHighlight ?? data.todayHighlight
+        if (todayHighlight !== undefined) {
+            config.highlightToday = todayHighlight !== 'false'
         }
         if (data.dateDisabledHours) {
             this.applyDisabledHours(config, JSON.parse(data.dateDisabledHours))

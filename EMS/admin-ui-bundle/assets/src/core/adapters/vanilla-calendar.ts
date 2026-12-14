@@ -123,6 +123,7 @@ function createTimeInputs(
         timeInput.value = source ? toTimeValue(source, time.withSeconds) : ''
         timeInput.disabled = input.disabled
         timeInput.setAttribute('aria-label', time.labels[index])
+        timeInput.addEventListener('wheel', () => timeInput.blur(), { passive: true })
         if (time.min) {
             timeInput.min = time.min
         }

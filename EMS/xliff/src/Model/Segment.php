@@ -19,7 +19,7 @@ class Segment
      * @param Node[] $sourceNodes
      * @param Node[] $targetNodes
      */
-    private function __construct(private array $sourceNodes, private array $targetNodes, private readonly ?string $state = null, ?string $source = null, ?string $baselines = null, private readonly bool $isFinal = false)
+    private function __construct(private array $sourceNodes, private array $targetNodes, private ?string $state = null, ?string $source = null, ?string $baselines = null, private readonly bool $isFinal = false)
     {
         if (null !== $source) {
             $this->sources[] = $source;
@@ -77,6 +77,19 @@ class Segment
     public function addTargetNodes(array $nodes): void
     {
         $this->targetNodes = \array_merge($this->targetNodes, $nodes);
+    }
+
+    /**
+     * @param Node[] $nodes
+     */
+    public function replaceTargetNodes(array $nodes): void
+    {
+        $this->targetNodes = $nodes;
+    }
+
+    public function markAsFinal(): void
+    {
+        $this->state = Xliff::STATE_FINAL;
     }
 
     public function getState(): string

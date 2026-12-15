@@ -146,7 +146,7 @@ services:
             - redis:/var/lib/redis/data
 
     mercure:
-        image: dunglas/mercure:v0.23.5
+        image: dunglas/mercure:v1.1.4
         ports:
             - "3000:80"
         environment:

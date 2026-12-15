@@ -3,6 +3,7 @@ import type { Options } from 'vanilla-calendar-pro'
 
 const mocks = vi.hoisted(() => ({
     init: vi.fn(),
+    set: vi.fn(),
     calls: [] as { input: HTMLInputElement; options: Options }[],
     mutations: [] as MutationCallback[]
 }))
@@ -15,6 +16,7 @@ vi.mock('vanilla-calendar-pro', () => ({
             mocks.calls.push({ input, options })
         }
         init = mocks.init
+        set = mocks.set
     }
 }))
 
@@ -35,7 +37,7 @@ function setup(options: Partial<CalendarOptions> = {}) {
     const input = document.createElement('input')
     const mainElement = document.createElement('div')
     const onChange = vi.fn()
-    createCalendar(input, { mode: 'single', onChange, ...options })
+    const handle = createCalendar(input, { mode: 'single', onChange, ...options })
     const { options: calendarOptions } = mocks.calls[mocks.calls.length - 1]
     const init = () => calendarOptions.onInit?.({ context: { mainElement } } as never)
     const change = (selectedDates: string[]) =>
@@ -44,7 +46,7 @@ function setup(options: Partial<CalendarOptions> = {}) {
             new Event('change') as never
         )
 
-    return { input, mainElement, onChange, calendarOptions, init, change }
+    return { input, mainElement, onChange, calendarOptions, init, change, handle }
 }
 
 function timeOptions(overrides: Partial<TimeOptions> = {}): TimeOptions {
@@ -61,6 +63,7 @@ describe('vanilla-calendar adapter', () => {
         mocks.calls.length = 0
         mocks.mutations.length = 0
         mocks.init.mockClear()
+        mocks.set.mockClear()
     })
 
     it('creates and initialises a calendar with defaults', () => {
@@ -154,6 +157,14 @@ describe('vanilla-calendar adapter', () => {
         expect(onChange).toHaveBeenCalledWith([])
     })
 
+    it('updates calendar dates through the returned handle', () => {
+        const { handle } = setup()
+
+        handle.setSelected([new Date(2026, 11, 13, 15, 30)])
+
+        expect(mocks.set).toHaveBeenCalledWith({ selectedDates: ['2026-12-13'] })
+    })
+
     it('reports only the edges of a range', () => {
         const { onChange, change } = setup({ mode: 'range' })
 
@@ -220,6 +231,39 @@ describe('vanilla-calendar adapter', () => {
         timeInput.dispatchEvent(new Event('change'))
 
         expect(onChange).toHaveBeenLastCalledWith([new Date(2026, 11, 11, 15, 45, 12)])
+    })
+
+    it('synchronizes time inputs and emits dates updated through the handle', () => {
+        const { mainElement, onChange, init, handle } = setup({
+            time: timeOptions({ withSeconds: true })
+        })
+        init()
+
+        handle.setSelected([new Date(2026, 11, 14, 16, 17, 18)])
+        const timeInput = mainElement.querySelector<HTMLInputElement>('input[type="time"]')!
+        timeInput.dispatchEvent(new Event('change'))
+
+        expect(timeInput.value).toBe('16:17:18')
+        expect(mocks.set).toHaveBeenCalledWith({ selectedDates: ['2026-12-14'] })
+        expect(onChange).toHaveBeenLastCalledWith([new Date(2026, 11, 14, 16, 17, 18)])
+    })
+
+    it('leaves range time inputs unchanged when the synchronized selection is empty', () => {
+        const { mainElement, init, handle } = setup({
+            mode: 'range',
+            selected: [new Date(2026, 11, 1, 8, 15), new Date(2026, 11, 3, 17, 30)],
+            time: timeOptions()
+        })
+        init()
+
+        handle.setSelected([])
+
+        expect(
+            [...mainElement.querySelectorAll<HTMLInputElement>('input[type="time"]')].map(
+                (input) => input.value
+            )
+        ).toEqual(['08:15', '17:30'])
+        expect(mocks.set).toHaveBeenCalledWith({ selectedDates: [] })
     })
 
     it('applies separate times to range endpoints', () => {

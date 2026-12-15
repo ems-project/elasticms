@@ -24,13 +24,17 @@ export interface CalendarOptions {
     onChange(dates: Date[]): void
 }
 
+export interface CalendarHandle {
+    setSelected(dates: Date[]): void
+}
+
 const SELECTION_MODES: Record<DateSelectionMode, Options['selectionDatesMode']> = {
     single: 'single',
     multiple: 'multiple',
     range: 'multiple-ranged'
 }
 
-export function createCalendar(input: HTMLInputElement, options: CalendarOptions): void {
+export function createCalendar(input: HTMLInputElement, options: CalendarOptions): CalendarHandle {
     const selected = options.selected ?? []
     const timeInputs = options.time
         ? createTimeInputs(input, options.time, options.mode, selected)
@@ -67,6 +71,16 @@ export function createCalendar(input: HTMLInputElement, options: CalendarOptions
         }
     })
     calendar.init()
+
+    return {
+        setSelected: (next) => {
+            dates = next.map(startOfDay)
+            if (options.time) {
+                syncTimeInputs(timeInputs, next, options.mode, options.time.withSeconds)
+            }
+            calendar.set({ selectedDates: toSelectedDates(next, options.mode) })
+        }
+    }
 }
 
 function toCalendarOptions(options: CalendarOptions): Options {
@@ -107,15 +121,17 @@ function toCalendarOptions(options: CalendarOptions): Options {
     return result
 }
 
+function timeSources(selected: Date[], mode: DateSelectionMode): (Date | undefined)[] {
+    return mode === 'range' ? [selected[0], selected[selected.length - 1]] : [selected[0]]
+}
+
 function createTimeInputs(
     input: HTMLInputElement,
     time: TimeOptions,
     mode: DateSelectionMode,
     selected: Date[]
 ): HTMLInputElement[] {
-    const sources = mode === 'range' ? [selected[0], selected[selected.length - 1]] : [selected[0]]
-
-    return sources.map((source, index) => {
+    return timeSources(selected, mode).map((source, index) => {
         const timeInput = document.createElement('input')
         timeInput.type = 'time'
         timeInput.step = String(time.step)
@@ -130,6 +146,21 @@ function createTimeInputs(
             timeInput.max = time.max
         }
         return timeInput
+    })
+}
+
+function syncTimeInputs(
+    timeInputs: HTMLInputElement[],
+    selected: Date[],
+    mode: DateSelectionMode,
+    withSeconds: boolean
+): void {
+    const sources = timeSources(selected, mode)
+    timeInputs.forEach((timeInput, index) => {
+        const source = sources[index]
+        if (source) {
+            timeInput.value = toTimeValue(source, withSeconds)
+        }
     })
 }
 

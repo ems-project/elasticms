@@ -9,7 +9,6 @@ import Notifications from './services/notifications'
 
 import RevisionTask from './components/revisionTask'
 import Modal from './components/modal'
-import Action from './components/action'
 
 import { initIcons } from './components/UI/Icons.ts'
 
@@ -20,7 +19,6 @@ class Core {
     constructor() {
         new Notifications().init()
         this._domListeners = [
-            new Action(),
             new Button(),
             new File(),
             new Image(),

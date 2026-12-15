@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EMS\Xliff\Tests\Unit\Xliff;
 
+use EMS\Xliff\Model\Inline\Text;
+use EMS\Xliff\Model\Segment;
 use EMS\Xliff\Options;
 use EMS\Xliff\Version;
 use EMS\Xliff\Xliff;
@@ -11,6 +13,16 @@ use PHPUnit\Framework\TestCase;
 
 class BaselineTest extends TestCase
 {
+    public function testMarkAsFinalOverridesLoadedState(): void
+    {
+        $segment = Segment::load([new Text('Hello')], [], Xliff::STATE_NEW);
+        self::assertSame(Xliff::STATE_NEW, $segment->getState());
+
+        $segment->markAsFinal();
+
+        self::assertSame(Xliff::STATE_FINAL, $segment->getState());
+    }
+
     public function testLoadBaseline2(): void
     {
         $readerPackage = Xliff::create();

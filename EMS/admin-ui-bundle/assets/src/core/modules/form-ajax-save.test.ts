@@ -73,21 +73,15 @@ describe('FormAjaxSave', () => {
         vi.restoreAllMocks()
     })
 
-    it('initializes eligible buttons only once and ignores revision buttons', () => {
-        document.body.innerHTML = `
-            ${markup()}
-            <div id="revision-primary-box">
-                <form><button data-ajax-save-url="/revision">Revision</button></form>
-            </div>
-        `
-        const buttons = document.querySelectorAll<HTMLButtonElement>('button')
+    it('initializes buttons only once', () => {
+        document.body.innerHTML = markup()
+        const button = document.querySelector<HTMLButtonElement>('button')!
 
         module.load(document)
         module.load(document)
 
-        expect(buttons[0].dataset.ajaxSaveInitialized).toBe('true')
-        expect(buttons[1].dataset.ajaxSaveInitialized).toBeUndefined()
-        buttons[0].click()
+        expect(button.dataset.ajaxSaveInitialized).toBe('true')
+        button.click()
         expect(ajaxRequest.post).toHaveBeenCalledOnce()
     })
 
@@ -132,12 +126,14 @@ describe('FormAjaxSave', () => {
 
         requests[0].success({ errors: [{ propertyPath: 'field' }] })
         expect(document.getElementById('stale')?.classList.contains('has-error')).toBe(false)
-        expect(document.getElementById('field')?.parentElement?.classList.contains('has-error'))
-            .toBe(true)
+        expect(
+            document.getElementById('field')?.parentElement?.classList.contains('has-error')
+        ).toBe(true)
 
         requests[0].success('{"errors":[{"propertyPath":"second"}]}')
-        expect(document.getElementById('second')?.parentElement?.classList.contains('has-error'))
-            .toBe(true)
+        expect(
+            document.getElementById('second')?.parentElement?.classList.contains('has-error')
+        ).toBe(true)
     })
 
     it('handles successful responses without errors or matching fields', () => {

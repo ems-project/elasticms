@@ -105,7 +105,9 @@ export default class Datetime implements EmsModule {
             return
         }
 
-        createCalendar(input, {
+        let synced = input.value
+
+        const calendar = createCalendar(input, {
             mode: config.mode,
             firstWeekday: config.firstWeekday,
             disabledWeekdays: config.disabledWeekdays,
@@ -123,8 +125,17 @@ export default class Datetime implements EmsModule {
                     return
                 }
                 input.value = value
+                synced = value
                 this.notify(input)
             }
+        })
+
+        input.addEventListener('change', () => {
+            if (input.value === synced) {
+                return
+            }
+            synced = input.value
+            calendar.setSelected(this.parseValue(input.value, config))
         })
     }
 

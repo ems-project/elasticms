@@ -11,14 +11,13 @@ type CtrlSaveEvent = CustomEvent<{ parentEvent?: Event }>
 
 const BUTTON_SELECTOR = 'button[data-ajax-save-url]'
 const INITIALIZED_SELECTOR = `${BUTTON_SELECTOR}[data-ajax-save-initialized]`
-const EXCLUDED_SELECTOR = '#revision-primary-box'
 
 export default class FormAjaxSave implements EmsModule {
     private ctrlSaveInitialized = false
 
     public load(target: Document | HTMLElement): void {
         target.querySelectorAll<HTMLButtonElement>(BUTTON_SELECTOR).forEach((button) => {
-            if (button.dataset.ajaxSaveInitialized || button.closest(EXCLUDED_SELECTOR)) {
+            if (button.dataset.ajaxSaveInitialized) {
                 return
             }
 

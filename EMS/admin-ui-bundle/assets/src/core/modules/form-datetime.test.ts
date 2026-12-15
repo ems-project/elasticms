@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CalendarOptions } from '../adapters/vanilla-calendar.ts'
 
 const mocks = vi.hoisted(() => ({
+    setSelected: vi.fn(),
     createCalendar: vi.fn(),
     dispatchChangeEvent: vi.fn(),
     formatDate: vi.fn((date: Date, pattern: string) => {
@@ -45,6 +46,8 @@ describe('form datetime', () => {
     beforeEach(() => {
         document.body.innerHTML = ''
         mocks.createCalendar.mockClear()
+        mocks.createCalendar.mockReturnValue({ setSelected: mocks.setSelected })
+        mocks.setSelected.mockClear()
         mocks.dispatchChangeEvent.mockClear()
         mocks.formatDate.mockClear()
         mocks.parseDate.mockClear()
@@ -240,6 +243,20 @@ describe('form datetime', () => {
 
         expect(input.value).toBe('')
         expect(mocks.dispatchChangeEvent).not.toHaveBeenCalled()
+    })
+
+    it('synchronizes externally changed values with the calendar only once', () => {
+        const input = load('<input class="datepicker" value="old">')
+
+        input.dispatchEvent(new Event('change'))
+        expect(mocks.setSelected).not.toHaveBeenCalled()
+
+        input.value = '2026-12-14'
+        input.dispatchEvent(new Event('change'))
+        input.dispatchEvent(new Event('change'))
+
+        expect(mocks.setSelected).toHaveBeenCalledOnce()
+        expect(mocks.setSelected).toHaveBeenCalledWith([new Date(2026, 11, 11, 10, 11, 12)])
     })
 
     it('does not notify when calendar updates are ignored', () => {

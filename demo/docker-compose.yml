@@ -155,23 +155,13 @@ services:
             MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_JWT_KEY}
             MERCURE_EXTRA_DIRECTIVES: ${MERCURE_EXTRA_DIRECTIVES}
         healthcheck:
-            test: [ "CMD", "wget", "-O-", "http://localhost/healthz" ]
+            test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:2019/mercure/health/ready" ]
             timeout: 5s
             retries: 5
-            start_period: 60s
+            start_period: 10s
         volumes:
             - mercure_data:/data
             - mercure_config:/config
-        labels:
-            - "traefik.enable=true"
-            - "traefik.http.routers.mercure.rule=Host(`mercure.localhost`)"
-            - "traefik.http.routers.mercure.service=mercure"
-            - "traefik.http.routers.mercure.entrypoints=web"
-            - "traefik.http.routers.mercure-tls.rule=Host(`mercure.localhost`)"
-            - "traefik.http.routers.mercure-tls.service=mercure"
-            - "traefik.http.routers.mercure-tls.entrypoints=websecure"
-            - "traefik.http.routers.mercure-tls.tls=true"
-            - "traefik.http.services.mercure.loadbalancer.server.port=80"
 
     mailserver:
         image: axllent/mailpit

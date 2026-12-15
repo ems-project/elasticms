@@ -2,12 +2,20 @@ parameters:
     env(MERCURE_URL): 'http://localhost:3000/.well-known/mercure'
     env(MERCURE_PUBLIC_URL): 'http://localhost:3000/.well-known/mercure'
     env(MERCURE_JWT_KEY): '!ChangeThisMercureHubJWTSecretKey!'
+    env(MERCURE_JWT_ISSUER): 'https://localhost'
 
 mercure:
+    default_cookie_lifetime: 3600
     hubs:
         default:
             url: '%env(MERCURE_URL)%'
             public_url: '%env(MERCURE_PUBLIC_URL)%'
+            protocol_version: '1.0'
+            cookie_name: 'mercure_access_token'
             jwt:
                 secret: '%env(MERCURE_JWT_KEY)%'
                 publish: '*'
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'
+                    sub: 'elasticms'
+                    client_id: 'elasticms'

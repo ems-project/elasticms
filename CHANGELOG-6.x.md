@@ -1,5 +1,9 @@
 # Changelog 6.x
 
+## 6.9.50 (2026-12-16)
+### Bug Fixes
+* fix(docker): pin dunglas/mecure on 0.23.5 by @Davidmattei in https://github.com/ems-project/elasticms/pull/1981
+
 ## 6.9.49 (2026-12-04)
 ### Bug Fixes
 * fix(admin): clientRequest::getSettings catch and handle exceptions by @theus77 in https://github.com/ems-project/elasticms/pull/1966

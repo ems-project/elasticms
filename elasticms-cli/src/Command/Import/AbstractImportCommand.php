@@ -81,7 +81,7 @@ abstract class AbstractImportCommand extends AbstractCommand
             ->addOption(self::OPTION_SCROLL_SIZE, null, InputOption::VALUE_REQUIRED, 'Search scroll size', 100)
             ->addOption(self::OPTION_LAZY, null, InputOption::VALUE_NONE, 'Lazy index will only call post-processing on source element')
             ->addOption(self::OPTION_DIGEST_FIELD, null, InputOption::VALUE_REQUIRED, 'Only index not digested rows')
-            ->addOption(self::OPTION_TEMPLATE, null, InputOption::VALUE_REQUIRED, 'Twig template (@EMSCH/content_type/name.twig)')
+            ->addOption(self::OPTION_TEMPLATE, null, InputOption::VALUE_REQUIRED, 'Twig template (template_ems:2bc6ea2d11b7ecf3480399b215535acaabca9ea5)')
             ->addOption(self::OPTION_TEMPLATE_FIELD, null, InputOption::VALUE_REQUIRED, 'twig code field in document', 'body')
         ;
     }

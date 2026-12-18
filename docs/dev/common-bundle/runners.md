@@ -10,6 +10,7 @@ Each configuration's parameters will depend on the type of runner you want to us
 - `type`: identifies the kind of runner (e.g., `openshift` or `docker-remote`) (required)
 - `tag`: a name you provide to identify a specific runner configuration (required)
 - `worker-command`: use to specify worker command if a job with the same tag then the runner is created. Use the following replace token `%ems_job_id%` to specify the Job ID to run by the runner. E.g. `ems:admin:next-job tag %ems_job_id%` or `emsco:job:run %ems_job_id%` (optional)
+- `max-concurrent-instances`: maximum number of jobs with this tag allowed to run in parallel. A new runner is not started while this limit is reached. Must be an integer, defaults to `1` (optional)
 
 This means you can define multiple runner configurations of the same type.
 

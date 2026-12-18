@@ -78,6 +78,7 @@ class OpenShiftFactory extends AbstractFactory
          *     type: string,
          *     tag: string,
          *     worker-command: string|null,
+         *     max-concurrent-instances: int,
          *     base-url: string,
          *     auth-key: string|null,
          *     auth-key-file: string|null,
@@ -131,6 +132,7 @@ class OpenShiftFactory extends AbstractFactory
             $resolvedConfig[self::RUNNER_OPENSHIFT_ENV],
             $resolvedConfig[self::RUNNER_OPENSHIFT_EXTRA_CONTAINER],
             $resolvedConfig[self::RUNNER_OPENSHIFT_EXTRA_SPEC],
+            $resolvedConfig[self::RUNNER_CONFIG_MAX_CONCURRENT_INSTANCES],
         );
     }
 }

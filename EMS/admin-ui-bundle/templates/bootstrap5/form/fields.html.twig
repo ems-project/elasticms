@@ -707,7 +707,7 @@
                 <span class="input-group">
                     {% if item.type|default('node') == 'node' %}
                         <span class="input-group-btn">
-                            <button href="#" type="button" title="{{ 'action.collapse'|trans }}" aria-expanded="true" class="btn btn-default button-collapse"></button>
+                            <button href="#" type="button" title="{{ 'action.collapse'|trans }}" aria-expanded="true" class="btn btn-default button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
                         </span>
                     {% endif %}
                     <span class="input-group-addon" >
@@ -731,7 +731,7 @@
 
             </div>
             {% if item.type|default('node') == 'node' %}
-                <ol data-parent-id="{{ item.id }}">
+                <ol data-parent-id="{{ item.id }}" class="collapse show">
                     {% set children = item.children|default([]) %}
                     {{ block('json_menu_editor_fieldtype_node') }}
                 </ol>
@@ -786,8 +786,7 @@
          data-prototype-node="{{ block('json_menu_editor_fieldtype_node')|e('html_attr') }}">
         <div class="input-group">
                 <span class="input-group-btn">
-                    <button type="#" title="{{ 'action.collapse_all'|trans }}" aria-expanded="true" class="btn btn-default button-collapse-all">
-                    </button>
+                    <button type="#" title="{{ 'action.collapse_all'|trans }}" aria-expanded="true" class="btn btn-default button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                     {{ addMenu }}
                 </span>
         </div>

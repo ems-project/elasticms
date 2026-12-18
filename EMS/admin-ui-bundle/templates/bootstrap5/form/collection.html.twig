@@ -61,8 +61,8 @@
             {% endif %}
             {% if collapsible %}
                 <div class="btn-group toggle-group ms-auto" role="group">
-                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"></button>
-                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"></button>
+                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
+                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                 </div>
             {% endif %}
         </div>
@@ -84,8 +84,8 @@
                         <span class="fa fa-trash"></span>&nbsp;{{ 'action.remove'|trans({}, 'emsco-core') }}
                     </button>
                     {% if collapsible %}
-                        <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"></button>
-                        <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"></button>
+                        <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
+                        <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                     {% endif %}
                 </div>
             </div>

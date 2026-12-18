@@ -1,5 +1,6 @@
 import type { EmsModule } from '../types/ems-module'
 import { NestedSortableAdapter } from '../adapters/sortable'
+import { createCollapse } from '../adapters/bootstrap'
 import { dispatchChangeEvent } from '../helpers/events'
 
 interface JsonMenuItem {
@@ -32,6 +33,9 @@ class JsonMenuEditor {
             draggable: '>li',
             onEnd: () => this.relocate()
         })
+        list.querySelectorAll<HTMLElement>('ol').forEach((element) =>
+            element.classList.add('collapse', 'show')
+        )
         widget.addEventListener('click', (event) => this.onClick(event))
         widget.addEventListener('input', (event) => this.onInput(event))
         this.updateCollapseButtons()
@@ -106,6 +110,7 @@ class JsonMenuEditor {
         if (!list) {
             list = document.createElement('ol')
             list.dataset.parentId = parent.id
+            list.className = 'collapse show'
             parent.append(list)
         }
         return list
@@ -133,7 +138,12 @@ class JsonMenuEditor {
         )
         const list = this.sortable.childList(item)
         if (list) {
-            list.style.display = expanded ? '' : 'none'
+            const collapse = createCollapse(list)
+            if (expanded) {
+                collapse.show()
+            } else {
+                collapse.hide()
+            }
         }
     }
 

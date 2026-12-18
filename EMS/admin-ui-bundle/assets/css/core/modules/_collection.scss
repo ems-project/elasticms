@@ -1,6 +1,3 @@
-@import "@fortawesome/fontawesome-free/scss/functions";
-@import "@fortawesome/fontawesome-free/scss/variables";
-
 .collection-field > .card-body {
   background-color: var(--bs-tertiary-bg);
 }
@@ -53,27 +50,15 @@
   border: 0;
 }
 
-button.button-collapse::after,
-button.btn-collapse::after,
-button.button-collapse-all::before {
-  font-family: $fa-style-family;
-  font-weight: $fa-style;
-}
+button.button-collapse,
+button.button-collapse-all {
+  .icon {
+    width: 1em;
+    height: 1em;
+  }
 
-button.button-collapse[aria-expanded="true"]::after,
-button.btn-collapse[aria-expanded="false"]::after {
-  content: $fa-var-angle-up;
-}
-
-button.button-collapse[aria-expanded="false"]::after,
-button.btn-collapse[aria-expanded="true"]::after {
-  content: $fa-var-angle-down;
-}
-
-button.button-collapse-all[aria-expanded="true"]::before {
-  content: $fa-var-angle-double-up;
-}
-
-button.button-collapse-all[aria-expanded="false"]::before {
-  content: $fa-var-angle-double-down;
+  &[aria-expanded="true"] .icon-collapsed,
+  &[aria-expanded="false"] .icon-expanded {
+    display: none;
+  }
 }

@@ -238,8 +238,8 @@
             </h3>
             {% if collapsible %}
                 <div class="btn-group toggle-group ms-auto" role="group">
-                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"></button>
-                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"></button>
+                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
+                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                 </div>
             {% endif %}
         </div>
@@ -268,7 +268,7 @@
                                     #{{ idx + 1 }}
                                 </h4>
                                 {% if collapsible %}
-                                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse ms-auto"></button>
+                                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse ms-auto"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
                                 {% endif %}
                             </div>
                             <div class="card-body{% if collapsible %} collapse{% endif %}">
@@ -662,24 +662,25 @@
 
 {% set jsonMenuItems = {} %}
 {% block recursiveJsonMenu %}
-    {% set defaultClose = defaultClose|default(false) %}
     {% for item in jsonMenuItems %}
-        <li id="{{ item.id }}" data-type="{{ item.id }}" class="collapsible-container">
-            <div class="nestedSortable">
-                <div class="box-header with-border">
-                    {% if item.children|default({})|length > 0 %}
-                        <button href="#" type="button" title="{{ 'action.collapse'|trans }}" aria-expanded="{{ defaultClose ? 'true' : 'false' }}" class="btn btn-light button-collapse"></button>
-                        &nbsp;
+        {% set isNode = item.type|default('node') == 'node' %}
+        {% set hasChildren = item.children|default([])|length > 0 %}
+        {% set contentType = item.contentType|default('')|emsco_get_content_type %}
+        {% set collapseId = 'json-menu-' ~ dataField.fieldType.id ~ '-' ~ item.id|default(loop.index) %}
+        <li class="json-menu-item">
+            <div class="json-menu-row">
+                <div class="input-group">
+                    {% if hasChildren %}
+                        <button type="button" title="{{ 'action.collapse'|trans }}" class="btn btn-outline-secondary button-collapse" data-bs-toggle="collapse" data-bs-target="#{{ collapseId }}" aria-controls="{{ collapseId }}" aria-expanded="true"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
                     {% endif %}
-                    {% if item.contentType is defined %}<i class="{{ item.contentType|emsco_get_content_type.icon|default('') }}"></i>{% endif %}
-                    {% if nestedIcons is defined and attribute(nestedIcons, item.type) is defined %}
-                        <i class="{{ attribute(nestedIcons, item.type) }}"></i>
-                    {% endif %}
-                    <h3 class="box-title">{{ item.label|default('') }}</h3>
+                    <span class="input-group-text">
+                        <i class="{% if contentType and contentType.icon %}{{ contentType.icon }}{% elseif isNode %}fa fa-folder{% else %}fa fa-file-text{% endif %}"></i>
+                    </span>
+                    <span class="form-control text-truncate">{{ item.label|default('') }}</span>
                 </div>
             </div>
-            {% if item.children|default({})|length > 0 %}
-                <ol {{ defaultClose ? 'style="display: none;"' }}>
+            {% if hasChildren %}
+                <ol id="{{ collapseId }}" class="json-menu-list collapse show">
                     {% set jsonMenuItems = item.children %}
                     {{ block('recursiveJsonMenu') }}
                 </ol>
@@ -703,15 +704,15 @@
                         <pre class="ems-code-editor col-md-6" data-language="ace/mode/json" data-theme="ace/theme/chrome">{{ dataField.rawData|ems_json_decode|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
                     {% else %}
                         {% set jsonMenuItems = dataField.rawData|default('{}')|ems_json_menu_decode.structure %}
-                        <div class="json_menu_editor_fieldtype_widget collapsible-container">
+                        <div class="json-menu">
                             {% if not dataField.rawData|default(false) %}
-                                <span class="text-gray">[not defined]</span>
+                                <span class="text-secondary">[not defined]</span>
                             {% elseif jsonMenuItems|length > 0 %}
-                                <ol class="vertical">
+                                <ol class="json-menu-list json-menu-list--root border-0 p-0">
                                     {{ block('recursiveJsonMenu') }}
                                 </ol>
                             {% else %}
-                                <span class="text-gray">[empty]</span>
+                                <span class="text-secondary">[empty]</span>
                             {% endif %}
                         </div>
                     {% endif %}

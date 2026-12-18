@@ -15,6 +15,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Twig\Environment;
 
 #[AsCommand(
     name: Commands::IMPORT_FILE,
@@ -35,8 +36,9 @@ final class FileImportCommand extends AbstractImportCommand
         AdminHelper $adminHelper,
         StorageManager $storageManager,
         ExpressionServiceInterface $expressionService,
+        Environment $twig
     ) {
-        parent::__construct($adminHelper, $storageManager, $expressionService);
+        parent::__construct($adminHelper, $storageManager, $expressionService, $twig);
     }
 
     #[\Override]

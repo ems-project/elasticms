@@ -21,9 +21,11 @@ abstract class AbstractFactory implements RunnerFactoryInterface
             ->setRequired(self::RUNNER_CONFIG_TYPE)
             ->setRequired(self::RUNNER_CONFIG_TAG)
             ->setDefault(self::RUNNER_CONFIG_WORKER_COMMAND, null)
+            ->setDefault(self::RUNNER_CONFIG_MAX_CONCURRENT_INSTANCES, 1)
             ->setAllowedTypes(self::RUNNER_CONFIG_TYPE, ['string'])
             ->setAllowedTypes(self::RUNNER_CONFIG_TAG, ['string'])
             ->setAllowedTypes(self::RUNNER_CONFIG_WORKER_COMMAND, ['string', 'null'])
+            ->setAllowedTypes(self::RUNNER_CONFIG_MAX_CONCURRENT_INSTANCES, ['int'])
         ;
 
         return $resolver;

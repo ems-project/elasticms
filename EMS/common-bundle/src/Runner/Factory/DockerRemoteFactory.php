@@ -53,6 +53,7 @@ class DockerRemoteFactory extends AbstractFactory
          *     type: string,
          *     tag: string,
          *     worker-command: string|null,
+         *     max-concurrent-instances: int,
          *     base-url: string,
          *     image: string,
          *     image-tag: string|null,
@@ -75,6 +76,7 @@ class DockerRemoteFactory extends AbstractFactory
             $resolvedConfig[self::RUNNER_REMOTE_DOCKER_ENV],
             $resolvedConfig[self::RUNNER_REMOTE_DOCKER_HOST_CONFIG],
             $resolvedConfig[self::RUNNER_REMOTE_DOCKER_SOCKET_PATH],
+            $resolvedConfig[self::RUNNER_CONFIG_MAX_CONCURRENT_INSTANCES],
         );
     }
 }

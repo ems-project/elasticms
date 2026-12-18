@@ -63,16 +63,16 @@
         },
         {
             "name": "aws/aws-sdk-php",
-            "version": "3.415.0",
+            "version": "3.415.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aws/aws-sdk-php.git",
-                "reference": "cbf1aa2a2ef39bd4cd1057e849daf8de35486dd4"
+                "reference": "293c414b9539b51b22e78f25f00c31ac62b665e0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aws/aws-sdk-php/zipball/cbf1aa2a2ef39bd4cd1057e849daf8de35486dd4",
-                "reference": "cbf1aa2a2ef39bd4cd1057e849daf8de35486dd4",
+                "url": "https://api.github.com/repos/aws/aws-sdk-php/zipball/293c414b9539b51b22e78f25f00c31ac62b665e0",
+                "reference": "293c414b9539b51b22e78f25f00c31ac62b665e0",
                 "shasum": ""
             },
             "require": {
@@ -154,10 +154,10 @@
             "support": {
                 "forum": "https://github.com/aws/aws-sdk-php/discussions",
                 "issues": "https://github.com/aws/aws-sdk-php/issues",
-                "source": "https://github.com/aws/aws-sdk-php/tree/3.415.0"
+                "source": "https://github.com/aws/aws-sdk-php/tree/3.415.2"
             },
-            "time": "2026-12-15T19:05:09+00:00",
-            "published-time": "2026-12-15T19:12:53+00:00"
+            "time": "2026-12-17T19:08:01+00:00",
+            "published-time": "2026-12-17T19:15:42+00:00"
         },
         {
             "name": "brick/math",
@@ -1930,7 +1930,7 @@
         },
         {
             "name": "elasticms/admin-ui-bundle",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSAdminUIBundle.git",
@@ -1969,14 +1969,14 @@
                 "ui"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSAdminUIBundle/tree/6.9.50"
+                "source": "https://github.com/ems-project/EMSAdminUIBundle/tree/6.9.51"
             },
             "time": "2026-05-30T12:23:39+00:00",
-            "published-time": "2026-12-16T10:57:19+00:00"
+            "published-time": "2026-12-18T10:53:59+00:00"
         },
         {
             "name": "elasticms/client-helper-bundle",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSClientHelperBundle.git",
@@ -2027,23 +2027,23 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSClientHelperBundle/tree/6.9.50"
+                "source": "https://github.com/ems-project/EMSClientHelperBundle/tree/6.9.51"
             },
             "time": "2026-12-04T14:05:38+00:00",
-            "published-time": "2026-12-16T10:57:24+00:00"
+            "published-time": "2026-12-18T10:54:02+00:00"
         },
         {
             "name": "elasticms/common-bundle",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSCommonBundle.git",
-                "reference": "c7a0497cf156148b7bc917061d45c49a07225cf6"
+                "reference": "0a6b53b2fd01927cfe38eea5d7d1897543e45bfc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ems-project/EMSCommonBundle/zipball/c7a0497cf156148b7bc917061d45c49a07225cf6",
-                "reference": "c7a0497cf156148b7bc917061d45c49a07225cf6",
+                "url": "https://api.github.com/repos/ems-project/EMSCommonBundle/zipball/0a6b53b2fd01927cfe38eea5d7d1897543e45bfc",
+                "reference": "0a6b53b2fd01927cfe38eea5d7d1897543e45bfc",
                 "shasum": ""
             },
             "require": {
@@ -2116,23 +2116,23 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSCommonBundle/tree/6.9.50"
+                "source": "https://github.com/ems-project/EMSCommonBundle/tree/6.9.51"
             },
-            "time": "2026-12-02T13:02:05+00:00",
-            "published-time": "2026-12-16T10:57:26+00:00"
+            "time": "2026-12-18T09:02:10+00:00",
+            "published-time": "2026-12-18T10:54:04+00:00"
         },
         {
             "name": "elasticms/core-bundle",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSCoreBundle.git",
-                "reference": "40e5200c3a9bfd6149da733871556f98409db119"
+                "reference": "135632abae3890e7504ac777a7af08bc042b7c34"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ems-project/EMSCoreBundle/zipball/40e5200c3a9bfd6149da733871556f98409db119",
-                "reference": "40e5200c3a9bfd6149da733871556f98409db119",
+                "url": "https://api.github.com/repos/ems-project/EMSCoreBundle/zipball/135632abae3890e7504ac777a7af08bc042b7c34",
+                "reference": "135632abae3890e7504ac777a7af08bc042b7c34",
                 "shasum": ""
             },
             "require": {
@@ -2190,14 +2190,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSCoreBundle/tree/6.9.50"
+                "source": "https://github.com/ems-project/EMSCoreBundle/tree/6.9.51"
             },
-            "time": "2026-12-02T12:43:52+00:00",
-            "published-time": "2026-12-16T10:57:30+00:00"
+            "time": "2026-12-18T09:41:06+00:00",
+            "published-time": "2026-12-18T10:54:09+00:00"
         },
         {
             "name": "elasticms/form-bundle",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSFormBundle.git",
@@ -2240,14 +2240,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSFormBundle/tree/6.9.50"
+                "source": "https://github.com/ems-project/EMSFormBundle/tree/6.9.51"
             },
             "time": "2026-11-03T08:12:10+00:00",
-            "published-time": "2026-12-16T10:57:32+00:00"
+            "published-time": "2026-12-18T10:54:11+00:00"
         },
         {
             "name": "elasticms/helpers",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/helpers.git",
@@ -2291,14 +2291,14 @@
                 "php"
             ],
             "support": {
-                "source": "https://github.com/ems-project/helpers/tree/6.9.50"
+                "source": "https://github.com/ems-project/helpers/tree/6.9.51"
             },
             "time": "2026-12-02T13:50:02+00:00",
-            "published-time": "2026-12-16T10:57:37+00:00"
+            "published-time": "2026-12-18T10:54:16+00:00"
         },
         {
             "name": "elasticms/submission-bundle",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/EMSSubmissionBundle.git",
@@ -2344,14 +2344,14 @@
                 "elasticms"
             ],
             "support": {
-                "source": "https://github.com/ems-project/EMSSubmissionBundle/tree/6.9.50"
+                "source": "https://github.com/ems-project/EMSSubmissionBundle/tree/6.9.51"
             },
             "time": "2026-01-27T14:06:38+00:00",
-            "published-time": "2026-12-16T10:57:34+00:00"
+            "published-time": "2026-12-18T10:54:13+00:00"
         },
         {
             "name": "elasticms/xliff",
-            "version": "6.9.50",
+            "version": "6.9.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ems-project/xliff.git",
@@ -2393,10 +2393,10 @@
                 "xliff"
             ],
             "support": {
-                "source": "https://github.com/ems-project/xliff/tree/6.9.50"
+                "source": "https://github.com/ems-project/xliff/tree/6.9.51"
             },
             "time": "2026-11-16T07:08:51+00:00",
-            "published-time": "2026-12-16T10:57:40+00:00"
+            "published-time": "2026-12-18T10:54:19+00:00"
         },
         {
             "name": "elasticsearch/elasticsearch",
@@ -2855,16 +2855,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.19.0",
+            "version": "7.19.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324"
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b63861354193ae6b39c8fba17338076742d3d38e",
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e",
                 "shasum": ""
             },
             "require": {
@@ -2963,7 +2963,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.19.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.19.1"
             },
             "funding": [
                 {
@@ -2979,8 +2979,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:25:19+00:00",
-            "published-time": "2026-12-15T23:25:55+00:00"
+            "time": "2026-12-17T00:46:39+00:00",
+            "published-time": "2026-12-17T00:47:48+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -5980,16 +5980,16 @@
         },
         {
             "name": "scssphp/source-span",
-            "version": "v1.1.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/scssphp/source-span.git",
-                "reference": "37d653206daf11da1ee60b333984101bc4c27ba2"
+                "reference": "81d30215236485a153bac6f3de4bc229ff3c5d2a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/scssphp/source-span/zipball/37d653206daf11da1ee60b333984101bc4c27ba2",
-                "reference": "37d653206daf11da1ee60b333984101bc4c27ba2",
+                "url": "https://api.github.com/repos/scssphp/source-span/zipball/81d30215236485a153bac6f3de4bc229ff3c5d2a",
+                "reference": "81d30215236485a153bac6f3de4bc229ff3c5d2a",
                 "shasum": ""
             },
             "require": {
@@ -5999,8 +5999,8 @@
                 "php": ">=8.1"
             },
             "require-dev": {
-                "phpstan/phpstan": "^2.0",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpstan/phpstan": "^2.4",
+                "phpstan/phpstan-deprecation-rules": "^2.0.7",
                 "phpunit/phpunit": "^9.5.6",
                 "squizlabs/php_codesniffer": "~3.5",
                 "symfony/phpunit-bridge": "^6.4 || ^7.3 || ^8.0",
@@ -6033,10 +6033,10 @@
             ],
             "support": {
                 "issues": "https://github.com/scssphp/source-span/issues",
-                "source": "https://github.com/scssphp/source-span/tree/v1.1.0"
+                "source": "https://github.com/scssphp/source-span/tree/v1.1.1"
             },
-            "time": "2025-11-21T16:28:19+00:00",
-            "published-time": "2025-11-21T16:43:25+00:00"
+            "time": "2026-12-18T09:23:33+00:00",
+            "published-time": "2026-12-18T09:52:33+00:00"
         },
         {
             "name": "sensiolabs/ansi-to-html",

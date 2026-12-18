@@ -13,6 +13,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Twig\Environment;
 
 #[AsCommand(
     name: Commands::IMPORT_DATABASE,
@@ -30,8 +31,9 @@ final class DatabaseImportCommand extends AbstractImportCommand
         AdminHelper $adminHelper,
         StorageManager $storageManager,
         ExpressionServiceInterface $expressionService,
+        Environment $twig
     ) {
-        parent::__construct($adminHelper, $storageManager, $expressionService);
+        parent::__construct($adminHelper, $storageManager, $expressionService, $twig);
     }
 
     #[\Override]

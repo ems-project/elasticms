@@ -29,7 +29,7 @@ class JsonMenuEditor {
         list: HTMLElement
     ) {
         this.sortable = new NestedSortableAdapter(list, {
-            handle: '.json_menu_sortable_handle_button',
+            handle: '.sortable-handle',
             draggable: '>li',
             onEnd: () => this.relocate()
         })
@@ -110,7 +110,7 @@ class JsonMenuEditor {
         if (!list) {
             list = document.createElement('ol')
             list.dataset.parentId = parent.id
-            list.className = 'collapse show'
+            list.className = 'json-menu-list collapse show'
             parent.append(list)
         }
         return list

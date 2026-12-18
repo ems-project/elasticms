@@ -26,7 +26,7 @@
   - [Environment variables](/elasticms-cli/parameters.md)
   - [Common's commands](/elasticms-cli/commands.md)
   - [Web Audit](/elasticms-cli/audit.md)
-  - [Update documents](/elasticms-cli/documents.md)
+  - [Import & update documents](/elasticms-cli/documents.md)
   - [Migrate Web](/elasticms-cli/migrate-web.md)
   - [Media File](/elasticms-cli/media-file.md)
 - Bundles

@@ -1,5 +1,154 @@
 # Documents
 
+## Import
+
+Two commands import data into a content type, creating one document per row:
+
+| Command                  | Source                     |
+|--------------------------|----------------------------|
+| `emscli:import:file`     | Excel (xlsx) or CSV file   |
+| `emscli:import:database` | Database table             |
+
+Both commands share the same options and the same [configuration](#configuration).
+
+### File
+
+```bash
+emscli:import:file [options] [--] <file> <content-type>
+```
+
+Alias: `emscli:file-reader:import`
+
+| Argument       | Description                   |
+|----------------|-------------------------------|
+| `file`         | Path to the xlsx or csv file  |
+| `content-type` | Name of the target content type |
+
+Additional option:
+
+| Option          | Description                  |
+|-----------------|------------------------------|
+| `--limit=LIMIT` | Only import the first LIMIT rows |
+
+### Database
+
+```bash
+emscli:import:database [options] [--] <table> <content-type>
+```
+
+| Argument       | Description                     |
+|----------------|---------------------------------|
+| `table`        | Name of the database table      |
+| `content-type` | Name of the target content type |
+
+### Common options
+
+| Option                    | Default | Description                                                                      |
+|---------------------------|---------|----------------------------------------------------------------------------------|
+| `--config=CONFIG`         |         | Import configuration: a JSON string, a file path or a file hash. Can be repeated. See [Configuration](#configuration). |
+| `--dry-run`               |         | Run the import without saving anything                                           |
+| `--merge=MERGE`           | `true`  | `true` merges the row into the existing document, `false` replaces it            |
+| `--flush-size=SIZE`       | `100`   | Number of documents sent to the queue per flush                                  |
+| `--chunk-size=SIZE`       | `100`   | Number of rows processed per chunk                                               |
+| `--scroll-size=SIZE`      | `100`   | Scroll size used when searching existing documents                               |
+| `--lazy`                  |         | Only run post-processing on the source element                                   |
+| `--digest-field=FIELD`    |         | Field holding the row digest; rows with an unchanged digest are skipped          |
+| `--template=TEMPLATE`     |         | Twig template applied to each row, e.g. `@EMSCH/content_type/name.twig`. See [Template](#template). |
+| `--template-field=FIELD`  | `body`  | Document field containing the Twig code of the template                          |
+
+### Configuration
+
+The `--config` option accepts a JSON object, given inline, as a file path or as a file hash.
+When the option is used multiple times, the configs are merged.
+
+```bash
+emscli:import:file data.csv page --config='{"delimiter": ";", "lowercase_headers": true}'
+```
+
+| Key                         | Type          | Default          | Description                                                                 |
+|-----------------------------|---------------|------------------|-----------------------------------------------------------------------------|
+| `default_data`              | object        | `{}`             | Data added to every imported document                                       |
+| `delete_missing_documents`  | bool          | `false`          | Delete existing documents that are not present in the import                |
+| `query`                     | object\|null  | `null`           | Elasticsearch query limiting the existing documents (e.g. for `delete_missing_documents`) |
+| `lowercase_headers`         | bool          | `false`          | Convert the column headers to lowercase                                     |
+| `delimiter`                 | string\|null  | `null`           | CSV delimiter, e.g. `;`                                                     |
+| `encoding`                  | string\|null  | `null`           | Source file encoding, e.g. `UTF-8`                                          |
+| `mime_type`                 | string\|null  | `null`           | Force the mime type of the source file instead of detecting it              |
+| `exclude_rows`              | int[]         | `[]`             | Indexes of the rows to skip                                                 |
+| `exclude_expression`        | string\|null  | `null`           | Expression evaluated per row; the row is skipped when it returns `true`     |
+| `generate_ouuid`            | bool          | `false`          | Generate a new ouuid for each row                                           |
+| `generate_hash`             | bool          | `false`          | Generate the ouuid from a hash of the row                                   |
+| `ouuid_expression`          | string\|null  | `row['ouuid']`   | Expression returning the ouuid of the row                                   |
+| `ouuid_version_expression`  | string\|null  | `null`           | Expression returning the version ouuid of the row                           |
+| `ouuid_prefix`              | string\|null  | `null`           | Prefix added to every ouuid                                                 |
+| `align_environments`        | object[]      | `[]`             | Environments to align after the import, see below                           |
+
+Expressions use the Symfony Expression Language, with the current row available as `row`.
+
+#### align_environments
+
+Each item requires a `source` and a `target` environment name:
+
+```json
+{
+  "align_environments": [
+    { "source": "preview", "target": "live" }
+  ]
+}
+```
+
+#### Example
+
+```json
+{
+  "default_data": { "page": "page:5a9a6d650ca536e58bb22a5c88084be4239e0eb8" },
+  "delimiter": ";",
+  "lowercase_headers": true,
+  "exclude_expression": "row['status'] == 'draft'",
+  "ouuid_expression": "row['id']",
+  "ouuid_prefix": "product-",
+  "delete_missing_documents": true,
+  "align_environments": [
+    { "source": "preview", "target": "live" }
+  ]
+}
+```
+
+### Template
+
+The `--template` option points to a Twig template (by emsLink) that can enrich the import. It may define two blocks;
+both must render nothing or valid JSON.
+
+| Block     | Rendered            | Available variables                            |
+|-----------|---------------------|------------------------------------------------|
+| `context` | Once, before import | `config` (the import configuration)            |
+| `row`     | For each row        | `row` and every key returned by `context`      |
+
+The JSON rendered by `row` replaces the row data. During post-processing it is available in `_sync_data`.
+
+#### Example
+
+For a specific page, extra data is read from a second CSV file and added to each row as `csvData`:
+
+```twig
+{%- block context -%}
+    {%- set page = config.defaultData.page -%}
+    {%- set context = { page: page } -%}
+
+    {%- if page == 'page:5a9a6d650ca536e58bb22a5c88084be4239e0eb8' -%}
+        {%- set csvData = ems_file_reader_cells('54b0a6065900bca2077fac89c079161a7c52d971', { 'delimiter': ';' }) -%}
+        {%- set context = context|merge({ csvData: csvData|column(null, 'id') }) -%}
+    {%- endif -%}
+
+    {{- context|json_encode|raw -}}
+{%- endblock context -%}
+
+{%- block row -%}
+    {%- if page == 'page:5a9a6d650ca536e58bb22a5c88084be4239e0eb8' -%}
+        {{- row|merge({ csvData: csvData.(row.id) })|json_encode|raw -}}
+    {%- endif -%}
+{%- endblock row -%}
+```
 ## Update
 
 ```bash

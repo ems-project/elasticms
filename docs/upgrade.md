@@ -3,6 +3,7 @@
 <!-- TOC -->
 * [Upgrade](#upgrade)
   * [General remarks](#general-remarks)
+  * [version 6.9.51](#version-6951)
   * [version 6.9.2](#version-692)
   * [version 6.9.0](#version-690)
   * [version 6.5.0](#version-650)
@@ -77,6 +78,13 @@ E.g.:
 ```twig
         <a class="btn-file-view" href="{{- mediaFile.urlView -}}" data-id="{{- mediaFile.id -}}" data-json="{{ mediaFile.getDataJson()|e('html_attr') }}">
 ```
+
+## version 6.9.51
+
+* Runners: a new `max-concurrent-instances` option limits the number of jobs running in parallel for a runner tag.
+  It defaults to `1`, so a new runner is no longer started while a job with the same tag is still in progress.
+  Set a higher value in your `EMS_RUNNERS` configuration to keep running several jobs in parallel.
+* Custom implementations of `RunnerInterface` must implement the new `getMaxConcurrentInstances()` method.
 
 ## version 6.9.2
 

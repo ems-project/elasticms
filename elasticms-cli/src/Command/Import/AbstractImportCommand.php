@@ -11,6 +11,8 @@ use Elastica\Query\Exists;
 use Elastica\Query\Terms;
 use EMS\CommonBundle\Common\Admin\AdminHelper;
 use EMS\CommonBundle\Common\Command\AbstractCommand;
+use EMS\CommonBundle\Common\EMSLink;
+use EMS\CommonBundle\Contracts\CoreApi\CoreApiInterface;
 use EMS\CommonBundle\Contracts\CoreApi\Endpoint\Data\DataInterface;
 use EMS\CommonBundle\Contracts\ExpressionServiceInterface;
 use EMS\CommonBundle\Exception\StorageServicesUnavailableException;
@@ -26,6 +28,8 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Twig\Environment;
+use Twig\TemplateWrapper;
 
 abstract class AbstractImportCommand extends AbstractCommand
 {
@@ -35,6 +39,8 @@ abstract class AbstractImportCommand extends AbstractCommand
     private const string OPTION_MERGE = 'merge';
     private const string OPTION_LAZY = 'lazy';
     private const string OPTION_DIGEST_FIELD = 'digest-field';
+    private const string OPTION_TEMPLATE = 'template';
+    private const string OPTION_TEMPLATE_FIELD = 'template-field';
 
     private const string OPTION_FLUSH_SIZE = 'flush-size';
     private const string OPTION_CHUNK_SIZE = 'chunk-size';
@@ -58,6 +64,7 @@ abstract class AbstractImportCommand extends AbstractCommand
         private readonly AdminHelper $adminHelper,
         private readonly StorageManager $storageManager,
         private readonly ExpressionServiceInterface $expressionService,
+        private readonly Environment $twig
     ) {
         parent::__construct();
     }
@@ -75,6 +82,8 @@ abstract class AbstractImportCommand extends AbstractCommand
             ->addOption(self::OPTION_SCROLL_SIZE, null, InputOption::VALUE_REQUIRED, 'Search scroll size', 100)
             ->addOption(self::OPTION_LAZY, null, InputOption::VALUE_NONE, 'Lazy index will only call post-processing on source element')
             ->addOption(self::OPTION_DIGEST_FIELD, null, InputOption::VALUE_REQUIRED, 'Only index not digested rows')
+            ->addOption(self::OPTION_TEMPLATE, null, InputOption::VALUE_REQUIRED, 'Twig template (template_ems:2bc6ea2d11b7ecf3480399b215535acaabca9ea5)')
+            ->addOption(self::OPTION_TEMPLATE_FIELD, null, InputOption::VALUE_REQUIRED, 'twig code field in document', 'body')
         ;
     }
 
@@ -101,6 +110,9 @@ abstract class AbstractImportCommand extends AbstractCommand
             throw new \RuntimeException(\sprintf('Not authenticated for %s, run ems:admin:login', $this->adminHelper->getCoreApi()->getBaseUrl()));
         }
 
+        $template = $this->getTemplate($coreApi);
+        $context = $this->renderTemplateContext($template, ['config' => $config]);
+
         $ouuids = $config->deleteMissingDocuments ? $this->searchExistingOuuids($config) : [];
 
         $progressBar = $this->io->createProgressBar();
@@ -108,7 +120,7 @@ abstract class AbstractImportCommand extends AbstractCommand
 
         $queue = $coreApi->queue($this->flushSize);
 
-        foreach ($this->processInChunk($config, $records) as $docs) {
+        foreach ($this->processInChunk($config, $records, $template, $context) as $docs) {
             $indexOuuids = \array_keys($docs);
             $ouuids = \array_diff($ouuids, $indexOuuids);
 
@@ -180,7 +192,10 @@ abstract class AbstractImportCommand extends AbstractCommand
         }
     }
 
-    private function processInChunk(ImportConfig $config, \Generator $records): \Generator
+    /**
+     * @param array<mixed> $templateContext
+     */
+    private function processInChunk(ImportConfig $config, \Generator $records, ?TemplateWrapper $template, array $templateContext): \Generator
     {
         $chunks = [];
 
@@ -189,6 +204,7 @@ abstract class AbstractImportCommand extends AbstractCommand
                 $row = \array_change_key_case($row);
             }
 
+            $row = $this->renderTemplateRow($template, $templateContext, $row);
             $ouuid = $this->createOuuid($config, $row) ?? Uuid::uuid4()->toString();
 
             $rawData = $config->defaultData;
@@ -376,5 +392,59 @@ abstract class AbstractImportCommand extends AbstractCommand
 
             $adminApi->runCommand(\implode(' ', $command), $this->output);
         }
+    }
+
+    private function getTemplate(CoreApiInterface $coreApi): ?TemplateWrapper
+    {
+        $templateOption = $this->getOptionStringNull(self::OPTION_TEMPLATE);
+        if (null === $templateOption) {
+            return null;
+        }
+
+        $templateField = $this->getOptionString(self::OPTION_TEMPLATE_FIELD);
+        $emsLink = EMSLink::fromText($templateOption);
+
+        $templateDoc = $coreApi->data($emsLink->getContentType())->get($emsLink->getOuuid());
+        $templateString = $templateDoc->getRawData()[$templateField] ?? null;
+
+        if (null === $templateString) {
+            throw new \RuntimeException(\sprintf('Could not find template code in field %s', $templateField));
+        }
+
+        return $this->twig->createTemplate($templateString);
+    }
+
+    /**
+     * @param array<mixed> $context
+     *
+     * @return array<mixed>
+     */
+    private function renderTemplateContext(?TemplateWrapper $template, array $context): array
+    {
+        if (!$template?->hasBlock('context')) {
+            return [];
+        }
+
+        $this->io->section('Building import context from template');
+        $render = $template->renderBlock('context', $context);
+
+        return '' !== \trim($render) ? Json::decode($render) : [];
+    }
+
+    /**
+     * @param array<mixed> $context
+     * @param array<mixed> $row
+     *
+     * @return array<mixed>
+     */
+    private function renderTemplateRow(?TemplateWrapper $template, array $context, array $row): array
+    {
+        if (!$template?->hasBlock('row')) {
+            return $row;
+        }
+
+        $render = $template->renderBlock('row', [...$context, 'row' => $row]);
+
+        return '' !== \trim($render) ? Json::decode($render) : $row;
     }
 }

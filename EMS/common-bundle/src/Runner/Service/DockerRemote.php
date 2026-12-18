@@ -26,6 +26,7 @@ class DockerRemote implements RunnerInterface
         private readonly array $env = [],
         private readonly array $hostConfig = [],
         ?string $socketPath = null,
+        private readonly int $maxConcurrentInstances = 1,
     ) {
         $this->httpClient = HttpClientFactory::create(baseUrl: $baseUrl, socketPath: $socketPath);
     }
@@ -96,5 +97,10 @@ class DockerRemote implements RunnerInterface
     public function getWorkerCommand(): ?string
     {
         return $this->workerCommand;
+    }
+
+    public function getMaxConcurrentInstances(): int
+    {
+        return $this->maxConcurrentInstances;
     }
 }

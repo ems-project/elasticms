@@ -1,5 +1,11 @@
 # Changelog 6.x
 
+## 6.9.51 (2026-12-18)
+### Features
+* feat(admin/runner): max concurrent instances by @theus77 in https://github.com/ems-project/elasticms/pull/1983
+* feat(admin/runner): max concurrent instances fix and docs by @theus77 in https://github.com/ems-project/elasticms/pull/1984
+* feat(cli/import): twig template for context and row manipulation by @Davidmattei in https://github.com/ems-project/elasticms/pull/1982
+
 ## 6.9.50 (2026-12-16)
 ### Bug Fixes
 * fix(docker): pin dunglas/mecure on 0.23.5 by @Davidmattei in https://github.com/ems-project/elasticms/pull/1981

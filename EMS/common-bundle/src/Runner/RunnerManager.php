@@ -107,4 +107,11 @@ class RunnerManager
             yield Type::string($runnerConfig[RunnerFactoryInterface::RUNNER_CONFIG_TAG] ?? null);
         }
     }
+
+    public function canStartRunner(string $tag, int $runningInstances): bool
+    {
+        $runner = $this->getRunnerFromConfigs($tag);
+
+        return $runningInstances < $runner->getMaxConcurrentInstances();
+    }
 }

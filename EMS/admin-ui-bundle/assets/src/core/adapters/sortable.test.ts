@@ -52,7 +52,6 @@ describe('SortableAdapter', () => {
     })
 })
 
-
 interface Node {
     id: string
     children?: Node[]
@@ -132,5 +131,18 @@ describe('NestedSortableAdapter', () => {
             { id: 'a', children: [{ id: 'a1' }, { id: 'a2' }] },
             { id: 'b' }
         ])
+    })
+
+    it('falls back to every child element when no draggable selector is usable', () => {
+        document.body.innerHTML =
+            '<ol id="one"><li id="a"></li><span id="b"></span></ol><ol id="two"><li id="c"></li></ol>'
+
+        const withoutDraggable = new NestedSortableAdapter(document.getElementById('one')!)
+        const withEmptyDraggable = new NestedSortableAdapter(document.getElementById('two')!, {
+            draggable: '>'
+        })
+
+        expect(withoutDraggable.items().map((item) => item.id)).toEqual(['a', 'b'])
+        expect(withEmptyDraggable.items().map((item) => item.id)).toEqual(['c'])
     })
 })

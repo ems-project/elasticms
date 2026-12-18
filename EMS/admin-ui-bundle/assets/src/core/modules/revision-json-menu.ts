@@ -13,12 +13,16 @@ interface JsonMenuItem {
 
 type Prototype = 'prototypeItem' | 'prototypeNode'
 
+const HTML_ESCAPES: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}
+
 const escapeHtml = (value: string): string =>
-    value.replace(
-        /[&<>"']/g,
-        (char) =>
-            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char
-    )
+    value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])
 
 class JsonMenuEditor {
     private readonly sortable: NestedSortableAdapter

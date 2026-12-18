@@ -137,6 +137,13 @@ Removed filters in favor of the following replacements:
 - `get_field_by_path` → `emsco_get_field_by_path`
 - `get_revision_id` → `emsco_get_revision_id`
 
+## version 6.9.51
+
+* Runners: a new `max-concurrent-instances` option limits the number of jobs running in parallel for a runner tag.
+  It defaults to `1`, so a new runner is no longer started while a job with the same tag is still in progress.
+  Set a higher value in your `EMS_RUNNERS` configuration to keep running several jobs in parallel.
+* Custom implementations of `RunnerInterface` must implement the new `getMaxConcurrentInstances()` method.
+
 ## version 6.9.41
 
 The Twig function `emsco_cant_be_finalized` no longer generates a warning

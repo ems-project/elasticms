@@ -45,11 +45,13 @@ export default class AceAdapter {
             {
                 name: 'fullscreen',
                 bindKey: { win: 'F11', mac: 'Esc' },
+                readOnly: true,
                 exec: () => this.toggleFullscreen()
             },
             {
                 name: 'showKeyboardShortcuts',
                 bindKey: { win: 'Ctrl-Alt-h', mac: 'Command-Alt-h' },
+                readOnly: true,
                 exec: () => this.showKeyboardShortcuts()
             }
         ])
@@ -78,7 +80,7 @@ export default class AceAdapter {
     private toggleFullscreen(): void {
         const fullscreen = this.element.classList.toggle('panel-fullscreen')
 
-        this.editor.setOption('maxLines', fullscreen ? Infinity : this.maxLines)
+        this.editor.setOption('maxLines', fullscreen ? 0 : this.maxLines)
         this.editor.setAutoScrollEditorIntoView(fullscreen)
         this.editor.resize()
     }

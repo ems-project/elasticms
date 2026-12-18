@@ -153,7 +153,7 @@ describe('AceAdapter', () => {
 
         command('fullscreen').exec()
         expect(pre.classList.contains('panel-fullscreen')).toBe(true)
-        expect(editor.setOption).toHaveBeenLastCalledWith('maxLines', Infinity)
+        expect(editor.setOption).toHaveBeenLastCalledWith('maxLines', 0)
         expect(editor.setAutoScrollEditorIntoView).toHaveBeenLastCalledWith(true)
 
         command('fullscreen').exec()

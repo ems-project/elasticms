@@ -50,7 +50,7 @@
     } only %}
         {% block card_body %}
             {%- if output|length > 0 -%}
-                <div class="console job-output">{{ output|raw }}</div>
+                <div class="job-output">{{ output|raw }}</div>
             {%- endif -%}
         {% endblock %}
 

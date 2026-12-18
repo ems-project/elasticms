@@ -2,7 +2,6 @@ import ajaxModal from '../helpers/ajaxModal'
 import { ajaxJsonPost } from '../helpers/ajax'
 import collapse from '../helpers/collapse'
 import $ from 'jquery'
-import { v4 } from 'uuid'
 
 export default class JsonMenuNested {
     copyName = 'json_menu_nested_copy'
@@ -208,7 +207,7 @@ export default class JsonMenuNested {
             const json = JSON.parse(localStorage.getItem(this.copyName))
 
             return loopJson(json, (key, value) =>
-                key === 'id' && value !== '_root' ? v4() : value
+                key === 'id' && value !== '_root' ? crypto.randomUUID() : value
             )
         }
 
@@ -234,7 +233,7 @@ export default class JsonMenuNested {
                 }
 
                 const node = this.nodes[nodeId]
-                const addItemId = v4()
+                const addItemId = crypto.randomUUID()
 
                 const params = new URLSearchParams(window.location.search)
 
@@ -366,7 +365,7 @@ export default class JsonMenuNested {
                     }
 
                     return {
-                        id: v4(),
+                        id: crypto.randomUUID(),
                         label: item.label,
                         type: item.type,
                         object: item.object,

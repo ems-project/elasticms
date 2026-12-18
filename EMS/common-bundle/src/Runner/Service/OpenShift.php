@@ -40,6 +40,7 @@ class OpenShift implements RunnerInterface
         private readonly array $env = [],
         private readonly array $extraContainerConfigs = [],
         private readonly array $extraSpecConfigs = [],
+        private readonly int $maxConcurrentInstances = 1,
     ) {
         $this->httpClient = HttpClientFactory::create(baseUrl: $baseUrl, headers: [
             'Authorization' => \sprintf('Bearer %s', $authKey),
@@ -143,5 +144,10 @@ class OpenShift implements RunnerInterface
     public function getWorkerCommand(): ?string
     {
         return $this->workerCommand;
+    }
+
+    public function getMaxConcurrentInstances(): int
+    {
+        return $this->maxConcurrentInstances;
     }
 }

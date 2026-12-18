@@ -1,8 +1,8 @@
-.collection-field > .card-body {
+.collection-field > div > .card-body {
   background-color: var(--bs-tertiary-bg);
 }
 
-.collection-field > .card-body > .collection-panel,
+.collection-field > div > .card-body > .collection-panel,
 .collection-panel {
   padding: 1rem;
   border: var(--bs-border-width) solid var(--bs-border-color);
@@ -45,7 +45,7 @@
   }
 }
 
-.collection-field > .card-body > .collection-panel {
+.collection-field > div > .card-body > .collection-panel {
   padding: 0;
   border: 0;
 }

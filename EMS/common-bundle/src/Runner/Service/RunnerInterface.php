@@ -20,4 +20,6 @@ interface RunnerInterface
     public function status(string $id): RunnerStatus;
 
     public function output(string $id): string;
+
+    public function getMaxConcurrentInstances(): int;
 }

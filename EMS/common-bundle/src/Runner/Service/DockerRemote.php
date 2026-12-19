@@ -71,9 +71,13 @@ class DockerRemote implements RunnerInterface
 
     public function status(string $id): RunnerStatus
     {
-        $response = $this->httpClient->get("containers/$id/json");
-        $data = Json::decode($response->getBody()->getContents());
-        $status = $data['State']['Status'];
+        try {
+            $response = $this->httpClient->get("containers/$id/json");
+            $data = Json::decode($response->getBody()->getContents());
+            $status = $data['State']['Status'];
+        } catch (\Throwable) {
+            return RunnerStatus::Unknown;
+        }
 
         return match ($status) {
             'created' => RunnerStatus::Pending,

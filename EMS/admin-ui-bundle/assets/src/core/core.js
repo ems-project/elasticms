@@ -2,7 +2,6 @@ import Button from './plugins/button'
 import File from './plugins/file'
 import Image from './plugins/image'
 import JsonMenu from './plugins/jsonMenu'
-import JsonMenuNested from './plugins/jsonMenuNested'
 import NestedSortable from './plugins/nestedSortables.ts'
 
 import Notifications from './services/notifications'
@@ -23,7 +22,6 @@ class Core {
             new File(),
             new Image(),
             new JsonMenu(),
-            new JsonMenuNested(),
             new NestedSortable()
         ]
         document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))

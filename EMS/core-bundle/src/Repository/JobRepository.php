@@ -60,7 +60,8 @@ class JobRepository extends EntityRepository
     public function countInProgress(?string $tag): int
     {
         $qb = $this->createQueryBuilder('job')->select('COUNT(job)');
-        $qb->andWhere($qb->expr()->eq('job.started', $qb->expr()->literal(true)));
+        $qb->orWhere($qb->expr()->eq('job.started', $qb->expr()->literal(true)));
+        $qb->orWhere($qb->expr()->isNotNull('job.runnerId'));
         $qb->andWhere($qb->expr()->eq('job.done', $qb->expr()->literal(false)));
         if (null !== $tag) {
             $qb->andWhere($qb->expr()->eq('job.tag', ':tag'));

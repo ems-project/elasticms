@@ -202,6 +202,9 @@ class JobCommand extends AbstractCommand
     private function processNextScheduledRunner(): bool
     {
         foreach ($this->runnerManager->getTags() as $tag) {
+            if (!$this->runnerManager->canStartRunner($tag, $this->jobService->countInProgress($tag))) {
+                continue;
+            }
             $job = $this->jobService->nextJobScheduled(self::USER_JOB_COMMAND, $tag, false);
             if (null === $job) {
                 continue;

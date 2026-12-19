@@ -6,6 +6,7 @@ namespace EMS\CoreBundle\Command;
 
 use EMS\CommonBundle\Common\Command\AbstractCommand;
 use EMS\CommonBundle\Runner\RunnerManager;
+use EMS\CommonBundle\Runner\RunnerStatus;
 use EMS\CoreBundle\Commands;
 use EMS\CoreBundle\Entity\Job;
 use EMS\CoreBundle\Service\JobService;
@@ -65,6 +66,8 @@ class JobCommand extends AbstractCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->io->title('EMSCO - Job - Run');
+
+        $this->updateDelegatedJob();
 
         if ($this->processReleases() || $this->processNextJob() || $this->processNextScheduledJob() || $this->processNextScheduledRunner()) {
             return self::EXECUTE_SUCCESS;
@@ -223,5 +226,29 @@ class JobCommand extends AbstractCommand
             \sprintf('User: %s', $job->getUser()),
             \sprintf('Created: %s', $job->getCreated()->format($this->dateFormat)),
         ]);
+    }
+
+    private function updateDelegatedJob(): void
+    {
+        foreach ($this->jobService->getActiveDelegatedJobs() as $job) {
+            $tag = $job->getTag();
+            $runnerId = $job->getRunnerId();
+            if (null === $runnerId || null === $tag) {
+                throw new \RuntimeException('Unexpected null tag or runner id');
+            }
+            $status = $this->runnerManager->status($tag, $runnerId);
+
+            $done = match ($status) {
+                RunnerStatus::Succeeded, RunnerStatus::Cancelled, RunnerStatus::Failed , RunnerStatus::Timeout => true,
+                default => false,
+            };
+            if (!$job->getDone() && $done) {
+                $job->setStarted(true);
+                $job->setDone(true);
+                $job->setProgress(100);
+                $job->setStatus($status->value);
+                $this->jobService->save($job);
+            }
+        }
     }
 }

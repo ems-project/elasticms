@@ -193,4 +193,16 @@ class JobRepository extends EntityRepository
 
         return $qb->getQuery()->getOneOrNullResult();
     }
+
+    /**
+     * @return Job[]
+     */
+    public function getActiveDelegatedJobs(): array
+    {
+        $qb = $this->createQueryBuilder('job');
+        $qb->andWhere($qb->expr()->eq('job.done', $qb->expr()->literal(false)));
+        $qb->andWhere($qb->expr()->isNotNull('job.runnerId'));
+
+        return $qb->getQuery()->execute();
+    }
 }

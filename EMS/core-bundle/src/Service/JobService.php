@@ -368,4 +368,12 @@ class JobService implements EntityServiceInterface
 
         return $output;
     }
+
+    /**
+     * @return Job[]
+     */
+    public function getActiveDelegatedJobs(): array
+    {
+        return $this->repository->getActiveDelegatedJobs();
+    }
 }

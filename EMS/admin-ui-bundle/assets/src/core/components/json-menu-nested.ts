@@ -1,7 +1,7 @@
 import Sortable from 'sortablejs'
 import ajaxModal from '../helpers/ajaxModal'
 
-export default class JsonMenuNestedComponent {
+export default class JsonMenuNested {
     id
     #tree: HTMLElement | null
     #top: HTMLElement | null

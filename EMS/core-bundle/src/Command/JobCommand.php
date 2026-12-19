@@ -250,7 +250,9 @@ class JobCommand extends AbstractCommand
             if (!$job->getDone() && $done) {
                 $job->setStarted(true);
                 $job->setDone(true);
-                $job->setProgress(100);
+                if (RunnerStatus::Succeeded === $status) {
+                    $job->setProgress(100);
+                }
                 $job->setStatus($status->value);
                 $this->jobService->save($job);
             }

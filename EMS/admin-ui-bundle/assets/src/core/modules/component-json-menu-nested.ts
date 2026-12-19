@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module.ts'
-import JsonMenuNestedComponent from '../components/jsonMenuNestedComponent.ts'
+import JsonMenuNested from '../components/json-menu-nested.ts'
 
 const SELECTOR = '.json-menu-nested-component'
 
@@ -17,7 +17,7 @@ export default class ComponentJsonMenuNested implements EmsModule {
             if (element.dataset.jsonMenuNestedInitialized) continue
             element.dataset.jsonMenuNestedInitialized = 'true'
 
-            const component = new JsonMenuNestedComponent(element)
+            const component = new JsonMenuNested(element)
             if (component.id in window.jsonMenuNestedComponents) {
                 throw new Error(`duplicate id : ${component.id}`)
             }

@@ -176,4 +176,21 @@ class JobRepository extends EntityRepository
                 ->setParameter(':term', '%'.$searchValue.'%');
         }
     }
+
+    public function next(?string $tag): ?Job
+    {
+        $qb = $this->createQueryBuilder('job');
+        $qb->andWhere($qb->expr()->eq('job.started', $qb->expr()->literal(false)));
+        $qb->andWhere($qb->expr()->eq('job.done', $qb->expr()->literal(false)));
+        $qb->andWhere($qb->expr()->isNull('job.runnerId'));
+        if (null !== $tag) {
+            $qb->andWhere($qb->expr()->eq('job.tag', ':tag'))
+                ->setParameter('tag', $tag);
+        } else {
+            $qb->andWhere($qb->expr()->isNull('job.tag'));
+        }
+        $qb->orderBy('job.created', 'ASC');
+
+        return $qb->getQuery()->getOneOrNullResult();
+    }
 }

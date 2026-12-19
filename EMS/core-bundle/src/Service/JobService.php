@@ -69,10 +69,7 @@ class JobService implements EntityServiceInterface
             labels: ['tag']
         )->set(\time(), [$tag ?? '']);
 
-        return $this->repository->findOneBy(
-            ['started' => false, 'done' => false, 'tag' => $tag],
-            ['created' => 'ASC']
-        );
+        return $this->repository->next($tag);
     }
 
     public function nextJobScheduled(string $username, ?string $tag, bool $init = true): ?Job

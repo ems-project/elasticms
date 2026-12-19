@@ -190,6 +190,7 @@ class JobRepository extends EntityRepository
             $qb->andWhere($qb->expr()->isNull('job.tag'));
         }
         $qb->orderBy('job.created', 'ASC');
+        $qb->setMaxResults(1);
 
         return $qb->getQuery()->getOneOrNullResult();
     }

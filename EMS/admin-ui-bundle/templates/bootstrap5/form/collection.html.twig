@@ -61,13 +61,15 @@
             {% endif %}
             {% if collapsible %}
                 <div class="btn-group toggle-group ms-auto" role="group">
-                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"></button>
-                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"></button>
+                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
+                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                 </div>
             {% endif %}
         </div>
-        <div class="card-body{% if collapsible %} collapse{% endif %}">
-            {{- form_widget(form) -}}
+        <div class="{% if collapsible %}collapse{% endif %}">
+            <div class="card-body">
+                {{- form_widget(form) -}}
+            </div>
         </div>
         {{- form_errors(form) -}}
     </div>
@@ -84,21 +86,23 @@
                         <span class="fa fa-trash"></span>&nbsp;{{ 'action.remove'|trans({}, 'emsco-core') }}
                     </button>
                     {% if collapsible %}
-                        <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"></button>
-                        <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"></button>
+                        <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
+                        <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="false" class="btn btn-default btn-sm button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                     {% endif %}
                 </div>
             </div>
-            <div class="card-body{% if collapsible %} collapse{% endif %}">
-                <div class="row">
-                    {% for child in form.iterator|filter(c => c.vars.name not in ['_ems_internal_deleted']) %}
-                        <div class="{% if child.vars.data.fieldType.options.displayOptions.class is defined %}{{ child.vars.data.fieldType.options.displayOptions.class }}{% endif %}">
-                            {{- form_row(child) -}}
-                        </div>
-                        {% if child.vars.lastOfRow is defined and child.vars.lastOfRow %}
-                            <div class="clearfix"></div>
-                        {% endif %}
-                    {% endfor %}
+            <div class="{% if collapsible %}collapse{% endif %}">
+                <div class="card-body">
+                    <div class="row">
+                        {% for child in form.iterator|filter(c => c.vars.name not in ['_ems_internal_deleted']) %}
+                            <div class="{% if child.vars.data.fieldType.options.displayOptions.class is defined %}{{ child.vars.data.fieldType.options.displayOptions.class }}{% endif %}">
+                                {{- form_row(child) -}}
+                            </div>
+                            {% if child.vars.lastOfRow is defined and child.vars.lastOfRow %}
+                                <div class="clearfix"></div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
             {{- form_errors(form) -}}

@@ -14,12 +14,10 @@
 
 @import "ems";
 
-@import "plugins/ace-editor";
-@import "plugins/codeEditor";
+@import "adapters/ace";
 @import "plugins/cropper";
-@import "plugins/datatable";
 @import "plugins/file";
-@import "plugins/sortable";
-@import "plugins/vanilla-calendar";
 
-@import "widgets/sortable";
+@import "adapters/datatables";
+@import "adapters/sortable";
+@import "adapters/vanilla-calendar";

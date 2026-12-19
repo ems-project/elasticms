@@ -1,11 +1,8 @@
-@import "@fortawesome/fontawesome-free/scss/functions";
-@import "@fortawesome/fontawesome-free/scss/variables";
-
-.collection-field > .card-body {
+.collection-field > div > .card-body {
   background-color: var(--bs-tertiary-bg);
 }
 
-.collection-field > .card-body > .collection-panel,
+.collection-field > div > .card-body > .collection-panel,
 .collection-panel {
   padding: 1rem;
   border: var(--bs-border-width) solid var(--bs-border-color);
@@ -48,32 +45,31 @@
   }
 }
 
-.collection-field > .card-body > .collection-panel {
+.collection-field > div > .card-body > .collection-panel {
   padding: 0;
   border: 0;
 }
 
-button.button-collapse::after,
-button.btn-collapse::after,
-button.button-collapse-all::before {
-  font-family: $fa-style-family;
-  font-weight: $fa-style;
-}
+button.button-collapse,
+button.button-collapse-all {
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
 
-button.button-collapse[aria-expanded="true"]::after,
-button.btn-collapse[aria-expanded="false"]::after {
-  content: $fa-var-angle-up;
-}
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-body-color);
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+  }
 
-button.button-collapse[aria-expanded="false"]::after,
-button.btn-collapse[aria-expanded="true"]::after {
-  content: $fa-var-angle-down;
-}
+  .icon {
+    width: 1em;
+    height: 1em;
+  }
 
-button.button-collapse-all[aria-expanded="true"]::before {
-  content: $fa-var-angle-double-up;
-}
-
-button.button-collapse-all[aria-expanded="false"]::before {
-  content: $fa-var-angle-double-down;
+  &[aria-expanded="true"] .icon-collapsed,
+  &[aria-expanded="false"] .icon-expanded {
+    display: none;
+  }
 }

@@ -13,6 +13,10 @@ const iconLoaders: Record<string, () => Promise<{ default: string }>> = {
     'file-move': () => import('@tabler/icons/outline/file-symlink.svg?raw'),
     'file-view': () => import('@tabler/icons/outline/file-info.svg?raw'),
     revision: () => import('@tabler/icons/outline/archive.svg?raw'),
+    'chevron-up': () => import('@tabler/icons/outline/chevron-up.svg?raw'),
+    'chevron-down': () => import('@tabler/icons/outline/chevron-down.svg?raw'),
+    'chevrons-up': () => import('@tabler/icons/outline/chevrons-up.svg?raw'),
+    'chevrons-down': () => import('@tabler/icons/outline/chevrons-down.svg?raw'),
     'chevrons-right': () => import('@tabler/icons/outline/chevrons-right.svg?raw'),
     'chevrons-left': () => import('@tabler/icons/outline/chevrons-left.svg?raw')
 }

@@ -47,14 +47,17 @@ class DockerRemote implements RunnerInterface
             'timeout' => 300,
         ]);
 
+        $json = [
+            'Image' => "$this->image:$imageTag",
+            'Cmd' => $command,
+            'Env' => $this->env,
+            'Tty' => true,
+        ];
+        if ([] !== $this->hostConfig) {
+            $json['HostConfig'] = $this->hostConfig;
+        }
         $response = $this->httpClient->post('containers/create', [
-            'json' => [
-                'Image' => "$this->image:$imageTag",
-                'Cmd' => $command,
-                'Env' => $this->env,
-                'Tty' => true,
-                'HostConfig' => $this->hostConfig,
-            ],
+            'json' => $json,
         ]);
         $data = Json::decode($response->getBody()->getContents());
         $id = $data['Id'] ?? null;

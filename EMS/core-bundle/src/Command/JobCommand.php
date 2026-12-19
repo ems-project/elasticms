@@ -213,7 +213,7 @@ class JobCommand extends AbstractCommand
             $runnerId = $this->runnerManager->delegateJob($tag, (string) $job->getId(), $job->getCommand());
             $job->setRunnerId($runnerId);
             $this->jobService->save($job);
-            $this->io->title(\sprintf('Runner with ID: %d has been initialized', $runnerId));
+            $this->io->title(\sprintf('Runner with ID: %s has been initialized', $runnerId));
             $this->getListing($job);
 
             return true;

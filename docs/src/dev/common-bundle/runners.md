@@ -129,3 +129,28 @@ Example with a UNIX socket file:
     }
 ]
 ```
+
+elasticMS's mono-repo example :
+
+```json
+[
+  {
+    "type": "docker-remote",
+    "tag": "docker",
+    "worker-command": "elasticms-job\nems:admin:next\ndocker\n%ems_job_id%",
+    "image": "elasticms/cli",
+    "image-tag": "7.3.11",
+    "env": [
+      "EMS_BACKEND_URL=http://host.docker.internal:8881",
+      "EMS_BACKEND_API_KEY=Y0UR-elasticMS_ApI/k3y"
+    ],
+    "base-url": "http://localhost",
+    "socket-path": "/var/run/docker.sock",
+    "host-config": {
+      "ExtraHosts": [
+        "host.docker.internal:host-gateway"
+      ]
+    }
+  }
+]
+```

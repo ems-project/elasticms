@@ -47,14 +47,17 @@ class DockerRemote implements RunnerInterface
             'timeout' => 300,
         ]);
 
+        $json = [
+            'Image' => \sprintf('%s:%s', $this->image, $imageTag),
+            'Cmd' => $command,
+            'Env' => $this->env,
+            'Tty' => true,
+        ];
+        if ([] !== $this->hostConfig) {
+            $json['HostConfig'] = $this->hostConfig;
+        }
         $response = $this->httpClient->post('containers/create', [
-            'json' => [
-                'Image' => \sprintf('%s:%s', $this->image, $imageTag),
-                'Cmd' => $command,
-                'Env' => $this->env,
-                'Tty' => true,
-                'HostConfig' => $this->hostConfig,
-            ],
+            'json' => $json,
         ]);
         $data = Json::decode($response->getBody()->getContents());
         $id = $data['Id'] ?? null;
@@ -68,9 +71,13 @@ class DockerRemote implements RunnerInterface
 
     public function status(string $id): RunnerStatus
     {
-        $response = $this->httpClient->get(\sprintf('containers/%s/json', $id));
-        $data = Json::decode($response->getBody()->getContents());
-        $status = $data['State']['Status'];
+        try {
+            $response = $this->httpClient->get(\sprintf('containers/%s/json', $id));
+            $data = Json::decode($response->getBody()->getContents());
+            $status = $data['State']['Status'];
+        } catch (\Throwable) {
+            return RunnerStatus::Unknown;
+        }
 
         return match ($status) {
             'created' => RunnerStatus::Pending,

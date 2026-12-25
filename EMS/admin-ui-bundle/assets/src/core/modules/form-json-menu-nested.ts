@@ -13,7 +13,7 @@ export default class FormJsonMenuNested implements EmsModule {
             if (field.dataset.jsonMenuNestedFieldInitialized) return
             field.dataset.jsonMenuNestedFieldInitialized = 'true'
 
-            const input = document.getElementById(field.dataset.hiddenFieldId ?? '')
+            const input = document.getElementById(field.dataset.hiddenFieldId as string)
             if (!(input instanceof HTMLInputElement)) return
 
             field.addEventListener('jmn-load', (event) => {

@@ -17,8 +17,11 @@ const render = (value: string): { field: HTMLElement; input: HTMLInputElement } 
     }
 }
 
-const dispatchLoad = (children: unknown[] | undefined): ReturnType<typeof vi.fn> => {
-    const itemGet = vi.fn().mockResolvedValue({ item: { children } })
+const dispatchLoad = (
+    children: unknown[] | undefined,
+    response: Record<string, unknown> = { item: { children } }
+): ReturnType<typeof vi.fn> => {
+    const itemGet = vi.fn().mockResolvedValue(response)
     const jmn = { itemGet } as unknown as JsonMenuNested
     document
         .getElementById('field_json_menu_nested')!
@@ -72,6 +75,49 @@ describe('FormJsonMenuNested', () => {
         await flush()
 
         expect(input.value).toBe('[]')
+    })
+
+    it('ignores responses without item', async () => {
+        const { input } = render('[]')
+
+        new FormJsonMenuNested().load(document)
+        dispatchLoad(undefined, {})
+        await flush()
+
+        expect(input.value).toBe('[]')
+    })
+
+    it.each([
+        ['an empty value', ''],
+        ['a non array value', '{"id":"_root"}']
+    ])('treats %s as an empty structure', async (_label, value) => {
+        const { input } = render(value)
+
+        new FormJsonMenuNested().load(document)
+        dispatchLoad([])
+        await flush()
+
+        expect(input.value).toBe(value)
+    })
+
+    it('replaces an invalid value with the saved structure', async () => {
+        const { input } = render('invalid')
+
+        new FormJsonMenuNested().load(document)
+        dispatchLoad([])
+        await flush()
+
+        expect(input.value).toBe('[]')
+    })
+
+    it('ignores a field without hidden input', () => {
+        render('[]')
+        document.getElementById('field')!.remove()
+
+        new FormJsonMenuNested().load(document)
+        const itemGet = dispatchLoad([])
+
+        expect(itemGet).not.toHaveBeenCalled()
     })
 
     it('initializes a field only once', async () => {

@@ -1,5 +1,5 @@
 import type { DataTableApi } from '../adapters/datatables'
-import type JsonMenuNestedComponent from '../core/components/jsonMenuNestedComponent'
+import type JsonMenuNestedComponent from '../components/json-menu-nested'
 
 type EmsMessagesEvent = CustomEvent<string[] | null>
 

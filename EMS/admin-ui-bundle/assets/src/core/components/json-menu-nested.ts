@@ -263,8 +263,6 @@ export default class JsonMenuNested {
                 event.from.closest('.json-menu-nested-component')?.id as string
             ]
 
-        console.debug(targetComponent, fromComponent, window.jsonMenuNestedComponents)
-
         const position = event.newIndex
         const toParentId = (event.to.closest('.jmn-node') as HTMLElement)?.dataset.id as string
         const fromParentId = (event.from.closest('.jmn-node') as HTMLElement)?.dataset.id

@@ -8,7 +8,10 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             thresholds: { 100: true },
-            include: ['src/core/{helpers,modules,services,adapters}/**/*.ts'],
+            include: [
+                'src/core/components/json-menu-nested.ts',
+                'src/core/{helpers,modules,services,adapters}/**/*.ts'
+            ],
             reporter: ['text', 'html'],
             reportsDirectory: 'coverage'
         }

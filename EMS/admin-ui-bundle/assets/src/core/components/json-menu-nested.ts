@@ -83,6 +83,9 @@ export default class JsonMenuNested {
             'click',
             (event) => {
                 const element = event.target as HTMLElement
+                const button = element.closest('button')
+                if (button && !button.hasAttribute('type')) event.preventDefault()
+
                 const node = element.parentElement?.closest('.jmn-node') as HTMLElement
                 const itemId = node ? (node.dataset.id as string) : '_root'
 

@@ -30,6 +30,14 @@ translated. For translated choices, migrate the field to `ChoiceListFieldType` a
 `ChoiceList` entity. The `ChoiceList` contains the choice values, fallback labels, optional groups
 and their locale-specific translations.
 
+### `emsco_json_menu_nested` deprecated
+
+The `emsco_json_menu_nested` twig function is deprecated, use the
+[json_menu_nested component](/dev/core-bundle/twig/component.md#json-menu-nested) instead. The admin
+UI no longer uses it and no longer loads its JavaScript: in the admin UI, templates that still call
+it render the menu without interactions. The JsonMenuNestedEditorFieldType now uses the component
+on the revision edit page, and the revision detail page shows the component in read-only mode.
+
 ### `emsco_cant_be_finalized` parameters
 
 The `$code` and `$previous` parameters of `emsco_cant_be_finalized` have been removed. They were

@@ -19,7 +19,11 @@
 {%- block jmn_actions -%}
     {%- set dropDown = dropDown|default('right') -%}
     {%- set node = config.nodes.root -%}
-    {{ template.block('jmn_button_add', _context)|raw }}
+    {%- if config.readOnly -%}
+        {%- set menuMoreItems = ['jmn_button_copy'] -%}
+    {%- else -%}
+        {{ template.block('jmn_button_add', _context)|raw }}
+    {%- endif -%}
     {{ template.block('jmn_button_more', _context)|raw }}
 {%- endblock jmn_actions -%}
 
@@ -74,7 +78,7 @@
 
 {%- block jmn_cell_title -%}
     {% if item.hasChildren %}
-        <button class="jmn-item-icon jmn-btn-collapse" aria-expanded="{{- item in render.loadParents ? 'true' : 'false' -}}"></button>
+        <button type="button" class="jmn-item-icon jmn-btn-collapse" aria-expanded="{{- item in render.loadParents ? 'true' : 'false' -}}"></button>
     {% endif %}
     {% if node.icon %}
         <div class="jmn-item-icon"><i class="{{ node.icon }}"></i></div>
@@ -83,9 +87,14 @@
 {%- endblock jmn_cell_title -%}
 
 {%- block jmn_cell_structure -%}
-    {{ template.block('jmn_button_add', _context)|raw }}
-    {{ template.block('jmn_button_item_move', _context)|raw }}
-    {{ template.block('jmn_button_item_more', _context)|raw }}
+    {%- if config.readOnly -%}
+        {%- set menuMoreItems = ['jmn_button_item_view', 'jmn_button_copy'] -%}
+        {{ template.block('jmn_button_more', _context)|raw }}
+    {%- else -%}
+        {{ template.block('jmn_button_add', _context)|raw }}
+        {{ template.block('jmn_button_item_move', _context)|raw }}
+        {{ template.block('jmn_button_item_more', _context)|raw }}
+    {%- endif -%}
 {%- endblock jmn_cell_structure -%}
 
 {%- block jmn_item_title -%}
@@ -93,19 +102,19 @@
 {%- endblock jmn_item_title -%}
 
 {%- block jmn_button_item_edit -%}
-    <button class="jmn-btn-edit dropdown-item" data-modal-size="{{- buttonModalSize|default('md') -}}">{{- buttonLabel|default('action.edit'|trans) -}}</button>
+    <button type="button" class="jmn-btn-edit dropdown-item" data-modal-size="{{- buttonModalSize|default('md') -}}">{{- buttonLabel|default('action.edit'|trans) -}}</button>
 {%- endblock jmn_button_item_edit -%}
 
 {%- block jmn_button_item_delete -%}
-    <button class="jmn-btn-delete dropdown-item">{{- buttonLabel|default('action.delete'|trans) -}}</button>
+    <button type="button" class="jmn-btn-delete dropdown-item">{{- buttonLabel|default('action.delete'|trans) -}}</button>
 {%- endblock jmn_button_item_delete -%}
 
 {%- block jmn_button_item_move -%}
-    <button class="btn btn-sm btn-default jmn-btn-move">{{- buttonLabel|default('action.move'|trans) -}}</button>
+    <button type="button" class="btn btn-sm btn-default jmn-btn-move">{{- buttonLabel|default('action.move'|trans) -}}</button>
 {%- endblock jmn_button_item_move -%}
 
 {%- block jmn_button_item_view -%}
-    <button class="jmn-btn-view dropdown-item" data-modal-size="{{- buttonModalSize|default('md') -}}">{{- buttonLabel|default('action.view'|trans) -}}</button>
+    <button type="button" class="jmn-btn-view dropdown-item" data-modal-size="{{- buttonModalSize|default('md') -}}">{{- buttonLabel|default('action.view'|trans) -}}</button>
 {%- endblock jmn_button_item_view -%}
 
 {%- block jmn_button_item_more -%}
@@ -120,7 +129,7 @@
 {%- endblock jmn_button_item_more -%}
 
 {%- block jmn_button_item_add -%}
-    <button class="jmn-btn-add dropdown-item" data-add="{{ addNode.id }}" data-modal-size="{{- buttonModalSize|default('md') -}}">
+    <button type="button" class="jmn-btn-add dropdown-item" data-add="{{ addNode.id }}" data-modal-size="{{- buttonModalSize|default('md') -}}">
         {% if addNode.icon %}<i class="{{ addNode.icon }} me-2"></i>{% endif %}
         {{- buttonLabel|default('title.new_label'|trans({label: addNode.label})) -}}
     </button>
@@ -176,7 +185,7 @@
 {%- endblock jmn_button_more_menu -%}
 
 {%- block jmn_button_copy -%}
-    <button class="jmn-btn-copy dropdown-item">{{- buttonLabel|default(node == config.nodes.root ? 'action.copy_all'|trans : 'action.copy'|trans) -}}</button>
+    <button type="button" class="jmn-btn-copy dropdown-item">{{- buttonLabel|default(node == config.nodes.root ? 'action.copy_all'|trans : 'action.copy'|trans) -}}</button>
 {%- endblock jmn_button_copy -%}
 
 {%- block jmn_button_paste -%}
@@ -184,7 +193,7 @@
         {%- set rootPaste = node == config.nodes.root and render.copyItem.type == config.nodes.root.type -%}
         {%- set itemPaste = render.copyItem.type in config.nodes.children(node)|keys -%}
         {%- if rootPaste or itemPaste -%}
-            <button class="jmn-btn-paste dropdown-item">{{- buttonLabel|default('action.paste'|trans) -}}</button>
+            <button type="button" class="jmn-btn-paste dropdown-item">{{- buttonLabel|default('action.paste'|trans) -}}</button>
         {%- endif -%}
     {%- endif -%}
 {%- endblock jmn_button_paste -%}

@@ -1,7 +1,10 @@
 # emsco_json_menu_nested
 
-Twig function for rendering a json menu structure. It is also used on the revision detail and edit
-page. You only need to pass an options object.
+> [!WARNING] Deprecated since 7.4, use the
+> [json_menu_nested component](/dev/core-bundle/twig/component.md#json-menu-nested). The admin UI no
+> longer loads the JavaScript for this function.
+
+Twig function for rendering a json menu structure. You only need to pass an options object.
 
 Every rendering allways checks the **premissions**. On the json_menu_nested field type and the child
 containers.

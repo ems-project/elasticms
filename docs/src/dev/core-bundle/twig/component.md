@@ -79,7 +79,9 @@ Improvements over the emsco_json_menu_nested:
 | Property         | Default                     | Description                                                                                     |
 | ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
 | `id`             |                             | **required** html id attribute                                                                  |
-| `ems_link`       |                             | **required** emsLink to the object                                                              |
+| `ems_link`       |                             | **required** emsLink to the object, unless `revision_id` is passed                              |
+| `revision_id`    |                             | id of the revision, a draft revision is saved without being finalized                           |
+| `read_only`      | `false`                     | Hide the edit actions and refuse every change, items can still be expanded and viewed           |
 | `field_path`     |                             | **required** property path to the json menu nested field                                        |
 | `columns`        | `json[{name: 'structure'}]` | Json array of columns (name required, width default 200). Title column will always be available |
 | `template`       |                             | see [templating](#templating-json-menu-nested)                                                  |

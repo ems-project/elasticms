@@ -295,6 +295,21 @@ describe('JsonMenuNested', () => {
             ])
         })
 
+        it('prevents buttons without type from submitting a parent form', async () => {
+            const jmn = await create()
+            const prevented: Record<string, boolean> = {}
+            document.addEventListener('click', (event) => {
+                const button = event.target as HTMLElement
+                prevented[button.className] = event.defaultPrevented
+            })
+            jmn.element.querySelector('.jmn-btn-copy')!.setAttribute('type', 'button')
+
+            await click(jmn, '.jmn-btn-collapse')
+            await click(jmn, '.jmn-btn-copy')
+
+            expect(prevented).toEqual({ 'jmn-btn-collapse': true, 'jmn-btn-copy': false })
+        })
+
         it('uses the root id outside a node', async () => {
             const jmn = await create()
             jmn.element.querySelector('.jmn-top')!.innerHTML =

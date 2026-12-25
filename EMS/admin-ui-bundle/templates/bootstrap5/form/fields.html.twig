@@ -800,12 +800,14 @@
 
 {% block json_menu_nested_editor_fieldtype_widget %}
     {{ form_widget(form) }}
-    {{ emsco_json_menu_nested({
-        id: form.vars.id,
-        field_type: data.fieldType,
-        revision: revision,
-        structure: data.rawData|default('{}'),
-    }, 'revision_edit') }}
+    <div class="json-menu-nested-field" data-hidden-field-id="{{ form.vars.id }}">
+        {{ component('json_menu_nested', {
+            id: "#{form.vars.id}_json_menu_nested",
+            revision_id: revision.id,
+            field_path: data.fieldType.path,
+            read_only: disabled,
+        }) }}
+    </div>
 {% endblock json_menu_nested_editor_fieldtype_widget %}
 
 {% block datefieldtype_row %}

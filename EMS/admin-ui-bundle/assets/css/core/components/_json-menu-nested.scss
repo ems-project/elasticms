@@ -108,11 +108,9 @@
         gap: var(--jmn-gap);
     }
 
-    .jmn-node {
+    .jmn-node:not(.sortable-placeholder) {
         background-color: white;
         border-top: 1px solid var(--jmn-color-border);
-        &.jmn-move-drag { opacity: 0; }
-        &.jmn-move-ghost, &.jmn-move-chosen { background-color: var(--jmn-color-bg);}
         &.jmn-node-active { background-color: var(--jmn-color-bg-active) }
     }
 

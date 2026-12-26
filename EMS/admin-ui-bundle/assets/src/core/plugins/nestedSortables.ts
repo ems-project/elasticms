@@ -18,7 +18,7 @@ export default class NestedSortables {
 
     public handleReorder(reorderEvent: Event) {
         const target = reorderEvent.target
-        if (!(target instanceof HTMLElement)) {
+        if (!(target instanceof HTMLElement) || this.sortables.length === 0) {
             return
         }
         if (this.sortables.length !== 1) {

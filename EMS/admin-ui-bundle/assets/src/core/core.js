@@ -1,7 +1,6 @@
 import Button from './plugins/button'
 import File from './plugins/file'
 import Image from './plugins/image'
-import NestedSortable from './plugins/nestedSortables.ts'
 
 import Notifications from './services/notifications'
 
@@ -16,7 +15,7 @@ const modules = Object.values(files).map((file) => new file.default())
 class Core {
     constructor() {
         new Notifications().init()
-        this._domListeners = [new Button(), new File(), new Image(), new NestedSortable()]
+        this._domListeners = [new Button(), new File(), new Image()]
         document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))
         this.coreReady()
     }

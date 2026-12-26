@@ -10,8 +10,8 @@
                       <i class="fa fa-trash"></i>
                   </a>
                 {% if contentType.name == view.contentType.name %}
-                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="true" class="btn btn-light btn-sm button-collapse"></button>
-                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="true" class="btn btn-light btn-sm button-collapse-all"></button>
+                    <button type="button" title="{{ 'action.collapse'|trans({}, 'emsco-core') }}" aria-expanded="true" class="btn btn-light btn-sm button-collapse"><span class="icon-expanded" data-ems-icon="chevron-up"></span><span class="icon-collapsed" data-ems-icon="chevron-down"></span></button>
+                    <button type="button" title="{{ 'action.collapse_all'|trans({}, 'emsco-core') }}" aria-expanded="true" class="btn btn-light btn-sm button-collapse-all"><span class="icon-expanded" data-ems-icon="chevrons-up"></span><span class="icon-collapsed" data-ems-icon="chevrons-down"></span></button>
                 {% endif %}
             </div>
           </div>

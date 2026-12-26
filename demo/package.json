@@ -17,7 +17,7 @@
     "keywords": [],
     "license": "LGPL-3.0-or-later",
     "devDependencies": {
-        "@babel/core": "7.26.7",
+        "@babel/core": "^7.29.21",
         "@babel/preset-env": "7.26.7",
         "@popperjs/core": "2.11.8",
         "@rollup/plugin-inject": "5.0.5",
@@ -26,7 +26,7 @@
         "enquire.js": "2.1.6",
         "holderjs": "2.9.9",
         "sass-embedded": "1.77.5",
-        "vite": "6.4.2",
+        "vite": "^6.4.6",
         "vite-plugin-css-injected-by-js": "3.5.2",
         "vite-plugin-live-reload": "3.0.4",
         "vite-plugin-static-copy": "2.3.2"

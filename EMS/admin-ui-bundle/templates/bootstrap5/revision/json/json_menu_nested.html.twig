@@ -8,7 +8,7 @@
 
     <div id="json-menu-nested-{{ def.id }}-alerts" class="json-menu-nested-alerts"></div>
     <div id="json-menu-nested-{{ def.id }}"
-         class="json-menu-nested json-menu-nested-item {{ def.isSortable ? 'json-menu-nested-sortable' }}"
+         class="json-menu-nested json-menu-nested-item"
          data-item-id="{{ item.id }}"
          data-item="{{ itemJson|json_encode|e('html_attr') }}"
          data-node-id="{{ node.id }}"
@@ -68,7 +68,7 @@
     {%- set node = def.getNodeByName(item.type) -%}
     {% if node.id is defined %}
         {%- set itemJson = {id: item.id, label: item.label, type: item.type, object: (item.object|merge({label: item.label}))} -%}
-        <li class="collapsible json-menu-nested-item {{ def.isSortable ? 'json-menu-nested-sortable mjs-nestedSortable' }}"
+        <li class="collapsible json-menu-nested-item"
             data-node-id="{{ node.id }}"
             data-item-id="{{ item.id }}"
             data-item="{{ itemJson|json_encode|e('html_attr') }}">

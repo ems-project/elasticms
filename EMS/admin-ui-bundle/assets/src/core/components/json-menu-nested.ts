@@ -1,7 +1,7 @@
-import Sortable from 'sortablejs'
+import { NestedSortableAdapter } from '../adapters/sortable'
 import ajaxModal from '../helpers/ajaxModal'
 
-export default class JsonMenuNestedComponent {
+export default class JsonMenuNested {
     id
     #tree: HTMLElement | null
     #top: HTMLElement | null
@@ -10,7 +10,7 @@ export default class JsonMenuNestedComponent {
     element
     #pathPrefix
     #loadParentIds: string[] = []
-    #sortableLists: { [key: string]: Sortable } = {}
+    #sortable: NestedSortableAdapter | null = null
     modalSize = 'md'
     #dragBlocked = false
 
@@ -83,6 +83,9 @@ export default class JsonMenuNestedComponent {
             'click',
             (event) => {
                 const element = event.target as HTMLElement
+                const button = element.closest('button')
+                if (button && !button.hasAttribute('type')) event.preventDefault()
+
                 const node = element.parentElement?.closest('.jmn-node') as HTMLElement
                 const itemId = node ? (node.dataset.id as string) : '_root'
 
@@ -200,30 +203,20 @@ export default class JsonMenuNestedComponent {
         })
     }
     _sortables() {
-        const options = {
-            group: 'shared',
+        this.#sortable ??= new NestedSortableAdapter(this.#tree!, {
+            listSelector: '.jmn-sortable',
+            group: 'json-menu-nested',
             draggable: '.jmn-node',
             handle: '.jmn-btn-move',
             dragoverBubble: true,
-            ghostClass: 'jmn-move-ghost',
-            chosenClass: 'jmn-move-chosen',
-            dragClass: 'jmn-move-drag',
-            animation: 10,
-            fallbackOnBody: true,
             swapThreshold: 0.5,
-            onMove: (event: any) => {
-                return this._onMove(event)
-            },
-            onEnd: (event: any) => {
-                return this._onMoveEnd(event)
-            }
-        }
-
-        const sortables = this.element.querySelectorAll('.jmn-sortable')
-        sortables.forEach((element) => {
-            this.#sortableLists[element.id] = Sortable.create(element as HTMLElement, options)
+            fallbackOnBody: false,
+            onMove: (event) => this._onMove(event),
+            onEnd: (event) => this._onMoveEnd(event)
         })
-        return sortables
+        this.#sortable.refresh()
+
+        return this.element.querySelectorAll<HTMLElement>('.jmn-sortable')
     }
     _onMove(event: { dragged: HTMLElement; to: HTMLElement; from: HTMLElement }) {
         const dragged = event.dragged
@@ -254,7 +247,7 @@ export default class JsonMenuNestedComponent {
         item: HTMLElement
         to: HTMLElement
         from: HTMLElement
-        newIndex: number
+        newIndex?: number
     }): void {
         if (this.#dragBlocked) {
             this.#dragBlocked = false
@@ -272,8 +265,6 @@ export default class JsonMenuNestedComponent {
             window.jsonMenuNestedComponents[
                 event.from.closest('.json-menu-nested-component')?.id as string
             ]
-
-        console.debug(targetComponent, fromComponent, window.jsonMenuNestedComponents)
 
         const position = event.newIndex
         const toParentId = (event.to.closest('.jmn-node') as HTMLElement)?.dataset.id as string

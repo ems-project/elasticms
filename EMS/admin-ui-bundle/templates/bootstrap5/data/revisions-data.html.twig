@@ -252,7 +252,7 @@
                 </div>
             {% endif %}
             {% set compare = compareData != null ? true : false %}
-            {{ macros.renderDataField(dataFields, revision.rawData, compare, compareData) }}
+            {{ macros.renderDataField(dataFields, revision.rawData, compare, compareData, null, revision) }}
         </div>
     </div>
 {% endblock %}

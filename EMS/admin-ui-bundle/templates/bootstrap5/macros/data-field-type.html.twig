@@ -1,11 +1,11 @@
 {% trans_default_domain 'emsco-core' %}
 
-{% macro renderDataField(dataField, source, compare, compareRawData, locale = null) %}
-    {{ _self.renderDataFieldBlock(dataField, source, compare, compareRawData, '', [], locale) }}
+{% macro renderDataField(dataField, source, compare, compareRawData, locale = null, revision = null) %}
+    {{ _self.renderDataFieldBlock(dataField, source, compare, compareRawData, '', [], locale, revision) }}
     {{ _self.messages(dataField) }}
 {% endmacro %}
 
-{% macro renderDataFieldBlock(dataField, source, compare, compareRawData, blockName = '', path = [], locale = null) %}
+{% macro renderDataFieldBlock(dataField, source, compare, compareRawData, blockName = '', path = [], locale = null, revision = null) %}
     {% if blockName is same as('') %}
         {% set blockName = dataField.fieldType.type|replace({'\\': '_'}) %}
     {% endif %}
@@ -17,6 +17,7 @@
         compareRawData: compareRawData,
         path: path|merge([dataField.fieldType.name]),
         locale: locale,
+        revision: revision,
     }
     %}
         {{ block(blockName) }}
@@ -43,7 +44,7 @@
 {% endblock %}
 
 {% block EMS_CoreBundle_Form_DataField_IndexedAssetFieldType %}
-    {{ _self.renderDataFieldBlock(dataField, source, compare, compareRawData, 'EMS_CoreBundle_Form_DataField_AssetFieldType', path, locale) }}
+    {{ _self.renderDataFieldBlock(dataField, source, compare, compareRawData, 'EMS_CoreBundle_Form_DataField_AssetFieldType', path, locale, revision) }}
 {% endblock %}
 
 {% block EMS_CoreBundle_Form_DataField_AssetFieldType %}
@@ -277,7 +278,7 @@
                                         <div class="row">
                                             {% for grandchild in child.getChildren %}
                                                 <div class="{{ grandchild.fieldType.displayOptions.class|default('col-md-12') }}">
-                                                    {{ _self.renderDataFieldBlock(grandchild, source, compare, (attribute(compareCollectionRawData, idx) is defined ? attribute(compareCollectionRawData, idx) : null), '', subpath, locale) }}
+                                                    {{ _self.renderDataFieldBlock(grandchild, source, compare, (attribute(compareCollectionRawData, idx) is defined ? attribute(compareCollectionRawData, idx) : null), '', subpath, locale, revision) }}
                                                 </div>
                                                 {% if grandchild.fieldType.displayOptions.lastOfRow|default(false) %}
                                                     <div class="w-100"></div>
@@ -299,7 +300,7 @@
 {% block EMS_CoreBundle_Form_DataField_HolderFieldType %}
     {% for child in dataField.getChildren|filter(c => false == c.fieldType.deleted) %}
         <div class="{{ child.fieldType.displayOptions.class|default('col-md-12') }}">
-            {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path, locale) }}
+            {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path, locale, revision) }}
         </div>
         {% if child.fieldType.displayOptions.lastOfRow|default(false) %}
             <div class="clearfix"></div>
@@ -326,10 +327,10 @@
     <div class="row">
         {% for child in dataField.getChildren|filter(c => false == c.fieldType.deleted) %}
             {% if child.fieldType.type in ['EMS\\CoreBundle\\Form\\DataField\\FormFieldType'] %}
-                {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path, locale) }}
+                {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path, locale, revision) }}
             {% else %}
                 <div class="{% if child.fieldType.displayOptions.class is defined and child.fieldType.displayOptions.class %}{{ child.fieldType.displayOptions.class }}{% else %}col-md-12{% endif %}">
-                    {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path, locale) }}
+                    {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path, locale, revision) }}
                 </div>
             {% endif %}
             {% if child.fieldType.displayOptions.lastOfRow is defined and child.fieldType.displayOptions.lastOfRow %}
@@ -362,7 +363,7 @@
 
         {% for child in dataField.getChildren|filter(child => not child.fieldType.deleted) %}
             <div class="{% if child.fieldType.displayOptions.class is defined and child.fieldType.displayOptions.class %}{{ child.fieldType.displayOptions.class }}{% else %}col-md-12{% endif %}">
-                {{ _self.renderDataFieldBlock(child, source, compare, compareSubRawData, '', path, locale) }}
+                {{ _self.renderDataFieldBlock(child, source, compare, compareSubRawData, '', path, locale, revision) }}
             </div>
             {% if child.fieldType.displayOptions.lastOfRow is defined and child.fieldType.displayOptions.lastOfRow %}
                 <div class="clearfix"></div>
@@ -394,7 +395,7 @@
                 <div class="row">
                     {% for grandchild in item.getChildren|default([]) %}
                         <div class="{% if grandchild.fieldType.displayOptions.class is defined and grandchild.fieldType.displayOptions.class %}{{ grandchild.fieldType.displayOptions.class }}{% else %}col-md-12{% endif %}">
-                            {{ _self.renderDataFieldBlock(grandchild, childData, compare, childCompareData, '', path|merge([loop.index0]), locale) }}
+                            {{ _self.renderDataFieldBlock(grandchild, childData, compare, childCompareData, '', path|merge([loop.index0]), locale, revision) }}
                         </div>
                         {% if grandchild.fieldType.displayOptions.lastOfRow is defined and grandchild.fieldType.displayOptions.lastOfRow %}
                             <div class="clearfix"></div>
@@ -469,7 +470,7 @@
                             <div class="row">
                             {% for grandchild in child.getChildren|default([]) %}
                                 <div class="{% if grandchild.fieldType.displayOptions.class is defined and grandchild.fieldType.displayOptions.class %}{{ grandchild.fieldType.displayOptions.class }}{% else %}col-md-12{% endif %}">
-                                    {{ _self.renderDataFieldBlock(grandchild, childData, compare, childCompareData, '', path|merge([counter]), locale) }}
+                                    {{ _self.renderDataFieldBlock(grandchild, childData, compare, childCompareData, '', path|merge([counter]), locale, revision) }}
                                 </div>
                                 {% if grandchild.fieldType.displayOptions.lastOfRow is defined and grandchild.fieldType.displayOptions.lastOfRow %}
                                     <div class="clearfix"></div>
@@ -482,7 +483,7 @@
                 {% endfor %}
             {% elseif 'EMS\\CoreBundle\\Form\\DataField\\ContainerFieldType' == child.fieldType.type|default(null) %}
                 <div class="tab-pane{% if counter == 1 %} active{% endif %}" id="item_{{ path|join('_') ~ '_' ~ counter }}__tab">
-                    {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', [], locale) }}
+                    {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', [], locale, revision) }}
                 </div>
                 {% set counter = counter + 1 %}
             {% else %}
@@ -492,7 +493,7 @@
                 }
                 %}
                     <div class="tab-pane{% if counter == 1 %} active{% endif %}" id="item_{{ path|join('_') ~ '_' ~ counter }}__tab">
-                        {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path|merge([counter]), locale) }}
+                        {{ _self.renderDataFieldBlock(child, source, compare, compareRawData, '', path|merge([counter]), locale, revision) }}
                     </div>
                 {% endwith %}
                 {% set counter = counter + 1 %}
@@ -740,12 +741,15 @@
                     {% if doCompare %}
                         <pre class="ems-code-editor col-md-6" data-language="ace/mode/json" data-theme="ace/theme/chrome">{{ compareRawData|emsco_get_string(dataField.fieldType.name)|default('null')|ems_json_decode|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
                         <pre class="ems-code-editor col-md-6" data-language="ace/mode/json" data-theme="ace/theme/chrome">{{ dataField.rawData|default('null')|ems_json_decode|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+                    {% elseif revision and path|filter(p => (p ~ '') matches '/^\\d+$/')|length == 0 %}
+                        {{ component('json_menu_nested', {
+                            id: "json-menu-nested-#{dataField.fieldType.id}-#{revision.id}",
+                            revision_id: revision.id,
+                            field_path: dataField.fieldType.path,
+                            read_only: true,
+                        }) }}
                     {% else %}
-                        {{ emsco_json_menu_nested({
-                            id: ('preview-nested-' ~ dataField.fieldType.id),
-                            field_type: dataField.fieldType,
-                            structure: dataField.rawData|default('{}'),
-                        }, 'preview') }}
+                        <pre class="ems-code-editor" data-language="ace/mode/json" data-theme="ace/theme/chrome">{{ dataField.rawData|default('null')|ems_json_decode|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
                     {% endif %}
                 </div>
             </div>
@@ -1182,7 +1186,7 @@
         {% set errorMessage = 'message.form_not_found'|trans %}
     {% endif %}
     {% if form is defined and form %}
-        {{ _self.renderDataFieldBlock(emsco_get_data_field(form), source, compare, compareRawData, '', path, locale) }}
+        {{ _self.renderDataFieldBlock(emsco_get_data_field(form), source, compare, compareRawData, '', path, locale, revision) }}
     {% else %}
         <div class="card card-warning">
             <div class="card-heading">

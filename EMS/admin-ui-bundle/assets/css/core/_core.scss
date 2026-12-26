@@ -6,18 +6,21 @@
 @import "components/choices";
 @import "components/form";
 @import "components/iframe_preview";
-@import "components/json_menu_nested";
 @import "components/toasts";
 @import "components/user-menu";
+@import "components/json-menu-nested";
 
 @import "fontello/ems";
 
 @import "ems";
 
-@import "adapters/ace";
 @import "plugins/cropper";
 @import "plugins/file";
 
+@import "adapters/ace";
 @import "adapters/datatables";
 @import "adapters/sortable";
 @import "adapters/vanilla-calendar";
+
+@import "modules/collection";
+@import "modules/revision-json-menu";

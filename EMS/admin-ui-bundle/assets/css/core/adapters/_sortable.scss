@@ -14,7 +14,13 @@
   box-shadow: var(--bs-box-shadow);
 }
 
-ul.sortable > li {
+ol.sortable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:is(ul, ol).sortable:not([data-sortable-handle]) > li {
   cursor: grab;
 }
 

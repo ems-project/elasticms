@@ -8,8 +8,9 @@ interface TreeItem {
 
 export default class Sortable implements EmsModule {
     load(target: Document | HTMLElement): void {
-        target.querySelectorAll<HTMLElement>('ul.sortable').forEach((list) => {
-            new SortableAdapter(list, { fallbackOnBody: true })
+        target.querySelectorAll<HTMLElement>('ul.sortable, ol.sortable').forEach((list) => {
+            const handle = list.dataset.sortableHandle
+            new SortableAdapter(list, { fallbackOnBody: true, ...(handle ? { handle } : {}) })
         })
         target.querySelectorAll<HTMLElement>('ol.sortable-tree').forEach((tree) => {
             this.loadTree(tree)

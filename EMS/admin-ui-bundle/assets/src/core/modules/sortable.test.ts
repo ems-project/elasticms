@@ -29,19 +29,31 @@ describe('Sortable', () => {
         treeRoots.length = 0
     })
 
-    it('makes every ul.sortable inside the document sortable', () => {
+    it('makes every ul.sortable and ol.sortable inside the document sortable', () => {
         document.body.innerHTML = `
             <ul class="sortable" id="a"><li>1</li></ul>
             <div><ul class="sortable" id="b"><li>1</li></ul></div>
             <ul id="c"><li>1</li></ul>
             <ol class="sortable" id="d"><li>1</li></ol>
+            <div class="sortable" id="e"></div>
         `
 
         new Sortable().load(document)
 
-        expect(sortedIds()).toEqual(['a', 'b'])
+        expect(sortedIds()).toEqual(['a', 'b', 'd'])
         expect(SortableAdapter).toHaveBeenCalledWith(document.getElementById('a'), {
             fallbackOnBody: true
+        })
+    })
+
+    it('uses the handle from data-sortable-handle', () => {
+        document.body.innerHTML = `<ol class="sortable" id="a" data-sortable-handle=".sortable-handle"></ol>`
+
+        new Sortable().load(document)
+
+        expect(SortableAdapter).toHaveBeenCalledWith(document.getElementById('a'), {
+            fallbackOnBody: true,
+            handle: '.sortable-handle'
         })
     })
 

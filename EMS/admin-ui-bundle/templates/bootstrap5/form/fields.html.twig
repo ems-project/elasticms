@@ -885,7 +885,7 @@
                             <i class="fa fa-info"></i>
                             <span class="visually-hidden">{{ 'action.info'|trans }}</span>
                         </button>
-                        <a type="button" class="btn ui-sortable-handle move-handle" title="{{ 'action.move'|trans }}">
+                        <a type="button" class="btn sortable-handle" title="{{ 'action.move'|trans }}">
                             <i class="fa fa-arrows"></i>
                             <span class="visually-hidden">{{ 'action.move'|trans }}</span>
                         </a>
@@ -979,7 +979,7 @@
           {% if form.children.files is defined %}
               <div class="tab-pane asset-list-tab{% if form.vars.value|length == 0 %} hidden{% endif %}" id="asset-list-tab-{{ form.vars.id }}">
 
-                  <ol class="nested-sortable vertical" data-nested-max-level="1" data-nested-is-tree="false" data-nested-handle="a.move-handle" data-file-list-index="{{ form.children.files.children|length }}">
+                  <ol class="sortable" data-sortable-handle=".sortable-handle" data-file-list-index="{{ form.children.files.children|length }}">
                       {% for fileItem in form.children.files.children %}
                           {{ block('assettype_multiple_item') }}
                       {% endfor %}

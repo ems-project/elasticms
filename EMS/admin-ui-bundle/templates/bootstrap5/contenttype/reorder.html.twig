@@ -1,7 +1,7 @@
 {% extends '@EMSAdminUI/bootstrap5/template/card.html.twig' %}
 
 {% block form %}
-    <ol class="nested-sortable vertical" id="root-list" data-nested-max-level="15" data-nested-is-tree="true">
+    <ol class="sortable-tree">
         {{ include('@EMSAdminUI/bootstrap5/contenttype/reorder_item.html.twig', {
             parent: contentType.fieldType,
         }) }}

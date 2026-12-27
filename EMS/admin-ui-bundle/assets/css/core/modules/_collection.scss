@@ -1,0 +1,75 @@
+.collection-field > div > .card-body {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.collection-field > div > .card-body > .collection-panel,
+.collection-panel {
+  padding: 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-tertiary-bg);
+
+  > div:last-child {
+    margin-top: 1rem;
+  }
+
+  > .card-body {
+    padding: 0;
+  }
+
+  .collection-panel-container {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .collection-item-panel {
+    margin: 0;
+
+    > .card {
+      overflow: hidden;
+      background-color: var(--bs-body-bg);
+      border-color: var(--bs-border-color);
+      box-shadow: var(--bs-box-shadow-sm);
+    }
+  }
+}
+
+.collection-readonly-panel {
+  background-color: var(--bs-tertiary-bg);
+
+  .collection-readonly-item {
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+.collection-field > div > .card-body > .collection-panel {
+  padding: 0;
+  border: 0;
+}
+
+button.button-collapse,
+button.button-collapse-all {
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-body-color);
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+  }
+
+  .icon {
+    width: 1em;
+    height: 1em;
+  }
+
+  &[aria-expanded="true"] .icon-collapsed,
+  &[aria-expanded="false"] .icon-expanded {
+    display: none;
+  }
+}

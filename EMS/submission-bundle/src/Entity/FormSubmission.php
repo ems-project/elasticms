@@ -35,8 +35,8 @@ class FormSubmission implements EntityInterface, \JsonSerializable
     public function __construct(DatabaseRequest $databaseRequest)
     {
         $this->id = Uuid::uuid4();
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
 
         $this->name = $databaseRequest->getFormName();
         $this->instance = $databaseRequest->getInstance();
@@ -71,7 +71,7 @@ class FormSubmission implements EntityInterface, \JsonSerializable
         $data['created'] = $this->created->format(\DateTimeInterface::ATOM);
         $data['modified'] = $this->modified->format(\DateTimeInterface::ATOM);
 
-        if ($this->expireDate) {
+        if ($this->expireDate instanceof \DateTimeInterface) {
             $data['expireDate'] = $this->expireDate->format(\DateTimeInterface::ATOM);
         } else {
             unset($data['expireDate']);

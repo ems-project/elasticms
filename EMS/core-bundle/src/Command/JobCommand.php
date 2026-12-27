@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EMS\CoreBundle\Command;
 
-use EMS\CommonBundle\Common\Command\AbstractCommand;
 use EMS\CommonBundle\Runner\RunnerManager;
 use EMS\CommonBundle\Runner\RunnerStatus;
 use EMS\CoreBundle\Commands;
@@ -23,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     aliases: ['ems:job:run'],
     hidden: false
 )]
-class JobCommand extends AbstractCommand
+class JobCommand extends AbstractCoreCommand
 {
     private const string ARGUMENT_JOB_ID = 'job-id';
     private const string OPTION_DUMP = 'dump';
@@ -48,7 +47,7 @@ class JobCommand extends AbstractCommand
     {
         $this
             ->addArgument(self::ARGUMENT_JOB_ID, InputArgument::OPTIONAL, 'Job ID to execute')
-            ->addOption(self::OPTION_DUMP, null, InputOption::VALUE_NONE, 'Shows the job\'s output at the end of the execution')
+            ->addOption(self::OPTION_DUMP, null, InputOption::VALUE_NONE, "Shows the job's output at the end of the execution")
             ->addOption(self::OPTION_TAG, null, InputOption::VALUE_OPTIONAL, 'Will treat the next scheduled job flagged with the provided tag (do not execute pending jobs)')
         ;
     }
@@ -85,7 +84,7 @@ class JobCommand extends AbstractCommand
     private function processReleases(): bool
     {
         $releases = $this->releaseService->findReadyAndDue();
-        if (0 === \count($releases)) {
+        if ([] === $releases) {
             $this->io->comment('No releases scheduled to treat');
 
             return false;
@@ -167,9 +166,9 @@ class JobCommand extends AbstractCommand
         $start = new \DateTime();
         try {
             $this->jobService->run($job);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             $this->jobService->finish($job->getId());
-            throw $e;
+            throw $throwable;
         }
 
         $interval = \date_diff($start, new \DateTime());
@@ -193,9 +192,9 @@ class JobCommand extends AbstractCommand
         if (null === $jobLog) {
             $this->io->write('Empty output');
         } else {
-            $this->io->section('Job\'s output:');
+            $this->io->section("Job's output:");
             $this->io->write($jobLog);
-            $this->io->section('End of job\'s output');
+            $this->io->section("End of job's output");
         }
     }
 

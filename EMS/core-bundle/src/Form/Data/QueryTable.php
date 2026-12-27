@@ -76,7 +76,9 @@ class QueryTable extends TableAbstract
     {
         $idPropertyAccessor = new PropertyAccessor();
 
-        foreach ($this->service->query($this->getFrom(), $this->getSize(), $this->getOrderField(), $this->getOrderDirection(), $this->getSearchValue(), $this->context) as $data) {
+        $sort = 'asc' === $this->getOrderDirection() ? \SortDirection::Ascending : \SortDirection::Descending;
+
+        foreach ($this->service->query($this->getFrom(), $this->getSize(), $this->getOrderField(), $sort, $this->getSearchValue(), $this->context) as $data) {
             if ($data instanceof EntityInterface) {
                 $id = $idPropertyAccessor->getValue($data, $this->idField);
 
@@ -103,7 +105,7 @@ class QueryTable extends TableAbstract
             $this->count = $this->service->countQuery($this->getSearchValue(), $this->context);
         }
 
-        return $this->count > 0 ? $this->count : 0;
+        return \max($this->count, 0);
     }
 
     #[\Override]
@@ -136,7 +138,7 @@ class QueryTable extends TableAbstract
     #[\Override]
     public function getRowTemplate(): string
     {
-        return \sprintf("{%%- use '@$this->templateNamespace/datatable/row.json.twig' -%%}{{ block('emsco_datatable_row') }}");
+        return \sprintf("{%%%%- use '@%s/datatable/row.json.twig' -%%%%}{{ block('emsco_datatable_row') }}", $this->templateNamespace);
     }
 
     #[\Override]

@@ -55,7 +55,7 @@ final class HttpRequest extends AbstractRequest
             $options[$optionName] = $this->endpoint[$optionName] ?? $default;
         }
 
-        if (!isset($options['headers']) || !\is_array($options['headers'])) {
+        if (!\is_array($options['headers'])) {
             $options['headers'] = [];
         }
         if (!isset($options['headers']['Content-Length'])) {

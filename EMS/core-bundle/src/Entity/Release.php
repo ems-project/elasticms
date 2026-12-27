@@ -8,9 +8,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use EMS\CommonBundle\Entity\IdentifierIntegerTrait;
 use EMS\CoreBundle\Core\Revision\Release\ReleaseRevisionType;
-use EMS\CoreBundle\EMSCoreBundle;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
+
+use function Symfony\Component\Translation\t;
 
 class Release implements EntityInterface
 {
@@ -22,7 +24,7 @@ class Release implements EntityInterface
     final public const string CANCELED_STATUS = 'canceled';
     final public const string SCHEDULED_STATUS = 'scheduled';
 
-    private ?\DateTime $executionDate = null;
+    private ?\DateTimeImmutable $executionDate = null;
     private string $status = Release::WIP_STATUS;
     private string $name;
     private Environment $environmentSource;
@@ -60,12 +62,24 @@ class Release implements EntityInterface
         return $this;
     }
 
-    public function getExecutionDate(): ?\DateTime
+    public function getStatusLabel(): TranslatableMessage
+    {
+        return match ($this->status) {
+            self::WIP_STATUS => t('key.draft', [], 'emsco-core'),
+            self::READY_STATUS => t('key.ready', [], 'emsco-core'),
+            self::APPLIED_STATUS => t('key.applied', [], 'emsco-core'),
+            self::CANCELED_STATUS => t('key.canceled', [], 'emsco-core'),
+            self::SCHEDULED_STATUS => t('key.scheduled', [], 'emsco-core'),
+            default => t('key.unknown', [], 'emsco-core')
+        };
+    }
+
+    public function getExecutionDate(): ?\DateTimeImmutable
     {
         return $this->executionDate;
     }
 
-    public function setExecutionDate(?\DateTime $executionDate): Release
+    public function setExecutionDate(?\DateTimeImmutable $executionDate): Release
     {
         $this->executionDate = $executionDate;
 
@@ -139,8 +153,7 @@ class Release implements EntityInterface
     public function validate(ExecutionContextInterface $context): void
     {
         if ($this->getEnvironmentTarget() === $this->getEnvironmentSource()) {
-            $context->buildViolation('entity.release.violation.same_source_and_target')
-                ->setTranslationDomain(EMSCoreBundle::TRANS_DOMAIN_VALIDATORS)
+            $context->buildViolation(t('environment.target_diff_source', [], 'validators'))
                 ->atPath('environmentTarget')
                 ->addViolation();
         }

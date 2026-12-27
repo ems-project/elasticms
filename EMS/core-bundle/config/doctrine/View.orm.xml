@@ -11,6 +11,7 @@
     <field name="name" length="255"/>
     <field name="type" length="255"/>
     <field name="label" length="255"/>
+    <field name="labelTranslations" column="label_translations" type="json" nullable="true"/>
     <field name="icon" length="255" nullable="true"/>
     <field name="options" type="json" nullable="true"/>
     <field name="orderKey" column="order_key" type="integer"/>
@@ -26,8 +27,8 @@
       <join-column name="content_type_id"/>
     </many-to-one>
 
-    <field name="created" type="datetime"/>
-    <field name="modified" type="datetime"/>
+    <field name="created" type="datetime_immutable"/>
+    <field name="modified" type="datetime_immutable"/>
     <lifecycle-callbacks>
       <lifecycle-callback type="prePersist" method="updateModified" />
       <lifecycle-callback type="preUpdate" method="updateModified" />

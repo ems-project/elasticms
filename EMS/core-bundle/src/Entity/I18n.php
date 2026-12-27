@@ -21,8 +21,8 @@ class I18n extends JsonDeserializer implements \JsonSerializable, EntityInterfac
 
     public function __construct()
     {
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
     }
 
     /**
@@ -52,11 +52,9 @@ class I18n extends JsonDeserializer implements \JsonSerializable, EntityInterfac
      */
     public function getContentTextforLocale($locale)
     {
-        if (!empty($this->content)) {
-            foreach ($this->content as $translation) {
-                if ($translation['locale'] === $locale) {
-                    return $translation['text'];
-                }
+        foreach ($this->content as $translation) {
+            if ($translation['locale'] === $locale) {
+                return $translation['text'];
             }
         }
 

@@ -20,67 +20,59 @@ use EMS\CoreBundle\Entity\Helper\JsonDeserializer;
 use EMS\CoreBundle\Form\DataField\ContainerFieldType;
 use EMS\CoreBundle\Roles;
 use EMS\Helpers\Standard\Json;
+use EMS\Helpers\Translations\Translation;
+use EMS\Helpers\Translations\Translations;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 class ContentType extends JsonDeserializer implements \JsonSerializable, EntityInterface, \Stringable
 {
     use CreatedModifiedTrait;
     use IdentifierIntegerTrait;
 
-    protected string $name = '';
+    private string $name = '';
 
-    /** @var string */
-    protected $pluralName;
-    /** @var string */
-    protected $singularName;
-    /** @var string|null */
-    protected $icon;
-    /** @var string */
-    protected $description;
-    /** @var string */
-    protected $indexTwig;
-    /** @var string */
-    protected $extra;
-    protected bool $deleted = false;
-    /** @var bool */
-    protected $askForOuuid;
-    /** @var bool */
-    protected $dirty = true;
-    /** @var string */
-    protected $color;
-    /** @var ?FieldType */
-    protected $fieldType;
-    /** @var string */
-    protected $refererFieldName;
-    protected ?string $sortOrder = null;
-    protected int $orderKey = 0;
-    protected bool $rootContentType = true;
-    /** @var bool */
-    protected $editTwigWithWysiwyg = true;
-    /** @var bool */
-    protected $webContent = true;
-    /** @var bool */
-    protected $autoPublish = false;
-    protected bool $active = false;
-    /** @var Environment|null */
-    protected $environment;
+    private ?string $pluralName = null;
+    private ?string $singularName = null;
+    /** @var array<string, array<string,string>>|null */
+    private ?array $pluralNameTranslations = null;
+    /** @var array<string, array<string,string>>|null */
+    private ?array $singularNameTranslations = null;
+    private ?string $icon = null;
+    private ?string $description = null;
+    private ?string $indexTwig = null;
+    private ?string $extra = null;
+    private bool $deleted = false;
+    private bool $askForOuuid = false;
+    private bool $dirty = true;
+    private ?string $color = null;
+    private ?FieldType $fieldType = null;
+    private ?string $refererFieldName = null;
+    private ?string $sortOrder = null;
+    private int $orderKey = 0;
+    private bool $rootContentType = true;
+    private bool $editTwigWithWysiwyg = true;
+    private bool $webContent = true;
+    private bool $autoPublish = false;
+    private bool $active = false;
+    private ?Environment $environment;
     /** @var Collection<int, Template> */
-    protected $templates;
+    private Collection $templates;
     /** @var Collection<int, View> */
-    protected $views;
-    /** @var string */
-    public $defaultValue;
-    /** @var ?string[] */
-    protected ?array $versionTags = [];
-    /** @var ?array<string, bool> */
-    protected ?array $versionOptions = [];
-    /** @var ?array<string, ?string> */
-    protected ?array $versionFields = [];
-    /** @var array<string, string> */
-    protected array $roles = [];
+    private Collection $views;
+    public ?string $defaultValue = null;
+    /** @var string[] */
+    private array $versionTags = [];
+    /** @var array<string, bool> */
+    private array $versionOptions = [];
     /** @var array<string, ?string> */
-    protected array $fields = [];
+    private array $versionFields = [];
+    /** @var array<string, string> */
+    private array $roles = [];
+    /** @var array<string, ?string> */
+    private array $fields = [];
     /** @var array<string, bool|string[]> */
-    protected ?array $settings = null;
+    private ?array $settings = null;
+    private ?QuerySearch $querySearch = null;
 
     public function __construct()
     {
@@ -94,8 +86,8 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         $this->setFieldType($fieldType);
         $this->setAskForOuuid(true);
 
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
     }
 
     #[\Override]
@@ -120,14 +112,7 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this;
     }
 
-    /**
-     * Set name.
-     *
-     * @param string $name
-     *
-     * @return ContentType
-     */
-    public function setName($name)
+    public function setName(string $name): self
     {
         $this->name = $name;
 
@@ -140,14 +125,7 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->name;
     }
 
-    /**
-     * Set icon.
-     *
-     * @param string $icon
-     *
-     * @return ContentType
-     */
-    public function setIcon($icon)
+    public function setIcon(?string $icon): self
     {
         $this->icon = $icon;
 
@@ -159,74 +137,38 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->icon;
     }
 
-    /**
-     * Set description.
-     *
-     * @param string $description
-     *
-     * @return ContentType
-     */
-    public function setDescription($description)
+    public function setDescription(?string $description): self
     {
         $this->description = $description;
 
         return $this;
     }
 
-    /**
-     * Get description.
-     *
-     * @return string
-     */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->description;
     }
 
-    /**
-     * Set deleted.
-     *
-     * @param bool $deleted
-     *
-     * @return ContentType
-     */
-    public function setDeleted($deleted)
+    public function setDeleted(bool $deleted): self
     {
         $this->deleted = $deleted;
 
         return $this;
     }
 
-    /**
-     * Get deleted.
-     *
-     * @return bool
-     */
-    public function getDeleted()
+    public function getDeleted(): bool
     {
         return $this->deleted;
     }
 
-    /**
-     * Set color.
-     *
-     * @param string $color
-     *
-     * @return ContentType
-     */
-    public function setColor($color)
+    public function setColor(?string $color): self
     {
         $this->color = $color;
 
         return $this;
     }
 
-    /**
-     * Get color.
-     *
-     * @return string
-     */
-    public function getColor()
+    public function getColor(): ?string
     {
         return $this->color;
     }
@@ -250,122 +192,103 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->field(ContentTypeFields::LABEL);
     }
 
-    /**
-     * Set orderKey.
-     *
-     * @param int $orderKey
-     *
-     * @return ContentType
-     */
-    public function setOrderKey($orderKey)
+    public function setOrderKey(int $orderKey): self
     {
         $this->orderKey = $orderKey;
 
         return $this;
     }
 
-    /**
-     * Get orderKey.
-     *
-     * @return int
-     */
-    public function getOrderKey()
+    public function getOrderKey(): int
     {
         return $this->orderKey;
     }
 
-    /**
-     * Set rootContentType.
-     *
-     * @param bool $rootContentType
-     *
-     * @return ContentType
-     */
-    public function setRootContentType($rootContentType)
+    public function setRootContentType(bool $rootContentType): self
     {
         $this->rootContentType = $rootContentType;
 
         return $this;
     }
 
-    /**
-     * Get rootContentType.
-     *
-     * @return bool
-     */
-    public function getRootContentType()
+    public function getRootContentType(): bool
     {
         return $this->rootContentType;
     }
 
-    /**
-     * Set pluralName.
-     *
-     * @param string $pluralName
-     *
-     * @return ContentType
-     */
-    public function setPluralName($pluralName)
+    public function setPluralName(?string $pluralName): self
     {
         $this->pluralName = $pluralName;
 
         return $this;
     }
 
-    /**
-     * Get pluralName.
-     *
-     * @return string
-     */
-    public function getPluralName()
+    public function getPluralName(?UserInterface $user = null): string
     {
-        return $this->pluralName;
+        return $this->getPluralTranslation($user)->getLabel();
+    }
+
+    public function getPluralTranslation(?UserInterface $user = null): Translation
+    {
+        if (!$user instanceof User) {
+            return new Translation($this->pluralName ?? $this->name);
+        }
+
+        return Translations::fromArray($this->getPluralNameTranslations())->getTranslation($user->getLocales(), $this->pluralName ?? $this->name);
     }
 
     /**
-     * Set indexTwig.
-     *
-     * @param string $indexTwig
-     *
-     * @return ContentType
+     * @return array<string, array<string,string>>
      */
-    public function setIndexTwig($indexTwig)
+    public function getPluralNameTranslations(): array
+    {
+        return $this->pluralNameTranslations ?? [];
+    }
+
+    /**
+     * @param array<string, array<string,string>> $pluralNameTranslations
+     */
+    public function setPluralNameTranslations(array $pluralNameTranslations): void
+    {
+        $this->pluralNameTranslations = $pluralNameTranslations;
+    }
+
+    /**
+     * @return array<string, array<string,string>>
+     */
+    public function getSingularNameTranslations(): array
+    {
+        return $this->singularNameTranslations ?? [];
+    }
+
+    /**
+     * @param array<string, array<string,string>> $singularNameTranslations
+     */
+    public function setSingularNameTranslations(array $singularNameTranslations): void
+    {
+        $this->singularNameTranslations = $singularNameTranslations;
+    }
+
+    public function setIndexTwig(?string $indexTwig): self
     {
         $this->indexTwig = $indexTwig;
 
         return $this;
     }
 
-    /**
-     * Get indexTwig.
-     *
-     * @return string
-     */
-    public function getIndexTwig()
+    public function getIndexTwig(): ?string
     {
         return $this->indexTwig;
     }
 
-    /**
-     * Set extra.
-     *
-     * @param string $extra
-     *
-     * @return ContentType
-     */
-    public function setExtra($extra)
+    public function setExtra(?string $extra): self
     {
         $this->extra = $extra;
 
         return $this;
     }
 
-    /**
-     * Get extra.
-     *
-     * @return string
-     */
-    public function getExtra()
+    public function getExtra(): ?string
     {
         return $this->extra;
     }
@@ -421,48 +344,28 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->active;
     }
 
-    /**
-     * Set fieldType.
-     *
-     * @return ContentType
-     */
-    public function setFieldType(FieldType $fieldType)
+    public function setFieldType(FieldType $fieldType): self
     {
         $this->fieldType = $fieldType;
 
         return $this;
     }
 
-    /**
-     * Unset fieldType.
-     *
-     * @return ContentType
-     */
-    public function unsetFieldType()
+    public function unsetFieldType(): self
     {
         $this->fieldType = null;
 
         return $this;
     }
 
-    /**
-     * Set environment.
-     *
-     * @return ContentType
-     */
-    public function setEnvironment(?Environment $environment = null)
+    public function setEnvironment(?Environment $environment = null): self
     {
         $this->environment = $environment;
 
         return $this;
     }
 
-    /**
-     * Get environment.
-     *
-     * @return Environment|null
-     */
-    public function getEnvironment()
+    public function getEnvironment(): ?Environment
     {
         return $this->environment;
     }
@@ -495,17 +398,10 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->field(ContentTypeFields::CATEGORY);
     }
 
-    /**
-     * Set dirty.
-     *
-     * @param bool $dirty
-     *
-     * @return ContentType
-     */
-    public function setDirty($dirty)
+    public function setDirty(bool $dirty): self
     {
         if ($dirty && null !== $this->getEnvironment() && !$this->giveEnvironment()->getManaged()) {
-            throw new \RuntimeException(\sprintf('The referenced content type %s can\'t be set as dirty', $this->name));
+            throw new \RuntimeException(\sprintf("The referenced content type %s can't be set as dirty", $this->name));
         }
         $this->dirty = $dirty;
 
@@ -517,50 +413,26 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->dirty;
     }
 
-    /**
-     * Set editTwigWithWysiwyg.
-     *
-     * @param bool $editTwigWithWysiwyg
-     *
-     * @return ContentType
-     */
-    public function setEditTwigWithWysiwyg($editTwigWithWysiwyg)
+    public function setEditTwigWithWysiwyg(bool $editTwigWithWysiwyg): self
     {
         $this->editTwigWithWysiwyg = $editTwigWithWysiwyg;
 
         return $this;
     }
 
-    /**
-     * Get editTwigWithWysiwyg.
-     *
-     * @return bool
-     */
-    public function getEditTwigWithWysiwyg()
+    public function getEditTwigWithWysiwyg(): bool
     {
         return $this->editTwigWithWysiwyg;
     }
 
-    /**
-     * Set webContent.
-     *
-     * @param bool $webContent
-     *
-     * @return ContentType
-     */
-    public function setWebContent($webContent)
+    public function setWebContent(bool $webContent): self
     {
         $this->webContent = $webContent;
 
         return $this;
     }
 
-    /**
-     * Get webContent.
-     *
-     * @return bool
-     */
-    public function getWebContent()
+    public function getWebContent(): bool
     {
         return $this->webContent;
     }
@@ -593,11 +465,6 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
             if ($actionName === $item->getName()) {
                 return $item;
             }
-        }
-        if (\is_numeric($actionName)) {
-            \trigger_error('Using template ID is deprecated, use the action name instead', E_USER_DEPRECATED);
-
-            return $this->getActionById((int) $actionName);
         }
 
         return null;
@@ -678,26 +545,14 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $view instanceof View ? $view : null;
     }
 
-    /**
-     * Set askForOuuid.
-     *
-     * @param bool $askForOuuid
-     *
-     * @return ContentType
-     */
-    public function setAskForOuuid($askForOuuid)
+    public function setAskForOuuid(bool $askForOuuid): self
     {
         $this->askForOuuid = $askForOuuid;
 
         return $this;
     }
 
-    /**
-     * Get askForOuuid.
-     *
-     * @return bool
-     */
-    public function getAskForOuuid()
+    public function getAskForOuuid(): bool
     {
         return $this->askForOuuid;
     }
@@ -741,52 +596,37 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->field(ContentTypeFields::SORT);
     }
 
-    /**
-     * Set refererFieldName.
-     *
-     * @param string $refererFieldName
-     *
-     * @return ContentType
-     */
-    public function setRefererFieldName($refererFieldName)
+    public function setRefererFieldName(?string $refererFieldName): self
     {
         $this->refererFieldName = $refererFieldName;
 
         return $this;
     }
 
-    /**
-     * Get refererFieldName.
-     *
-     * @return string
-     */
-    public function getRefererFieldName()
+    public function getRefererFieldName(): ?string
     {
         return $this->refererFieldName;
     }
 
-    /**
-     * Set singularName.
-     *
-     * @param string $singularName
-     *
-     * @return ContentType
-     */
-    public function setSingularName($singularName)
+    public function setSingularName(?string $singularName): self
     {
         $this->singularName = $singularName;
 
         return $this;
     }
 
-    /**
-     * Get singularName.
-     *
-     * @return string
-     */
-    public function getSingularName()
+    public function getSingularName(?UserInterface $user = null): string
     {
-        return $this->singularName;
+        return $this->getSingularNameTranslation($user)->getLabel();
+    }
+
+    public function getSingularNameTranslation(?UserInterface $user = null): Translation
+    {
+        if (!$user instanceof User) {
+            return new Translation($this->singularName ?? $this->name);
+        }
+
+        return Translations::fromArray($this->getSingularNameTranslations())->getTranslation($user->getLocales(), $this->singularName ?? $this->name);
     }
 
     public function setSortOrder(?string $sortOrder): ContentType
@@ -801,20 +641,12 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         return $this->sortOrder;
     }
 
-    /**
-     * @return string
-     */
-    public function getDefaultValue()
+    public function getDefaultValue(): ?string
     {
         return $this->defaultValue;
     }
 
-    /**
-     * @param string $defaultValue
-     *
-     * @return ContentType
-     */
-    public function setDefaultValue($defaultValue)
+    public function setDefaultValue(?string $defaultValue): self
     {
         $this->defaultValue = $defaultValue;
 
@@ -860,6 +692,7 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
         $json->removeProperty('dirty');
         $json->removeProperty('active');
         $json->handlePersistentCollections('templates', 'views');
+        $json->replaceByEntityNames('querySearch');
 
         return $json;
     }
@@ -912,9 +745,9 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
     public function getVersioning(): Versioning
     {
         $versioning = new Versioning(
-            fields: new VersionFields($this->versionFields ?? []),
-            options: new VersionOptions($this->versionOptions ?? []),
-            tags: $this->versionTags ?? []
+            fields: new VersionFields($this->versionFields),
+            options: new VersionOptions($this->versionOptions),
+            tags: $this->versionTags
         );
 
         $versioning->setRootFieldType($this->fieldType);
@@ -953,7 +786,7 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
 
     public function getRoles(): ContentTypeRoles
     {
-        return new ContentTypeRoles($this->roles ?? []);
+        return new ContentTypeRoles($this->roles);
     }
 
     public function setRoles(ContentTypeRoles $roles): void
@@ -968,7 +801,7 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
 
     public function getFields(): ContentTypeFields
     {
-        return new ContentTypeFields($this->fields ?? []);
+        return new ContentTypeFields($this->fields);
     }
 
     public function setFields(ContentTypeFields $fields): void
@@ -994,5 +827,15 @@ class ContentType extends JsonDeserializer implements \JsonSerializable, EntityI
     public function setSettings(ContentTypeSettings $settings): void
     {
         $this->settings = $settings->getSettings();
+    }
+
+    public function getQuerySearch(): ?QuerySearch
+    {
+        return $this->querySearch;
+    }
+
+    public function setQuerySearch(?QuerySearch $querySearch): void
+    {
+        $this->querySearch = $querySearch;
     }
 }

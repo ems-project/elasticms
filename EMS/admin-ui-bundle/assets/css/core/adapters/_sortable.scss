@@ -1,0 +1,57 @@
+.sortable-placeholder {
+  background: var(--bs-light-bg-subtle);
+  border: 1px dashed var(--bs-border-color);
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+.sortable-drag {
+  list-style: none;
+  cursor: grabbing;
+  opacity: 1 !important;
+  box-shadow: var(--bs-box-shadow);
+}
+
+ol.sortable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:is(ul, ol).sortable:not([data-sortable-handle]) > li {
+  cursor: grab;
+}
+
+ol.sortable-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  ol {
+    list-style: none;
+    margin: 0;
+    min-height: 1rem;
+  }
+
+  li {
+    cursor: grab;
+  }
+}
+
+.choices__list--multiple {
+  .choices__item[data-item] {
+    cursor: grab;
+  }
+
+  .sortable-placeholder {
+    background: transparent !important;
+    border: 1px dashed var(--bs-border-color) !important;
+    color: transparent !important;
+  }
+}
+
+.sortable-handle {
+  cursor: grab;
+}

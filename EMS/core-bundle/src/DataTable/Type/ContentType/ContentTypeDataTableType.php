@@ -50,7 +50,7 @@ class ContentTypeDataTableType extends AbstractTableType implements QueryService
         $table->addColumnDefinition(new TemplateBlockTableColumn(
             label: t('field.environment_default', [], 'emsco-core'),
             blockName: 'environmentName',
-            template: "@$this->templateNamespace/datatable/template_block_columns.html.twig",
+            template: \sprintf('@%s/datatable/template_block_columns.html.twig', $this->templateNamespace),
             orderField: 'environmentLabel'
         ));
 
@@ -190,7 +190,7 @@ class ContentTypeDataTableType extends AbstractTableType implements QueryService
     }
 
     #[\Override]
-    public function query(int $from, int $size, ?string $orderField, string $orderDirection, string $searchValue, mixed $context = null): array
+    public function query(int $from, int $size, ?string $orderField, \SortDirection $orderDirection, string $searchValue, mixed $context = null): array
     {
         $qb = $this->contentTypeRepository->makeQueryBuilder(searchValue: $searchValue);
         $qb

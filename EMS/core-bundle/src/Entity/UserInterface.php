@@ -57,13 +57,20 @@ interface UserInterface extends \Symfony\Component\Security\Core\User\UserInterf
 
     public function getEmail(): string;
 
-    public function getLastLogin(): ?\DateTime;
+    public function getLastLogin(): ?\DateTimeInterface;
 
     public function getExpirationDate(): ?\DateTimeInterface;
 
     public function hasRole(string $role): bool;
 
     public function isExpired(): bool;
+
+    public function getGroup(): ?Group;
+
+    /**
+     * @return string[]
+     */
+    public function getExtraRoles(): array;
 
     /**
      * @return array{

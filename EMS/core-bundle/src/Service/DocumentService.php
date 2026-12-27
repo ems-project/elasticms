@@ -16,6 +16,8 @@ use EMS\CoreBundle\Form\Form\RevisionType;
 use EMS\CoreBundle\Repository\RevisionRepository;
 use Symfony\Component\Form\FormFactoryInterface;
 
+use function Symfony\Component\Translation\t;
+
 class DocumentService
 {
     private ?EntityManager $entityManager = null;
@@ -48,6 +50,7 @@ class DocumentService
         $revisionType->setData($previousRevision);
 
         $revisionType->submit(['data' => $viewData]);
+
         $data = $revisionType->get('data')->getData();
         $revision->setData($data);
         $objectArray = $revision->getRawData();
@@ -59,8 +62,8 @@ class DocumentService
     }
 
     /**
-     * @param array<mixed>                                                   $rawData
-     * @param array{'creation_date'?: ?\DateTime, 'start_time'?: ?\DateTime} $options
+     * @param array<mixed>                                                                     $rawData
+     * @param array{'creation_date'?: ?\DateTimeImmutable, 'start_time'?: ?\DateTimeImmutable} $options
      */
     public function importDocument(DocumentImportContext $documentImportContext, string $ouuid, array $rawData, array $options = []): void
     {
@@ -79,7 +82,7 @@ class DocumentService
         if ($currentRevision && $currentRevision->getDraft()) {
             if (!$documentImportContext->shouldForce()) {
                 // TODO: activate the newRevision when it's available
-                throw new CantBeFinalizedException('a draft is already in progress for the document', 0, null/* , $newRevision */);
+                throw new CantBeFinalizedException(t('message.another_draft_already_exist', [], 'emsco-core'));
             }
 
             $this->dataService->discardDraft($currentRevision, true, $documentImportContext->getLockUser());
@@ -90,9 +93,9 @@ class DocumentService
             $this->dataService->sign($newRevision);
         }
 
-        if ($currentRevision) {
+        if ($currentRevision instanceof Revision) {
             $currentRevision->setLockBy($documentImportContext->getLockUser());
-            $currentRevision->setLockUntil(new \DateTime('now')->add(new \DateInterval('PT5M')));
+            $currentRevision->setLockUntil(new \DateTimeImmutable('now')->add(new \DateInterval('PT5M')));
 
             if ($documentImportContext->shouldOnlyChanged() && $currentRevision->hasHash() && $currentRevision->getHash() === $newRevision->getHash()) {
                 $this->getEntityManager()->persist($currentRevision); // updateModified

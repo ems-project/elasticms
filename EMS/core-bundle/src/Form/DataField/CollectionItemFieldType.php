@@ -10,6 +10,9 @@ use EMS\CoreBundle\Form\DataTransformer\DataFieldModelTransformer;
 use EMS\CoreBundle\Form\DataTransformer\DataFieldViewTransformer;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * Defined a Nested obecjt.
@@ -20,9 +23,15 @@ use Symfony\Component\Form\FormBuilderInterface;
 class CollectionItemFieldType extends DataFieldType
 {
     #[\Override]
-    public function getLabel(): string
+    public function generateMcpSchema(FieldType $fieldType, callable $buildObjectSchema, bool $isOutputSchema = false): array
     {
-        return 'Collection item object (this message should neve seen anywhere)';
+        return $buildObjectSchema($fieldType->getValidChildren());
+    }
+
+    #[\Override]
+    public function getLabel(): TranslatableMessage
+    {
+        return t('field_type.collection_item', [], 'emsco-core');
     }
 
     #[\Override]
@@ -62,25 +71,8 @@ class CollectionItemFieldType extends DataFieldType
             ],
         ]);
 
-        /** @var FieldType $fieldType */
-        foreach ($fieldType->getChildren() as $fieldType) {
-            if (!$fieldType->getDeleted()) {
-                /* merge the default options with the ones specified by the user */
-                $options = \array_merge([
-                    'metadata' => $fieldType,
-                    'label' => false,
-                    'migration' => $options['migration'],
-                    'with_warning' => $options['with_warning'],
-                    'raw_data' => $options['raw_data'],
-                    'disabled_fields' => $options['disabled_fields'],
-                    'referrer-ems-id' => $options['referrer-ems-id'],
-                    'locale' => $options['locale'],
-                ], $fieldType->getDisplayOptions());
-                $builder->add($fieldType->getName(), $fieldType->getType(), $options);
-                $builder->get($fieldType->getName())
-                    ->addViewTransformer(new DataFieldViewTransformer($fieldType, $this->formRegistry))
-                    ->addModelTransformer(new DataFieldModelTransformer($fieldType, $this->formRegistry));
-            }
+        foreach ($fieldType->getChildren() as $child) {
+            $this->buildChildForm($child, $options, $builder);
         }
     }
 
@@ -135,8 +127,7 @@ class CollectionItemFieldType extends DataFieldType
     {
         // Just an info to say to the parent collection that this rec has been updated by the submit
         $data['_ems_item_reverseViewTransform'] = true;
-        $out = parent::reverseViewTransform($data, $fieldType);
 
-        return $out;
+        return parent::reverseViewTransform($data, $fieldType);
     }
 }

@@ -1,0 +1,87 @@
+@use 'vanilla-calendar-pro/styles/index';
+
+.vc {
+  --vc-date-weekend-color: var(--bs-primary);
+  --vc-week-day-off-color: var(--bs-primary);
+  --ems-vc-time-color: var(--bs-body-color, #0f172a);
+  --ems-vc-time-bg: var(--bs-tertiary-bg, #f1f5f9);
+  --ems-vc-time-bg-hover: var(--bs-secondary-bg, #e2e8f0);
+  --ems-vc-time-bg-focus: var(--bs-body-bg, #fff);
+  --ems-vc-time-border-focus: var(--bs-primary, #3b82f6);
+  --ems-vc-time-separator: var(--bs-border-color-translucent, rgba(0, 0, 0, .1));
+
+  font-family: inherit;
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.vc[data-vc-input] {
+  box-shadow: var(--bs-box-shadow);
+  border: 1px solid var(--bs-border-color);
+}
+
+.vc[data-vc-theme] .vc-date[data-vc-date-selected] .vc-date__btn {
+  background-color: var(--bs-primary);
+  color: #fff;
+}
+
+.vc[data-vc-theme] .vc-date[data-vc-date-selected="middle"] .vc-date__btn {
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+.vc [data-vc-ems-time] {
+  display: flex;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--ems-vc-time-separator);
+
+  input[type="time"] {
+    flex: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 2.25rem;
+    margin: 0;
+    padding: .25rem .75rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    background-color: var(--ems-vc-time-bg);
+    color: var(--ems-vc-time-color);
+    font: inherit;
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    transition: background-color .15s, border-color .15s;
+
+    &:hover {
+      background-color: var(--ems-vc-time-bg-hover);
+    }
+
+    &:focus-visible,
+    &:focus {
+      border-color: var(--ems-vc-time-border-focus);
+      background-color: var(--ems-vc-time-bg-focus);
+    }
+
+    &:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      opacity: .45;
+      cursor: pointer;
+    }
+
+    &::-webkit-calendar-picker-indicator:hover {
+      opacity: .8;
+    }
+  }
+}
+
+.form-control[readonly] {
+  background-color: var(--bs-body-bg);
+  cursor: pointer;
+}

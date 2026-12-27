@@ -17,8 +17,8 @@ class Sequence
 
     public function __construct(private string $name)
     {
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
     }
 
     public function updateVersion(): void
@@ -81,7 +81,7 @@ class Sequence
      */
     public function inc()
     {
-        $this->value = $this->value + 1;
+        ++$this->value;
 
         return $this->value;
     }

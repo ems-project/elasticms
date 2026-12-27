@@ -58,7 +58,7 @@ class ArrayDataSource implements \Countable
         return new self(data: \array_values($filterData));
     }
 
-    public function sort(string $propertyPath, string $orderDirection): self
+    public function sort(string $propertyPath, \SortDirection $orderDirection): self
     {
         $data = $this->data;
 
@@ -77,13 +77,9 @@ class ArrayDataSource implements \Countable
                 $bValue = $bValue->getTimestamp();
             }
 
-            if (\is_int($aValue) && \is_int($bValue)) {
-                $result = $aValue <=> $bValue;
-            } else {
-                $result = \strcmp((string) $aValue, (string) $bValue);
-            }
+            $result = \is_int($aValue) && \is_int($bValue) ? $aValue <=> $bValue : \strcmp((string) $aValue, (string) $bValue);
 
-            return 'desc' === $orderDirection ? $result * -1 : $result;
+            return \SortDirection::Descending === $orderDirection ? $result * -1 : $result;
         });
 
         return new self(data: $data);

@@ -6,7 +6,6 @@ namespace EMS\CoreBundle\Entity;
 
 use EMS\CommonBundle\Entity\CreatedModifiedTrait;
 use EMS\CommonBundle\Entity\IdentifierIntegerTrait;
-use EMS\CommonBundle\Helper\EmsFields;
 use EMS\CoreBundle\Entity\Helper\JsonClass;
 use EMS\CoreBundle\Entity\Helper\JsonDeserializer;
 
@@ -24,12 +23,11 @@ class WysiwygStylesSet extends JsonDeserializer implements \JsonSerializable, En
     protected ?string $contentJs = null;
     /** @var ?array<string, mixed> */
     protected ?array $assets = null;
-    protected ?string $saveDir = null;
 
     public function __construct()
     {
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
     }
 
     public function setName(string $name): WysiwygStylesSet
@@ -57,26 +55,14 @@ class WysiwygStylesSet extends JsonDeserializer implements \JsonSerializable, En
         return $this->config;
     }
 
-    /**
-     * Set orderKey.
-     *
-     * @param int $orderKey
-     *
-     * @return WysiwygStylesSet
-     */
-    public function setOrderKey($orderKey)
+    public function setOrderKey(int $orderKey): WysiwygStylesSet
     {
         $this->orderKey = $orderKey;
 
         return $this;
     }
 
-    /**
-     * Get orderKey.
-     *
-     * @return int
-     */
-    public function getOrderKey()
+    public function getOrderKey(): int
     {
         return $this->orderKey;
     }
@@ -123,18 +109,6 @@ class WysiwygStylesSet extends JsonDeserializer implements \JsonSerializable, En
         return $this;
     }
 
-    public function getSaveDir(): ?string
-    {
-        return $this->saveDir;
-    }
-
-    public function setSaveDir(?string $saveDir): WysiwygStylesSet
-    {
-        $this->saveDir = $saveDir;
-
-        return $this;
-    }
-
     public function getTableDefaultCss(): string
     {
         return $this->tableDefaultCss;
@@ -177,42 +151,5 @@ class WysiwygStylesSet extends JsonDeserializer implements \JsonSerializable, En
         }
 
         return $styleSet;
-    }
-
-    public function hasCSS(): bool
-    {
-        if (null === $this->contentCss || '' === $this->contentCss || !\is_string($this->assets[EmsFields::CONTENT_FILE_HASH_FIELD] ?? null)) {
-            return false;
-        }
-
-        return true;
-    }
-
-    public function giveContentCss(): string
-    {
-        if (null === $this->contentCss) {
-            throw new \RuntimeException('Unexpected null Content CSS');
-        }
-
-        return $this->contentCss;
-    }
-
-    public function giveAssetsHash(): string
-    {
-        $hash = $this->assets[EmsFields::CONTENT_FILE_HASH_FIELD] ?? null;
-        if (!\is_string($hash)) {
-            throw new \RuntimeException('Unexpected non string assets hash');
-        }
-
-        return $hash;
-    }
-
-    public function getCssEtag(): string
-    {
-        return \sha1(\implode('/', [
-            $this->getName(),
-            $this->giveContentCss(),
-            $this->giveAssetsHash(),
-        ]));
     }
 }

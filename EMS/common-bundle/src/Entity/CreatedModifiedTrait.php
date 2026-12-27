@@ -6,32 +6,32 @@ namespace EMS\CommonBundle\Entity;
 
 trait CreatedModifiedTrait
 {
-    private \DateTime $created;
-    private \DateTime $modified;
+    private \DateTimeImmutable $created;
+    private \DateTimeImmutable $modified;
 
     public function updateModified(): void
     {
-        $this->modified = new \DateTime('now');
+        $this->modified = new \DateTimeImmutable('now');
     }
 
-    public function getCreated(): \DateTime
+    public function getCreated(): \DateTimeImmutable
     {
         return $this->created;
     }
 
-    public function getModified(): \DateTime
+    public function getModified(): \DateTimeImmutable
     {
         return $this->modified;
     }
 
-    public function setCreated(\DateTime $created): self
+    public function setCreated(\DateTimeImmutable $created): self
     {
         $this->created = $created;
 
         return $this;
     }
 
-    public function setModified(\DateTime $modified): self
+    public function setModified(\DateTimeImmutable $modified): self
     {
         $this->modified = $modified;
 

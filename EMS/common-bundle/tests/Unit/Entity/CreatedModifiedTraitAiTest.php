@@ -13,7 +13,7 @@ class DummyEntity
 
     public function __construct()
     {
-        $this->created = new \DateTime();
+        $this->created = new \DateTimeImmutable();
     }
 }
 
@@ -35,7 +35,7 @@ final class CreatedModifiedTraitAiTest extends TestCase
         $this->assertGreaterThan($entity->getCreated(), $entity->getModified());
 
         // Test setting custom timestamps
-        $past = new \DateTime('-1 day');
+        $past = new \DateTimeImmutable('-1 day');
         $entity->setCreated($past);
         $entity->setModified($past);
 

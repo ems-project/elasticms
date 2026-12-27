@@ -16,15 +16,39 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
+
+use function Symfony\Component\Translation\t;
 
 class ChoiceFieldType extends DataFieldType
 {
-    private ?int $fakeIndex = null;
+    #[\Override]
+    public function generateMcpSchema(FieldType $fieldType, callable $buildObjectSchema, bool $isOutputSchema = false): array
+    {
+        $choices = \array_values(\array_filter(\array_map(
+            \trim(...),
+            \preg_split('/\r\n|\r|\n/', (string) $fieldType->getDisplayOption('choices', ''), -1, \PREG_SPLIT_NO_EMPTY) ?: []
+        ), static fn (string $choice): bool => '' !== $choice));
+
+        $valueSchema = ['type' => 'string'];
+        if ([] !== $choices) {
+            $valueSchema['enum'] = $choices;
+        }
+
+        if ((bool) $fieldType->getDisplayOption('multiple', false)) {
+            return [
+                'type' => 'array',
+                'items' => $valueSchema,
+            ];
+        }
+
+        return $valueSchema;
+    }
 
     #[\Override]
-    public function getLabel(): string
+    public function getLabel(): TranslatableMessage
     {
-        return 'Choice field';
+        return t('field_type.choice', [], 'emsco-core');
     }
 
     #[\Override]
@@ -37,25 +61,12 @@ class ChoiceFieldType extends DataFieldType
     public function buildObjectArray(DataField $data, array &$out): void
     {
         if (!$data->giveFieldType()->getDeleted()) {
-            if ($data->giveFieldType()->getDisplayOptions()['multiple']) {
+            if ((bool) $data->giveFieldType()->getDisplayOption('multiple', false)) {
                 $out[$data->giveFieldType()->getName()] = $data->getArrayTextValue();
             } else {
                 parent::buildObjectArray($data, $out);
             }
         }
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function choiceAttr(mixed $choiceValue, mixed $key, mixed $value): array
-    {
-        $out = [];
-        if (null !== $this->fakeIndex && \is_int($choiceValue) && $choiceValue >= $this->fakeIndex) {
-            $out['class'] = 'input-to-hide';
-        }
-
-        return $out;
     }
 
     /**
@@ -78,7 +89,6 @@ class ChoiceFieldType extends DataFieldType
             'multiple' => $options['multiple'],
             'expanded' => $options['expanded'],
             'placeholder' => $options['placeholder'] ?? '',
-            'choice_attr' => $this->choiceAttr(...),
         ]);
     }
 
@@ -92,8 +102,6 @@ class ChoiceFieldType extends DataFieldType
         parent::buildView($view, $form, $options);
         $view->vars['attr'] = [
             'disabled' => $this->isDisabled($options),
-            'data-linked-collection' => $options['linked_collection'],
-            'data-collection-label-field' => $options['collection_label_field'],
             'data-multiple' => $options['multiple'],
             'data-expanded' => $options['expanded'],
             'class' => 'ems-choice-field-type'.($options['select2'] ? ' select2' : ''),
@@ -110,8 +118,6 @@ class ChoiceFieldType extends DataFieldType
         $resolver->setDefault('multiple', false);
         $resolver->setDefault('expanded', false);
         $resolver->setDefault('select2', false);
-        $resolver->setDefault('linked_collection', false);
-        $resolver->setDefault('collection_label_field', false);
         $resolver->setDefault('placeholder', null);
     }
 
@@ -133,10 +139,6 @@ class ChoiceFieldType extends DataFieldType
         ])->add('labels', TextareaType::class, [
             'required' => false,
         ])->add('placeholder', TextType::class, [
-            'required' => false,
-        ])->add('linked_collection', TextType::class, [
-            'required' => false,
-        ])->add('collection_label_field', TextType::class, [
             'required' => false,
         ]);
 
@@ -185,7 +187,7 @@ class ChoiceFieldType extends DataFieldType
     {
         $temp = parent::viewTransform($dataField);
         $out = [];
-        if ($dataField->giveFieldType()->getDisplayOptions()['multiple']) {
+        if ((bool) $dataField->giveFieldType()->getDisplayOption('multiple', false)) {
             if (empty($temp)) {
                 $out = [];
             } elseif (\is_string($temp)) {
@@ -203,18 +205,17 @@ class ChoiceFieldType extends DataFieldType
                 $dataField->addMessage('Was not able to import the data : '.Json::encode($out));
                 $out = [];
             }
-        } else { // not mutiple
-            if (null === $temp) {
-                $out = null;
-            } elseif (\is_string($temp) || \is_int($temp)) {
-                $out = $temp;
-            } elseif (\is_array($temp) && null != $temp && (\is_string(\array_values($temp)[0]) || \is_int(\array_values($temp)[0]))) {
-                $out = \array_values($temp)[0];
-                $dataField->addMessage('Only the first item has been imported : '.Json::encode($temp));
-            } else {
-                $dataField->addMessage('Was not able to import the data : '.Json::encode($temp));
-                $out = [];
-            }
+        } elseif (null === $temp) {
+            // not mutiple
+            $out = null;
+        } elseif (\is_string($temp) || \is_int($temp)) {
+            $out = $temp;
+        } elseif (\is_array($temp) && null != $temp && (\is_string(\array_first($temp)) || \is_int(\array_first($temp)))) {
+            $out = \array_first($temp);
+            $dataField->addMessage('Only the first item has been imported : '.Json::encode($temp));
+        } else {
+            $dataField->addMessage('Was not able to import the data : '.Json::encode($temp));
+            $out = [];
         }
 
         return ['value' => $out];
@@ -227,11 +228,11 @@ class ChoiceFieldType extends DataFieldType
     private function buildChoices(array $options): array
     {
         $choices = [];
-        $values = \explode("\n", \str_replace("\r", '', (string) $options['choices']));
-        $labels = \explode("\n", \str_replace("\r", '', (string) $options['labels']));
+        $values = $this->normalizeChoiceLines($options['choices'] ?? '');
+        $labels = $this->normalizeChoiceLines($options['labels'] ?? '');
 
         foreach ($values as $id => $value) {
-            if ('' != $value) {
+            if ('' !== $value) {
                 if (isset($labels[$id]) && !empty($labels[$id])) {
                     $choices[$labels[$id]] = $value;
                 } else {
@@ -240,22 +241,18 @@ class ChoiceFieldType extends DataFieldType
             }
         }
 
-        if (\is_string($options['linked_collection'] ?? null)) {
-            $idx = 0;
-            if (\is_array($options['raw_data'][$options['linked_collection']] ?? null)) {
-                foreach ($options['raw_data'][$options['linked_collection']] as $idx => $child) {
-                    $choices['#'.$idx.': '.((null !== ($child[$options['collection_label_field'] ?? 'label'] ?? null)) ? $child[$options['collection_label_field']] : '')] = $idx;
-                }
-                ++$idx;
-            }
+        return $choices;
+    }
 
-            $this->fakeIndex = $idx;
-
-            for ($i = 0; $i < 50; ++$i) {
-                $choices['[ems_hide_input]'.($idx + $i)] = $idx + $i;
-            }
+    /**
+     * @return string[]
+     */
+    private function normalizeChoiceLines(mixed $value): array
+    {
+        if (\is_array($value)) {
+            return \array_map(static fn (mixed $item): string => (string) $item, $value);
         }
 
-        return $choices;
+        return \explode("\n", \str_replace("\r", '', (string) $value));
     }
 }

@@ -35,7 +35,7 @@ class EnvironmentManagedAliasDataTableType extends AbstractTableType implements 
         $table->addColumnDefinition(new TemplateBlockTableColumn(
             label: t('field.label', [], 'emsco-core'),
             blockName: 'environmentName',
-            template: "@$this->templateNamespace/datatable/template_block_columns.html.twig",
+            template: \sprintf('@%s/datatable/template_block_columns.html.twig', $this->templateNamespace),
             orderField: 'environmentLabel'
         ));
 
@@ -44,7 +44,7 @@ class EnvironmentManagedAliasDataTableType extends AbstractTableType implements 
         $table->addColumnDefinition(new TemplateBlockTableColumn(
             label: t('field.indexes', [], 'emsco-core'),
             blockName: 'environmentIndexesModal',
-            template: "@$this->templateNamespace/datatable/template_block_columns.html.twig",
+            template: \sprintf('@%s/datatable/template_block_columns.html.twig', $this->templateNamespace),
             orderField: 'countIndexes',
         ));
         $table->addColumn(t('field.total', [], 'emsco-core'), 'total');
@@ -84,7 +84,7 @@ class EnvironmentManagedAliasDataTableType extends AbstractTableType implements 
     }
 
     #[\Override]
-    public function query(int $from, int $size, ?string $orderField, string $orderDirection, string $searchValue, mixed $context = null): array
+    public function query(int $from, int $size, ?string $orderField, \SortDirection $orderDirection, string $searchValue, mixed $context = null): array
     {
         $dataSource = $this->getDataSource($searchValue);
 

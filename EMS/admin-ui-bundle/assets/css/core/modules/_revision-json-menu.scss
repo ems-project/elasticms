@@ -1,0 +1,62 @@
+.json-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.json-menu-list--root {
+  padding: 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.json-menu-list:not(.json-menu-list--root) {
+  margin-top: 0.75rem;
+  margin-left: 1.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--bs-border-color);
+}
+
+.json-menu-list:not(:has(> .json-menu-item)) {
+  margin-top: 0;
+}
+
+.json-menu-item {
+  display: block;
+  margin-top: 0.75rem;
+  list-style: none;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.json-menu-row {
+  .input-group {
+    flex-wrap: nowrap;
+    background-color: var(--bs-body-bg);
+    border-radius: var(--bs-border-radius);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+
+  .input-group-text {
+    min-width: 2.5rem;
+    justify-content: center;
+  }
+
+  .btn-outline-secondary {
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-body-bg);
+    border-color: var(--bs-border-color);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--bs-body-color);
+      background-color: var(--bs-tertiary-bg);
+    }
+  }
+
+  .dropdown-toggle {
+    border-radius: 0;
+  }
+}

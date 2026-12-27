@@ -27,8 +27,8 @@ class Analyzer extends JsonDeserializer implements \JsonSerializable, EntityInte
 
     public function __construct()
     {
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
     }
 
     public function setName(string $name): Analyzer
@@ -55,8 +55,8 @@ class Analyzer extends JsonDeserializer implements \JsonSerializable, EntityInte
     {
         $this->options = $options;
 
-        foreach ($this->options as $key => $data) {
-            if ('type' != $key and !\in_array($key, AnalyzerOptionsType::FIELDS_BY_TYPE[$this->options['type']])) {
+        foreach (\array_keys($this->options) as $key) {
+            if ('type' != $key && !\in_array($key, AnalyzerOptionsType::FIELDS_BY_TYPE[$this->options['type']], true)) {
                 unset($this->options[$key]);
             } elseif (null === $this->options[$key]) {
                 unset($this->options[$key]);

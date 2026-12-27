@@ -27,8 +27,8 @@ class Filter extends JsonDeserializer implements \JsonSerializable, EntityInterf
 
     public function __construct()
     {
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
     }
 
     public function setName(string $name): Filter
@@ -51,8 +51,8 @@ class Filter extends JsonDeserializer implements \JsonSerializable, EntityInterf
     {
         $this->options = $options;
 
-        foreach ($this->options as $key => $data) {
-            if ('type' != $key and !\in_array($key, FilterOptionsType::FIELDS_BY_TYPE[$this->options['type']])) {
+        foreach (\array_keys($this->options) as $key) {
+            if ('type' != $key && !\in_array($key, FilterOptionsType::FIELDS_BY_TYPE[$this->options['type']], true)) {
                 unset($this->options[$key]);
             } elseif (null === $this->options[$key]) {
                 unset($this->options[$key]);

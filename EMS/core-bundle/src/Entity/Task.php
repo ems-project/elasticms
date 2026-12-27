@@ -33,8 +33,8 @@ class Task implements EntityInterface
     {
         $this->id = Uuid::uuid4();
         $this->revisionOuuid = $revision->giveOuuid();
-        $this->created = new \DateTime();
-        $this->modified = new \DateTime();
+        $this->created = new \DateTimeImmutable();
+        $this->modified = new \DateTimeImmutable();
         $this->status = TaskStatus::PLANNED->value;
     }
 
@@ -76,9 +76,9 @@ class Task implements EntityInterface
         return $this->id->toString();
     }
 
-    public function getStatus(): string
+    public function getStatus(): TaskStatus
     {
-        return $this->status;
+        return TaskStatus::from($this->status);
     }
 
     public function isStatus(TaskStatus ...$status): bool

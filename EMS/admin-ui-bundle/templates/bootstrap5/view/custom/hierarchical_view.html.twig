@@ -1,45 +1,38 @@
 {% extends '@EMSAdminUI/bootstrap5/view/custom/abstract.html.twig' %}{% trans_default_domain 'emsco-core' %}
 
 {% block body %}
-    <div class="row" id="hierarchical-row" data-content-type="{{ contentType|e('html_attr') }}" data-hierarchical-item-url="{{ path('views.hierarchical.item', {key: '__key__', view: view.id})|e('html_attr') }}">
-        <div class="col-md-12">
-            <div class="box box-solid">
-                <div class="box-header with-border">
-                    <h2 class="box-title">
-                        {{ 'key.reorganise_colon'|trans }}
-                        {{ (parent._source._contenttype ~ ':' ~ parent._id)|emsco_data_link }}
-                    </h2>
-                </div>
-                {{ form_start(form) }}
-                    <div class="box-body no-padding">
-                        <ol class="sortable-tree" id="root-list" data-sortable-max-depth="{% if view.options.maxDepth is defined and view.options.maxDepth and view.options.maxDepth >= 1 %}{{ view.options.maxDepth }}{% else %}3{% endif %}">
-                            {{ include('@EMSAdminUI/bootstrap5/view/custom/hierarchical_item.html.twig', {
-                                parent: parent._source,
-                                view: view,
-                            }) }}
-                        </ol>
-                    </div>
-                    <!-- /.box-body -->
-                    <div>
-                        {% if form.addItem is defined %}
-                            <div class="box-footer">
-                                {{ form_row(form.addItem) }}
-                            </div>
-                            <!-- /.box-footer -->
-                        {% endif %}
-                        <div class="box-footer">
-                            <div class="btn-group">
-                                {{ form_widget(form.reorder) }}
-                            </div>
-                        </div>
-                    </div>
-                {{ form_end(form) }}
-                <!-- /.box-footer -->
-            </div>
-        </div>
-    </div>
-{% endblock %}
+    {% set header %}
+        {{ 'key.reorganise_colon'|trans }}
+        {{ (parent._source._contenttype ~ ':' ~ parent._id)|emsco_data_link }}
+    {% endset %}
 
-{% block javascripts %}
-    <script src="{{ asset('src/hierarchical.js', 'emsadminui') }}" type="module"></script>
+    {% set items %}
+        <ol class="sortable-tree" id="root-list" data-sortable-max-depth="{% if view.options.maxDepth is defined and view.options.maxDepth and view.options.maxDepth >= 1 %}{{ view.options.maxDepth }}{% else %}3{% endif %}">
+            {{ include('@EMSAdminUI/bootstrap5/view/custom/hierarchical_item.html.twig', {
+                parent: parent._source,
+                view: view,
+            }) }}
+        </ol>
+    {% endset %}
+
+    {% set footer %}
+        {% if form.addItem is defined %}
+            {{ form_row(form.addItem) }}
+        {% endif %}
+        {{ form_widget(form.reorder) }}
+    {% endset %}
+
+    {{ form_start(form) }}
+        {{ include('@EMSAdminUI/bootstrap5/core/card.html.twig', {
+            class: 'card-primary',
+            header: header,
+            content: items,
+            footer: footer,
+            attributes: {
+                id: 'hierarchical-row',
+                'data-content-type': contentType,
+                'data-hierarchical-item-url': path('views.hierarchical.item', {key: '__key__', view: view.id}),
+            },
+        }, with_context: false) }}
+    {{ form_end(form) }}
 {% endblock %}

@@ -32,7 +32,6 @@ export default defineConfig({
                 swaggerui: 'src/swagger-ui.js',
                 'criteria-table': 'src/criteria-table.js',
                 'criteria-view': 'src/criteria-view.js',
-                hierarchical: 'src/hierarchical.js',
                 inline_editor: 'src/core/inline-editor/editor.ts',
                 inline_editor_iframe: 'src/core/inline-editor/iframe.ts',
                 core_bundle: 'src/core-bundle.ts'

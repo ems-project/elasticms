@@ -27,6 +27,8 @@ const property = (data: ChoiceFull, name: 'icon' | 'color'): string | null | und
 }
 
 export default class ChoicesAdapter {
+    private static readonly instances = new WeakMap<HTMLSelectElement, ChoicesAdapter>()
+
     readonly choices: Choices
     private readonly placeholder: string
 
@@ -49,6 +51,8 @@ export default class ChoicesAdapter {
             })
         })
 
+        ChoicesAdapter.instances.set(element, this)
+
         element.addEventListener('change', () => dispatchChangeEvent(element))
 
         if (element.multiple) {
@@ -64,6 +68,10 @@ export default class ChoicesAdapter {
                 this.search((event as CustomEvent<{ value: string }>).detail.value.trim())
             )
         }
+    }
+
+    static get(element: HTMLSelectElement): ChoicesAdapter | undefined {
+        return ChoicesAdapter.instances.get(element)
     }
 
     private renderItem(

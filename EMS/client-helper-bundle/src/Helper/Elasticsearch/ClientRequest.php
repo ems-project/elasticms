@@ -292,6 +292,9 @@ final class ClientRequest implements ClientRequestInterface
         if (isset($save[$environment->getName()]) && $cache) {
             return $save[$environment->getName()];
         }
+        if (!$cache) {
+            $this->clearCache($environment);
+        }
 
         $settings = new Settings();
 
@@ -859,5 +862,11 @@ final class ClientRequest implements ClientRequestInterface
         $this->contentTypeCollection = $contentTypeCollection;
 
         return $this->contentTypeCollection;
+    }
+
+    private function clearCache(Environment $environment): void
+    {
+        $this->contentTypeCollection = null;
+        $this->cache->deleteItem(\sprintf('ContentTypeCollectionFor%s', $environment->getName()));
     }
 }

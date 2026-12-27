@@ -1,0 +1,48 @@
+:root {
+  --fc-classic-button: var(--bs-primary);
+  --fc-classic-button-border: var(--bs-primary);
+  --fc-classic-button-strong: color-mix(in srgb, var(--bs-primary) 80%, #000);
+  --fc-classic-button-strong-border: color-mix(in srgb, var(--bs-primary) 70%, #000);
+  --fc-classic-button-outline: color-mix(in srgb, var(--bs-primary) 50%, transparent);
+  --fc-classic-button-foreground: var(--bs-white);
+
+  --fc-classic-primary: var(--bs-primary);
+  --fc-classic-primary-foreground: var(--bs-white);
+
+  --fc-classic-event: var(--bs-primary);
+  --fc-classic-event-contrast: var(--bs-white);
+  --fc-classic-background-event: var(--bs-success);
+  --fc-classic-background-event-opacity: 15%;
+  --fc-classic-background-event-foreground-opacity: 50%;
+  --fc-classic-highlight: color-mix(in srgb, var(--bs-primary) 15%, transparent);
+  --fc-classic-today: color-mix(in srgb, var(--bs-warning) 12%, transparent);
+  --fc-classic-now: var(--bs-danger);
+
+  --fc-classic-background: var(--bs-body-bg);
+  --fc-classic-faint: color-mix(in srgb, var(--bs-body-color) 4%, transparent);
+  --fc-classic-muted: color-mix(in srgb, var(--bs-body-color) 8%, transparent);
+  --fc-classic-strong: color-mix(in srgb, var(--bs-body-color) 14%, transparent);
+
+  --fc-classic-foreground: var(--bs-body-color);
+  --fc-classic-faint-foreground: var(--bs-tertiary-color);
+  --fc-classic-muted-foreground: var(--bs-secondary-color);
+
+  --fc-classic-border: var(--bs-border-color);
+  --fc-classic-strong-border: color-mix(in srgb, var(--bs-body-color) 35%, transparent);
+
+  --fc-classic-toolbar-title-font-size: 1.25rem;
+  --fc-classic-toolbar-title-font-weight: 500;
+  --fc-classic-button-font-size: .875rem;
+  --fc-classic-button-padding: .375rem .75rem;
+  --fc-classic-icon-button-padding: .375rem .625rem;
+  --fc-classic-button-radius: var(--bs-border-radius);
+  --fc-classic-view-radius: var(--bs-border-radius);
+  --fc-classic-day-header-font-size: .875rem;
+  --fc-classic-day-number-font-size: .875rem;
+  --fc-classic-slot-header-font-size: .875rem;
+  --fc-classic-event-font-size: .75rem;
+  --fc-classic-event-radius: var(--bs-border-radius-sm);
+  --fc-classic-more-link-font-size: .75rem;
+  --fc-classic-popover-radius: var(--bs-border-radius);
+  --fc-classic-popover-shadow: var(--bs-box-shadow);
+}

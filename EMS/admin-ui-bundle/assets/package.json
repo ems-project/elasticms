@@ -83,6 +83,7 @@
         "datatables.net-bs5": "3.1.6",
         "datatables.net-plugins": "2.3.6",
         "date-fns": "^4.4.0",
+        "fullcalendar": "7.2.0",
         "jquery": "3.7.1",
         "jquery-lazyload": "1.9.7",
         "jquery-ui-bundle": "1.12.1-migrate",
@@ -90,6 +91,7 @@
         "promise": "8.3.0",
         "sortablejs": "1.15.7",
         "swagger-ui": "5.36.0",
+        "temporal-polyfill": "1.0.9",
         "vanilla-calendar-pro": "^3.4.3"
     },
     "allowScripts": {

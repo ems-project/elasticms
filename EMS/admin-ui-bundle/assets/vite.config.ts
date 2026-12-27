@@ -30,7 +30,6 @@ export default defineConfig({
             input: {
                 app: 'src/app.js',
                 swaggerui: 'src/swagger-ui.js',
-                calendar: 'src/calendar.js',
                 'criteria-table': 'src/criteria-table.js',
                 'criteria-view': 'src/criteria-view.js',
                 hierarchical: 'src/hierarchical.js',

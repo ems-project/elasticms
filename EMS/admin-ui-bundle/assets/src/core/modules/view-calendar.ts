@@ -114,7 +114,7 @@ class CalendarView {
     }
 }
 
-export default class CalendarViewModule implements EmsModule {
+export default class ViewCalendar implements EmsModule {
     async load(target: Document | HTMLElement): Promise<void> {
         const elements = target.querySelectorAll<HTMLElement>(SELECTOR)
         if (elements.length === 0) return

@@ -1,6 +1,12 @@
+import { resolve } from 'path'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+    resolve: {
+        alias: {
+            '@css': resolve('./css')
+        }
+    },
     test: {
         environment: 'jsdom',
         pool: 'vmThreads',

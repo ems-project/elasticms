@@ -79,16 +79,22 @@ class CalendarView {
     }
 
     private toInput(event: CalendarEvent): CalendarEventInput {
-        return {
+        const input: CalendarEventInput = {
             id: event.id,
             title: event.title,
             url: event.url,
             start: event.start,
             end: event.allDay && event.end ? this.nextMidnight(event.end) : event.end,
-            allDay: event.allDay,
-            color: event.backgroundColor,
-            contrastColor: event.textColor
+            allDay: event.allDay
         }
+        if (event.backgroundColor) {
+            input.color = event.backgroundColor
+        }
+        if (event.textColor) {
+            input.contrastColor = event.textColor
+        }
+
+        return input
     }
 
     private replan(change: CalendarEventChange): void {

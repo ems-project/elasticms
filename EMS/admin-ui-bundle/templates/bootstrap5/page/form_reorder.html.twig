@@ -31,7 +31,7 @@
     {% import _self as macros %}
 
     {% set items %}
-        <ol class="nested-sortable vertical" id="root-list" data-nested-max-level="15" data-nested-is-tree="true">
+        <ol class="sortable-tree">
             {{ macros.reorder_items(entity.fieldType, contentType|default(null)) }}
         </ol>
     {% endset %}
@@ -40,9 +40,11 @@
         {{ form_widget(form.reorder) }}
     {% endset %}
 
-    {{ include('@EMSAdminUI/bootstrap5/core/card.html.twig', {
-        class: 'card-primary',
-        content: items,
-        footer: footer,
-    }, with_context: false) }}
+    {{ form_start(form) }}
+        {{ include('@EMSAdminUI/bootstrap5/core/card.html.twig', {
+            class: 'card-primary',
+            content: items,
+            footer: footer,
+        }, with_context: false) }}
+    {{ form_end(form) }}
 {% endblock page_content %}

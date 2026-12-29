@@ -63,6 +63,14 @@ describe('ChoicesAdapter', () => {
         expect(placeholders).toEqual(['Find', 'Search'])
     })
 
+    it('returns the adapter attached to a select', () => {
+        const element = render()
+        const picker = new ChoicesAdapter(element)
+
+        expect(ChoicesAdapter.get(element)).toBe(picker)
+        expect(ChoicesAdapter.get(document.createElement('select'))).toBeUndefined()
+    })
+
     it('does not toggle the placeholder for a single select', () => {
         document.body.insertAdjacentHTML('beforeend', '<select></select>')
         const element = document.body.lastElementChild as HTMLSelectElement

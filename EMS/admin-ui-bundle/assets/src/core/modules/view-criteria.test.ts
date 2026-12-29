@@ -34,14 +34,14 @@ describe('ViewCriteria', () => {
     })
 
     describe('filter', () => {
-        const COLUMN = 'criteria_filter_columnCriteria'
-        const ROW = 'criteria_filter_rowCriteria'
+        const COLUMN = 'column'
+        const ROW = 'row'
 
         const render = (names: string[], column: string, row: string): void => {
             const options = names.map((name) => `<option value="${name}">${name}</option>`).join('')
             document.body.innerHTML = `
-                <select id="${COLUMN}">${options}</select>
-                <select id="${ROW}">${options}</select>`
+                <select id="${COLUMN}" data-criteria-column>${options}</select>
+                <select id="${ROW}" data-criteria-row>${options}</select>`
             select(COLUMN).value = column
             select(ROW).value = row
             new ViewCriteria().load(document)
@@ -84,12 +84,12 @@ describe('ViewCriteria', () => {
     describe('table', () => {
         const render = (tableFilters: string): void => {
             document.body.innerHTML = `
-                <form id="criteria-form" data-api-search="/search.json" data-category="cat:1"
+                <form data-criteria-table data-api-search="/search.json" data-category="cat:1"
                     data-environment-name="preview" data-type-name="procedure"
                     data-add-url="/add" data-remove-url="/remove" data-criteria-field="criteria">
-                    <table id="CriteriaUpdateCustomViewTable" data-filters='${tableFilters}'>
+                    <table data-filters='${tableFilters}'>
                         <tr><td data-filters='{"audience":"audience:1","theme":"theme:1"}'>
-                            <select id="cell" multiple></select>
+                            <select id="cell" data-criteria-cell multiple></select>
                         </td></tr>
                     </table>
                 </form>`
@@ -144,10 +144,10 @@ describe('ViewCriteria', () => {
 
         it('falls back to empty values without data attributes', () => {
             document.body.innerHTML = `
-                <form id="criteria-form">
-                    <table id="CriteriaUpdateCustomViewTable">
+                <form data-criteria-table>
+                    <table>
                         <tr><td data-filters='{"audience":"audience:1"}'>
-                            <select id="cell" multiple></select>
+                            <select id="cell" data-criteria-cell multiple></select>
                         </td></tr>
                     </table>
                 </form>`

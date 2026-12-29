@@ -3,10 +3,10 @@ import ajaxRequest from '../components/ajaxRequest'
 import ChoicesAdapter from '../adapters/choices'
 import { dispatchEmsEvent } from '../helpers/events'
 
-const COLUMN_SELECTOR = '#criteria_filter_columnCriteria'
-const ROW_SELECTOR = '#criteria_filter_rowCriteria'
-const TABLE_FORM_SELECTOR = '#criteria-form'
-const CELL_SELECTOR = '#CriteriaUpdateCustomViewTable td[data-filters] select'
+const COLUMN_SELECTOR = '[data-criteria-column]'
+const ROW_SELECTOR = '[data-criteria-row]'
+const TABLE_SELECTOR = '[data-criteria-table]'
+const CELL_SELECTOR = '[data-criteria-cell]'
 
 type Filters = Record<string, string>
 
@@ -42,7 +42,7 @@ export default class ViewCriteria implements EmsModule {
     }
 
     private loadTable(target: Document | HTMLElement): void {
-        const form = target.querySelector<HTMLFormElement>(TABLE_FORM_SELECTOR)
+        const form = target.querySelector<HTMLFormElement>(TABLE_SELECTOR)
         form?.querySelectorAll<HTMLSelectElement>(CELL_SELECTOR).forEach((select) => {
             this.loadCell(select, form.dataset)
         })

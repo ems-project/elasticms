@@ -4,8 +4,8 @@
 {% block body %}
     {% set content %}
         <div class="row">
-            <div class="col-md-6">{{ form_row(form.rowCriteria) }}</div>
-            <div class="col-md-6">{{ form_row(form.columnCriteria) }}</div>
+            <div class="col-md-6">{{ form_row(form.rowCriteria, {attr: {'data-criteria-row': ''}}) }}</div>
+            <div class="col-md-6">{{ form_row(form.columnCriteria, {attr: {'data-criteria-column': ''}}) }}</div>
         </div>
         {% if form.category is defined %}
             {{ form_row(form.category) }}

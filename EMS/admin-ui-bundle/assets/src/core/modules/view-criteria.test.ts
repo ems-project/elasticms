@@ -142,6 +142,26 @@ describe('ViewCriteria', () => {
             })
         })
 
+        it('falls back to empty values without data attributes', () => {
+            document.body.innerHTML = `
+                <form id="criteria-form">
+                    <table id="CriteriaUpdateCustomViewTable">
+                        <tr><td data-filters='{"audience":"audience:1"}'>
+                            <select id="cell" multiple></select>
+                        </td></tr>
+                    </table>
+                </form>`
+            new ViewCriteria().load(document)
+
+            const config = vi.mocked(ChoicesAdapter).mock.calls[0][1]
+            expect(config?.searchParams?.toString()).toBe('environment=&category=')
+
+            trigger('addItem')
+            expect(vi.mocked(ajaxRequest.post).mock.calls[0][1]).toMatchObject({
+                filters: { audience: 'audience:1' }
+            })
+        })
+
         it('reports out of sync when saving fails', () => {
             const outOfSync = vi.fn()
             document.addEventListener('ems:out-of-sync', outOfSync, { once: true })

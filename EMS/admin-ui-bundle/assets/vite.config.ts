@@ -30,8 +30,6 @@ export default defineConfig({
             input: {
                 app: 'src/app.js',
                 swaggerui: 'src/swagger-ui.js',
-                'criteria-table': 'src/criteria-table.js',
-                'criteria-view': 'src/criteria-view.js',
                 inline_editor: 'src/core/inline-editor/editor.ts',
                 inline_editor_iframe: 'src/core/inline-editor/iframe.ts',
                 core_bundle: 'src/core-bundle.ts'

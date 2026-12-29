@@ -683,7 +683,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             domains?: list<scalar|Param|null>,
  *             locales?: list<scalar|Param|null>,
  *         }>,
- *         globals?: array<Param|string|array{ // Default: []
+ *         globals?: array<Param|int|string|array{ // Default: []
  *             value?: mixed,
  *             message?: string|Param,
  *             parameters?: array<scalar|Param|null>,
@@ -1113,7 +1113,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         notify?: scalar|Param|null, // Default: false
  *         nickname?: scalar|Param|null, // Default: "Monolog"
  *         token?: scalar|Param|null,
- *         region?: scalar|Param|null,
+ *         region?: scalar|Param|null, // Default: null
  *         source?: scalar|Param|null,
  *         use_ssl?: bool|Param, // Default: true
  *         user?: mixed,
@@ -1578,6 +1578,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type TwigExtraConfig = array{
  *     cache?: bool|array{
  *         enabled?: bool|Param, // Default: true
+ *     },
+ *     clock?: bool|array{
+ *         enabled?: bool|Param, // Default: false
  *     },
  *     html?: bool|array{
  *         enabled?: bool|Param, // Default: true

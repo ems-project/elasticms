@@ -1,55 +1,30 @@
 {% extends '@EMSAdminUI/bootstrap5/view/custom/abstract.html.twig' %}
+{% trans_default_domain 'emsco-core' %}
 
 {% block body %}
-
-<div class="row">
-
-    <div class="col-md-12">
-        <div class="box box-primary">
-            <div class="box-header with-border">
-                <h3 class="box-title">{{ 'view.custom.criteria.configuration'|trans }}</h3>
-            </div>
-            <!-- /.box-header -->
-
-            <!-- form start -->
-            {{ form_start(form) }}
-
-                <div class="box-body">
-
-                <div class="table-responsive">
-                        <table class="table table-bordered">
-                <tbody><tr>
-                  <td>&nbsp;</td>
-                  <td width="66%">{{ form_row(form.columnCriteria) }}</td>
-                </tr>
-                <tr>
-                  <td>{{ form_row(form.rowCriteria) }}</td>
-                  <td>
-                      {% if form.category is defined %}
-                            {{ form_row(form.category) }}
-                    {% endif %}
-                </td>
-                </tr>
-              </tbody></table></div>
-                    <div class="" id="criterion">
-                        {{ form_widget(form.criterion) }}
-                    </div>
-                </div>
-                <!-- /.box-body -->
-                <div class="box-footer">
-                    {{ form_row(form.manage) }}
-                </div>
-            {{ form_end(form) }}
+    {% set content %}
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.rowCriteria, {attr: {'data-criteria-row': ''}}) }}</div>
+            <div class="col-md-6">{{ form_row(form.columnCriteria, {attr: {'data-criteria-column': ''}}) }}</div>
         </div>
-    </div>
-</div>
+        {% if form.category is defined %}
+            {{ form_row(form.category) }}
+        {% endif %}
+        <div id="criterion">
+            {{ form_widget(form.criterion) }}
+        </div>
+    {% endset %}
 
-<div class="row">
-    <div class="col-md-12" id="table_container">
-    </div>
-</div>
-{% endblock %}
+    {% set footer %}
+        {{ form_widget(form.manage) }}
+    {% endset %}
 
-{% block javascripts %}
-    <script src="{{ asset('src/criteria-view.js', 'emsadminui') }}" type="module"></script>
+    {{ form_start(form) }}
+        {{ include('@EMSAdminUI/bootstrap5/core/card.html.twig', {
+            class: 'card-primary',
+            header: 'key.filters'|trans,
+            content: content,
+            footer: footer,
+        }, with_context: false) }}
+    {{ form_end(form) }}
 {% endblock %}

@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function Symfony\Component\Translation\t;
+
 /**
  * @extends AbstractType<mixed>
  */
@@ -88,9 +90,10 @@ class CriteriaFilterType extends AbstractType
             ]);
 
             $builder->add('manage', SubmitEmsType::class, [
+                'label' => t('action.apply_filters', [], 'emsco-core'),
                 'icon' => 'fa fa-table',
                 'attr' => [
-                    'class' => 'btn-primary',
+                    'class' => 'btn btn-primary btn-sm',
                     'data-testid' => 'btn-action-manage',
                 ],
             ]);

@@ -3,3 +3,7 @@ $choices-primary-color: map.get($theme-colors, "primary");
 $choices-z-index: 1000;
 
 @import "choices.js/src/styles/choices";
+
+.table-responsive:has(.choices.is-open) {
+    padding-bottom: 300px;
+}

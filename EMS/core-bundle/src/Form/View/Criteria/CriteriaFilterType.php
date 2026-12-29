@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EMS\CoreBundle\Form\View\Criteria;
 
+use EMS\CoreBundle\Core\User\UserManager;
 use EMS\CoreBundle\Entity\DataField;
 use EMS\CoreBundle\Entity\FieldType;
 use EMS\CoreBundle\Entity\View;
@@ -21,8 +22,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class CriteriaFilterType extends AbstractType
 {
-    public function __construct(private readonly ContentTypeService $contentTypeService)
-    {
+    public function __construct(
+        private readonly ContentTypeService $contentTypeService,
+        private readonly UserManager $userManager,
+    ) {
     }
 
     /**
@@ -37,6 +40,7 @@ class CriteriaFilterType extends AbstractType
         if ($options['view']) {
             /** @var View $view */
             $view = $options['view'];
+            $user = $this->userManager->getAuthenticatedUser();
 
             $criteriaField = $view->getContentType()->getFieldType();
             if ('internal' == $view->getOptions()['criteriaMode']) {
@@ -60,7 +64,7 @@ class CriteriaFilterType extends AbstractType
                 $child = $this->contentTypeService->getChildByPath($criteriaField, $path);
 
                 if ($child instanceof FieldType) {
-                    $label = $child->getDisplayOptions()['label'] ?: $child->getName();
+                    $label = $child->translate('label', $user)->getLabel() ?: $child->getName();
                     $choices[$label] = $child->getName();
                     $defaultRow = $defaultColumn;
                     $defaultColumn = $child->getName();
@@ -95,7 +99,7 @@ class CriteriaFilterType extends AbstractType
                 $categoryField = $this->contentTypeService->getChildByPath($view->getContentType()->getFieldType(), $view->getOptions()['categoryFieldPath']);
 
                 if ($categoryField) {
-                    $displayOptions = $categoryField->getDisplayOptions();
+                    $displayOptions = $categoryField->translateDisplayOptions($user);
 
                     $catOptions = $categoryField->getOptions();
                     if (isset($catOptions['restrictionOptions']) && isset($catOptions['restrictionOptions']['minimum_role'])) {
@@ -146,7 +150,7 @@ class CriteriaFilterType extends AbstractType
                         $child->setOptions($childOptions);
                     }
 
-                    $displayOptions = $child->getDisplayOptions();
+                    $displayOptions = $child->translateDisplayOptions($user);
                     $displayOptions['metadata'] = $child;
                     $displayOptions['class'] = 'col-md-12';
                     if (isset($displayOptions['dynamicLoading'])) {

@@ -3,7 +3,7 @@ import type { EmsModule } from '../types/ems-module.ts'
 const SELECTOR = '#managed_alias_align_indexes'
 const INDEX_SELECTOR = 'input.align-index'
 
-export default class ManagedAlias implements EmsModule {
+export default class ActionManagedAlias implements EmsModule {
     public load(target: Document | HTMLElement): void {
         target.querySelectorAll<HTMLSelectElement>(SELECTOR).forEach((select) => {
             select.addEventListener('change', () => this.align(select))

@@ -7,7 +7,7 @@ interface StatusResponse {
 
 const REFRESH_INTERVAL = 180000
 
-export default class StatusRefresh implements EmsModule {
+export default class ActionStatus implements EmsModule {
     private initialized = false
 
     public load(target: Document | HTMLElement): void {

@@ -70,8 +70,11 @@ final class Route
     {
         $defaults = $this->options['defaults'];
 
-        if ($locale) {
+        $requirements = $this->options['requirements'];
+        if (null !== $locale) {
             $defaults['_locale'] = $locale;
+            $defaults['_canonical_route'] = $this->name;
+            $requirements['_locale'] = \preg_quote($locale);
         }
 
         if (null !== $this->options['prefix']) {
@@ -81,7 +84,7 @@ final class Route
         return new SymfonyRoute(
             $path,
             $defaults,
-            $this->options['requirements'],
+            $requirements,
             $this->options['options'],
             $this->options['host'],
             $this->options['schemes'],

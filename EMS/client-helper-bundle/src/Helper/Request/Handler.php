@@ -69,7 +69,16 @@ final readonly class Handler implements HandlerInterface
     private function getRoute(Request $request): SymfonyRoute
     {
         $name = $request->attributes->get('_route');
-        $route = $this->router->getRouteCollection()->get($name);
+        $routes = $this->router->getRouteCollection();
+        $locale = $request->attributes->get('_locale');
+        if (null !== $locale) {
+            $localizedRoute = $routes->get($name.'.'.$locale);
+            if (null !== $localizedRoute && $localizedRoute->getDefault('_canonical_route') === $name) {
+                return $localizedRoute;
+            }
+        }
+
+        $route = $routes->get($name);
 
         if (null === $route) {
             throw new NotFoundHttpException(\sprintf('ems route "%s" not found', $name));

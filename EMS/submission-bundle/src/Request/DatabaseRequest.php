@@ -72,9 +72,9 @@ final readonly class DatabaseRequest
         return $this->label;
     }
 
-    public function getExpireDate(): ?\DateTimeInterface
+    public function getExpireDate(): ?\DateTimeImmutable
     {
-        return $this->expireDate instanceof \DateTimeImmutable ? \DateTime::createFromImmutable($this->expireDate) : null;
+        return $this->expireDate;
     }
 
     /**

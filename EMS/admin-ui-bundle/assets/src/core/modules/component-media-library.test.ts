@@ -12,6 +12,7 @@ describe('ComponentMediaLibrary', () => {
         document.body.innerHTML = ''
         document.body.removeAttribute('data-init-upload')
         document.body.removeAttribute('data-hash-algo')
+        document.body.removeAttribute('data-image-max-size')
         vi.clearAllMocks()
     })
 
@@ -24,6 +25,7 @@ describe('ComponentMediaLibrary', () => {
     it('initializes every media library with the body options', async () => {
         document.body.dataset.initUpload = '/upload'
         document.body.dataset.hashAlgo = 'sha256'
+        document.body.dataset.imageMaxSize = '2048'
         document.body.innerHTML = '<div class="media-lib"></div><div class="media-lib"></div>'
 
         await new ComponentMediaLibrary().load(document)
@@ -33,12 +35,14 @@ describe('ComponentMediaLibrary', () => {
         expect(MediaLibrary).toHaveBeenNthCalledWith(1, elements[0], {
             urlMediaLib: '/component/media-lib',
             urlInitUpload: '/upload',
-            hashAlgo: 'sha256'
+            hashAlgo: 'sha256',
+            imageMaxSize: 2048
         })
         expect(MediaLibrary).toHaveBeenNthCalledWith(2, elements[1], {
             urlMediaLib: '/component/media-lib',
             urlInitUpload: '/upload',
-            hashAlgo: 'sha256'
+            hashAlgo: 'sha256',
+            imageMaxSize: 2048
         })
         expect(Array.from(elements, (element) => element.dataset.mediaLibInitialized)).toEqual([
             'true',
@@ -54,7 +58,8 @@ describe('ComponentMediaLibrary', () => {
         expect(MediaLibrary).toHaveBeenCalledWith(document.querySelector('.media-lib'), {
             urlMediaLib: '/component/media-lib',
             urlInitUpload: '',
-            hashAlgo: ''
+            hashAlgo: '',
+            imageMaxSize: 0
         })
     })
 
@@ -94,7 +99,8 @@ describe('ComponentMediaLibrary', () => {
         expect(MediaLibrary).toHaveBeenCalledWith(document.querySelector('#target .media-lib'), {
             urlMediaLib: '/component/media-lib',
             urlInitUpload: '',
-            hashAlgo: ''
+            hashAlgo: '',
+            imageMaxSize: 0
         })
         expect(document.getElementById('outside')?.dataset.mediaLibInitialized).toBeUndefined()
     })

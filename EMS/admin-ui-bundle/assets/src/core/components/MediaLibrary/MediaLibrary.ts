@@ -11,6 +11,7 @@ export interface MediaLibraryOptions {
     urlMediaLib: string
     urlInitUpload: string
     hashAlgo: string
+    imageMaxSize: number
 }
 
 interface Elements {
@@ -101,6 +102,7 @@ export default class MediaLibrary {
             api: this.#api,
             hashAlgo: options.hashAlgo,
             urlInitUpload: options.urlInitUpload,
+            imageMaxSize: options.imageMaxSize,
             getActiveFolderId: () => this.#state.activeFolderId
         })
 

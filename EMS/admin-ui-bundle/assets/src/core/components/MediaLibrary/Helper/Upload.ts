@@ -1,6 +1,6 @@
 import ProgressBar from '../../../helpers/progressBar'
 import { FileUploader } from '../../FileUploader.ts'
-import { resizeImage } from '../../../helpers/resizeImage'
+import { resizeImage } from '../../../helpers/resize-image'
 import ApiClient from './Api.ts'
 
 export interface UploadOptions {
@@ -8,6 +8,7 @@ export interface UploadOptions {
     api: ApiClient
     hashAlgo: string
     urlInitUpload: string
+    imageMaxSize: number
     getActiveFolderId: () => string | null
 }
 
@@ -81,8 +82,12 @@ export default class Upload {
     }
 
     async #resizeImage(file: File, fileHash: string): Promise<void> {
-        return resizeImage(this.#options.hashAlgo, this.#options.urlInitUpload, file)
-            .then((response: { hash: string } | null) => {
+        return resizeImage(file, {
+            hashAlgo: this.#options.hashAlgo,
+            initUrl: this.#options.urlInitUpload,
+            maxSize: this.#options.imageMaxSize
+        })
+            .then((response) => {
                 if (response === null) {
                     return this.#createFile(file, fileHash)
                 } else {

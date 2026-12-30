@@ -10,6 +10,7 @@
 
 {%- set body_attr = {
     'data-hash-algo': ems_hash_algo,
+    'data-image-max-size': image_max_size,
     'data-status-url': path('elasticsearch.status', {_format: 'json'}),
     'data-search-api': path('elasticsearch.api.search'),
     'data-init-upload': path('emsco_file_data_init_upload'),

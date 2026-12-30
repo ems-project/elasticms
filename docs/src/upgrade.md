@@ -44,6 +44,16 @@ The `$code` and `$previous` parameters of `emsco_cant_be_finalized` have been re
 normally unused. The new `$translations` parameter accepts an associative array of locale codes and
 translated error messages, for example `{fr: 'Mon texte d\'erreur en français'}` in Twig.
 
+### Image lazy loading
+
+The admin UI no longer supports the `lazy` class with the `data-original` attribute: such images keep
+showing their placeholder. Use the native `loading` attribute instead:
+
+```diff
+- <img src="placeholder.gif" data-original="image.png" class="lazy">
++ <img src="image.png" loading="lazy">
+```
+
 ### Legacy routes name removed
 
 - job.start -> emsco_job_start

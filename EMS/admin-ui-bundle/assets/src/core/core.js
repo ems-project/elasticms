@@ -1,6 +1,3 @@
-import File from './plugins/file'
-import Image from './plugins/image'
-
 import Notifications from './services/notifications'
 
 import RevisionTask from './components/revisionTask'
@@ -14,7 +11,6 @@ const modules = Object.values(files).map((file) => new file.default())
 class Core {
     constructor() {
         new Notifications().init()
-        this._domListeners = [new File(), new Image()]
         document.addEventListener('ems:dom-added', (event) => this.load(event.detail.target))
         this.coreReady()
     }
@@ -24,7 +20,6 @@ class Core {
             console.log('Impossible to add ems listeners as no target is defined')
             return
         }
-        this._domListeners.forEach((element) => element.load(target))
         modules.forEach((module) => Promise.resolve(module.load(target)).catch(console.error))
 
         window.dispatchEvent(new CustomEvent('emsReady'))

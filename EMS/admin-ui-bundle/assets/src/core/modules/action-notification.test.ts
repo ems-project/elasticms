@@ -89,5 +89,38 @@ describe('ActionNotification', () => {
 
             expect(button(ACCEPT).disabled).toBe(true)
         })
+
+        it('selects only the notification of the clicked treat button', () => {
+            document.body.innerHTML = `
+                <form name="treat_notifications">
+                    <input type="checkbox" class="item-to-treat" id="item_1" checked>
+                    <input type="checkbox" class="item-to-treat" id="item_2">
+                    <button type="button" data-treat-notification="item_2"></button>
+                </form>
+            `
+            new ActionNotification().load(document)
+
+            document.querySelector<HTMLButtonElement>('[data-treat-notification]')?.click()
+
+            const checked = document.querySelectorAll<HTMLInputElement>('.item-to-treat:checked')
+            expect(Array.from(checked, ({ id }) => id)).toEqual(['item_2'])
+        })
+
+        it('only enables treat selection when a notification is selected', () => {
+            document.body.innerHTML = `
+                <form name="treat_notifications">
+                    <input type="checkbox" class="item-to-treat" id="item_1">
+                    <button type="button" id="selection" data-treat-selection></button>
+                </form>
+            `
+            new ActionNotification().load(document)
+            expect(button('selection').disabled).toBe(true)
+
+            document.getElementById('item_1')?.click()
+            expect(button('selection').disabled).toBe(false)
+
+            document.getElementById('item_1')?.click()
+            expect(button('selection').disabled).toBe(true)
+        })
     })
 })

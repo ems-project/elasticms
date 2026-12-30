@@ -143,7 +143,8 @@
                             }) }}
                         {% else %}
                             {% if a.link|default %}
-                                <a href="{{ a.link }}" {% for attribute in a.link_attributes|default([]) %}{{ attribute.name }}="{{ attribute.value }}" {% endfor %}>
+                                {% set linkClass = (a.link_attributes|default([])|filter(attr => attr.name == 'class')|first).value|default('') %}
+                                <a href="{{ a.link }}" class="{{ html_classes('dropdown-item', linkClass) }}" {% for attribute in a.link_attributes|default([])|filter(attr => attr.name != 'class') %}{{ attribute.name }}="{{ attribute.value }}" {% endfor %}>
                             {% endif %}
                             {% if a.icon|default %}<i class="{{ a.icon|raw }}"></i>{% endif %}
                             {% if a.label|default %}{{ a.label|raw }}{% endif %}

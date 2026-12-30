@@ -186,6 +186,20 @@ describe('ChoicesAdapter', () => {
         expect(bob.getAttribute('aria-disabled')).toBe('true')
     })
 
+    it('hides choices without value and label', () => {
+        const element = render(
+            '',
+            '<option value=""> </option><option value="">None</option><option value="a">Alice</option>'
+        )
+
+        new ChoicesAdapter(element)
+
+        expect(choiceElements().map((choice) => choice.textContent?.trim())).toEqual([
+            'None',
+            'Alice'
+        ])
+    })
+
     it('renders grouped choices as tree items', () => {
         const element = render(
             '',

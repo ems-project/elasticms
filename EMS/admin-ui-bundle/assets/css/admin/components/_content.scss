@@ -40,6 +40,14 @@ table.table.dataTable.table-striped > tbody > tr:nth-of-type(odd) > * {
   scrollbar-width: thin;
 }
 
+.table-notifications .ems-data-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  text-align: start;
+  white-space: normal;
+}
+
 //cards
 .card-outline {
   border-top: 3px solid var(--bs-card-border-color);

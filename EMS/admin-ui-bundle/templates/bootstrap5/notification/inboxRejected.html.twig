@@ -1,29 +1,28 @@
 {% trans_default_domain 'emsco-core' %}{% if rejectedNotifications|length <= 0 %}
     <p>{{ 'message.notification_no_results_for_filter_combo'|trans }}: <a href="{{ path('notifications.inbox') }}">{{ 'action.reset_filters'|trans }}</a></p>
 {% else %}
-    <div class="table-responsive">
-        <table class="table table-condensed table-striped">
-            <tbody>
+    <div class="table-responsive-xl">
+        <table class="table table-hover align-middle table-notifications">
+            <thead>
                 <tr>
-                    <th class="" style="">
-                          {{ 'key.notification'|trans }}
-                    </th>
+                    <th>{{ 'key.notification'|trans }}</th>
                     <th>{{ 'field.rejected_by'|trans }}</th>
-                    <th>{{ 'key.on'|trans }}</th>
                     <th>{{ 'field.environment'|trans }}</th>
                     <th>{{ 'field.message'|trans }}</th>
                     <th>{{ 'field.revision'|trans }}</th>
                     <th>{{ 'key.actions'|trans }}</th>
                 </tr>
-            </tbody>
+            </thead>
+            <tbody>
             {% for notification in rejectedNotifications %}
                 <tr>
-                    <td class="" nowrap="nowrap">
+                    <td class="text-nowrap">
                         <i class="{{ notification.template.icon }}"></i> {{ notification.template.label }}
-
                     </td>
-                    <td>{{ notification.responseBy }}</td>
-                    <td>{{ notification.responseTimestamp|date|date(date_time_format) }}</td>
+                    <td>
+                        {{ notification.responseBy }}
+                        <small class="d-block text-muted text-nowrap">{{ notification.responseTimestamp|date|date(date_time_format) }}</small>
+                    </td>
                     <td>
                         <span class="badge bg-{{ notification.environment.color|raw }}">{{ notification.environment.name }}</span>
                     </td>
@@ -32,7 +31,7 @@
 
                         <!-- Button trigger modal -->
                         <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#showRejectedMessageModal_{{ loop.index }}">
-                            <i class="fa fa-commenting-o"></i>
+                            <i class="far fa-comment-dots"></i>
                         </button>
 
                         <!-- Modal -->
@@ -56,11 +55,10 @@
                           </div>
                         </div>
                     {% endif %}
-                    &nbsp;
                     </td>
                     <td>
                         {{ (notification.revision.contentType.name ~ ':' ~ notification.revision.ouuid)|emsco_data_link(notification.revision.id)|raw }}
-
+                    </td>
                     <td>
                         <div class="btn-group">
                             {{ include('@EMSAdminUI/bootstrap5/elements/post-button.html.twig', {
@@ -81,6 +79,7 @@
                     </td>
                 </tr>
             {% endfor %}
+            </tbody>
         </table>
     </div>
 {% endif %}

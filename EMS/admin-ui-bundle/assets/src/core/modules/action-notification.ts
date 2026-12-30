@@ -7,7 +7,7 @@ const PUBLISH_TO_SELECTOR = '#treat_notifications_publishTo'
 const ACCEPT_SELECTOR = '#treat_notifications_accept'
 const REJECT_SELECTOR = '#treat_notifications_reject'
 
-export default class NotificationActions implements EmsModule {
+export default class ActionNotification implements EmsModule {
     load(target: Document | HTMLElement): void {
         this.loadRequests(target)
         this.loadTreatForm(target)

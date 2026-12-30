@@ -11,7 +11,7 @@ interface JobResponse {
     url: string
 }
 
-export default class JobActions implements EmsModule {
+export default class ActionJob implements EmsModule {
     public constructor(private readonly navigation: Pick<Location, 'reload'> = window.location) {}
 
     public load(target: Document | HTMLElement): void {

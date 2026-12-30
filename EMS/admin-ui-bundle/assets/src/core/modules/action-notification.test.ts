@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ajaxRequest from '../components/ajaxRequest'
-import NotificationActions from './notification-actions'
+import ActionNotification from './action-notification'
 
 vi.mock('../components/ajaxRequest', () => ({ default: { post: vi.fn() } }))
 
 const button = (id: string): HTMLButtonElement => document.getElementById(id) as HTMLButtonElement
 
-describe('NotificationActions', () => {
+describe('ActionNotification', () => {
     afterEach(() => {
         document.body.innerHTML = ''
         vi.clearAllMocks()
@@ -21,7 +21,7 @@ describe('NotificationActions', () => {
 
         it('posts the notification request on click', () => {
             document.body.innerHTML = LINK
-            new NotificationActions().load(document)
+            new ActionNotification().load(document)
             expect(ajaxRequest.post).not.toHaveBeenCalled()
 
             const click = new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -38,7 +38,7 @@ describe('NotificationActions', () => {
 
         it('only handles links inside the target', () => {
             document.body.innerHTML = `<div id="scope"></div>${LINK}`
-            new NotificationActions().load(document.getElementById('scope') as HTMLElement)
+            new ActionNotification().load(document.getElementById('scope') as HTMLElement)
 
             document.querySelector('a')?.click()
 
@@ -65,7 +65,7 @@ describe('NotificationActions', () => {
                     <button id="${REJECT}"></button>
                 </form>
             `
-            new NotificationActions().load(document)
+            new ActionNotification().load(document)
 
             publishTo('1')
             expect(button(ACCEPT).disabled).toBe(false)
@@ -83,7 +83,7 @@ describe('NotificationActions', () => {
                     <button id="${ACCEPT}" disabled></button>
                 </form>
             `
-            new NotificationActions().load(document)
+            new ActionNotification().load(document)
 
             publishTo('1')
 

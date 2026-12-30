@@ -1,84 +1,60 @@
 {% extends '@EMSAdminUI/bootstrap5/base/admin.html.twig' %}
+{% trans_default_domain 'emsco-core' %}
 
-{% block title %}{{ 'key.notifications'|trans({}, 'emsco-core') }}{% endblock title %}
+{% block title %}{{ 'key.notifications'|trans }}{% endblock title %}
 
 {% block body %}
+    {%- set showFilters = form.vars.submitted -%}
+    {%- set folders = [
+        {name: 'inbox', route: 'notifications.inbox', icon: 'fa fa-inbox', label: 'key.inbox'|trans, count: counter},
+        {name: 'sent', route: 'notifications.sent', icon: 'far fa-envelope', label: 'key.outbox'|trans, count: countSent},
+    ] -%}
 
-    <div class="row">
-
-        <div class="col-sm-12 col-md-3">
-            <div class="col-sm-6 col-md-12">
-                <div class="box box-solid">
-                    <div class="box-header with-border">
-                        <h3 class="box-title">{{ 'key.folders'|trans({}, 'emsco-core') }}</h3>
-
-                        <div class="box-tools">
-                            <button type="button" class="btn btn-box-tool"
-                                    data-widget="collapse">
-                                <i class="fa fa-minus"></i>
-                            </button>
+    <div class="row g-3">
+        <div class="col-12 col-xxl-3">
+            <div class="row g-3 align-items-start">
+                <div class="col-md-6 col-xxl-12">
+                    <div class="card">
+                        <div class="card-header">{{ 'key.folders'|trans }}</div>
+                        <div class="list-group list-group-flush">
+                            {% for item in folders %}
+                                {% set active = item.name == folder %}
+                                <a href="{{ path(item.route) }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2{{ active ? ' active' }}"{% if active %} aria-current="page"{% endif %}>
+                                    <i class="{{ item.icon }} fa-fw" aria-hidden="true"></i>
+                                    {{ item.label }}
+                                    {% if item.count > 0 %}
+                                        <span class="badge ms-auto {{ active ? 'text-bg-light' : 'text-bg-secondary' }}">{{ item.count }}</span>
+                                    {% endif %}
+                                </a>
+                            {% endfor %}
                         </div>
                     </div>
-                    <div class="box-body no-padding" style="display: block;">
-                        <ul class="nav nav-pills nav-stacked">
-                            <li class="{% if folder == 'inbox' %}active{% endif %}">
-                                <a href="{{ path('notifications.inbox') }}">
-                                    <i class="fa fa-inbox"></i>
-                                    {{ 'key.inbox'|trans({}, 'emsco-core') }}
-                                    {% if counter > 0 %}
-                                        <span class="label label-primary float-end">{{ counter }}</span>
-                                    {% endif %}
-                                </a>
-                            </li>
-                            <li class="{% if folder == 'sent' %}active{% endif %}">
-                                <a href="{{ path('notifications.sent') }}">
-                                    <i class="fa fa-envelope-o"></i>
-                                    {{ 'key.outbox'|trans({}, 'emsco-core') }}
-                                    {% if countSent > 0 %}
-                                        <span class="label label-default float-end">{{ countSent }}</span>
-                                    {% endif %}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <!-- /.box-body -->
                 </div>
-            </div>
-
-            <div class="col-sm-6 col-md-12">
-                <div class="box box-solid collapsed-box">
+                <div class="col-md-6 col-xxl-12">
                     {{ form_start(form) }}
-                    <div class="box-header with-border">
-                        <h3 class="box-title">{{ 'key.filters'|trans({}, 'emsco-core') }}</h3>
-
-                        <div class="box-tools">
-                            <button type="button" class="btn btn-box-tool"
-                                    data-widget="collapse">
-                                <i class="fa fa-plus"></i>
-                            </button>
+                        <div class="card">
+                            <div class="card-header border-bottom-0 d-flex align-items-center justify-content-between">
+                                {{ 'key.filters'|trans }}
+                                <button type="button" class="btn btn-sm button-collapse" title="{{ 'action.collapse'|trans }}" data-bs-toggle="collapse" data-bs-target="#notification-filters" aria-controls="notification-filters" aria-expanded="{{ showFilters ? 'true' : 'false' }}">
+                                    <span class="icon-expanded" data-ems-icon="chevron-up"></span>
+                                    <span class="icon-collapsed" data-ems-icon="chevron-down"></span>
+                                </button>
+                            </div>
+                            <div class="collapse{{ showFilters ? ' show' }}" id="notification-filters">
+                                <div class="card-body border-top">
+                                    {{ form_errors(form) }}
+                                    {{ form_row(form.template) }}
+                                    {{ form_row(form.environment) }}
+                                    {{ form_row(form.contentType) }}
+                                    {{ form_widget(form.filter, {label: 'key.filter'|trans, icon: 'fa fa-filter'}) }}
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="box-body no-padding">
-                        <div class="col-md-12">
-                            {{ form_row(form.template) }}
-                        </div>
-                        <div class="col-md-12">
-                            {{ form_row(form.environment) }}
-                        </div>
-                        <div class="col-md-12">
-                            {{ form_row(form.contentType) }}
-                        </div>
-                        {{ form_errors(form) }}
-                    </div>
-                    <!-- /.box-body -->
-                    <div class="box-footer">
-                        {{ form_row(form.filter) }}
-                    </div>
                     {{ form_end(form) }}
                 </div>
             </div>
         </div>
-        <div class="col-md-9 col-sm-12">
+        <div class="col-12 col-xxl-9">
             {{ include('@EMSAdminUI/bootstrap5/notification/' ~ folder ~ '.html.twig', {
                 lastPage: lastPage,
                 currentPage: page,
@@ -87,6 +63,5 @@
                 showAlwaysFirstAndLast: false,
             }) }}
         </div>
-
     </div>
 {% endblock %}

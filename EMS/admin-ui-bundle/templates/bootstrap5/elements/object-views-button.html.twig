@@ -45,8 +45,11 @@
                             link: '#',
                             link_attributes: [
                                 {name: 'class', value: 'request_notification'},
-                                {name: 'onclick', value: "requestNotification(this, #{template.id}, '#{environment.name}', '#{contentType.id}' , '#{ouuid}'); return false;"},
                                 {name: 'data-url', value: path('notification.ajaxnotification', {objectId: ouuid})},
+                                {name: 'data-template-id', value: template.id},
+                                {name: 'data-environment-name', value: environment.name},
+                                {name: 'data-content-type-id', value: contentType.id},
+                                {name: 'data-ouuid', value: ouuid},
                             ],
                             icon: template.icon,
                             label: template.label(app.user),
@@ -140,7 +143,8 @@
                             }) }}
                         {% else %}
                             {% if a.link|default %}
-                                <a href="{{ a.link }}" {% for attribute in a.link_attributes|default([]) %}{{ attribute.name }}="{{ attribute.value }}" {% endfor %}>
+                                {% set linkClass = (a.link_attributes|default([])|filter(attr => attr.name == 'class')|first).value|default('') %}
+                                <a href="{{ a.link }}" class="{{ html_classes('dropdown-item', linkClass) }}" {% for attribute in a.link_attributes|default([])|filter(attr => attr.name != 'class') %}{{ attribute.name }}="{{ attribute.value }}" {% endfor %}>
                             {% endif %}
                             {% if a.icon|default %}<i class="{{ a.icon|raw }}"></i>{% endif %}
                             {% if a.label|default %}{{ a.label|raw }}{% endif %}

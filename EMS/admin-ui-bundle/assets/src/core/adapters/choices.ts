@@ -106,6 +106,10 @@ export default class ChoicesAdapter {
     ): HTMLDivElement {
         const icon = data.element?.dataset.icon
 
+        if (data.value === '' && String(data.label).trim() === '') {
+            return template('<div hidden></div>') as HTMLDivElement
+        }
+
         return template(`
             <div class="${classes(classNames.item)} ${classes(classNames.itemChoice)} ${classes(data.disabled ? classNames.itemDisabled : classNames.itemSelectable)}" data-select-text="${selectText}" data-choice ${data.disabled ? 'data-choice-disabled aria-disabled="true"' : 'data-choice-selectable'} data-id="${data.id}" data-value="${data.value}" role="${data.group ? 'treeitem' : 'option'}">
                 ${icon ? `<i class="${icon}"></i> ` : ''}${String(data.label)}

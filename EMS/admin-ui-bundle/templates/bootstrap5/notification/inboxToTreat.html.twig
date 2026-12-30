@@ -4,59 +4,55 @@
         <p>{{ 'message.notification_no_results_for_filter_combo'|trans }}: <a href="{{ path('notifications.inbox') }}">{{ 'action.reset_filters'|trans }}</a></p>
     {% else %}
 
-        <div class="table-responsive">
-        <table class="table table-condensed table-striped">
-            <tbody>
+        <div class="table-responsive-xl">
+        <table class="table table-hover align-middle table-notifications">
+            <thead>
                 <tr>
-                    <th class="" style="">
-                        <input type="checkbox" data-grouped-checkbox-target=".item-to-treat">
-                          &nbsp;{{ 'key.notification'|trans }}
+                    <th>
+                        <input class="form-check-input me-2" type="checkbox" data-grouped-checkbox-target=".item-to-treat">
+                        {{ 'key.notification'|trans }}
                     </th>
                     <th>{{ 'field.created_by'|trans }}</th>
-                    <th>{{ 'field.date'|trans }}</th>
                     <th>{{ 'field.environment'|trans }}</th>
                     <th>{{ 'key.warnings'|trans }}</th>
                     <th>{{ 'field.revision'|trans }}</th>
                     <th>{{ 'key.actions'|trans }}</th>
                 </tr>
-            </tbody>
+            </thead>
+            <tbody>
             {% for notification in notifications %}
                 <tr>
-                    <td class="" nowrap="nowrap">
+                    <td class="text-nowrap">
                         <label id="treat_notifications_notifications_{{ notification.id }}_label">
-                            &nbsp;&nbsp;&nbsp;<input class="item-to-treat" type="checkbox" id="treat_notifications_notifications_{{ notification.id }}" name="treat_notifications[notifications][{{ notification.id }}]" label="treat_notifications_notifications_{{ notification.id }}_label" value="{{ notification.id }}">
-                            &nbsp;&nbsp;&nbsp;<i class="{{ notification.template.icon }}"></i> {{ notification.template.label }}
+                            <input class="form-check-input item-to-treat me-2" type="checkbox" id="treat_notifications_notifications_{{ notification.id }}" name="treat_notifications[notifications][{{ notification.id }}]" label="treat_notifications_notifications_{{ notification.id }}_label" value="{{ notification.id }}">
+                            <i class="{{ notification.template.icon }}"></i> {{ notification.template.label }}
                         </label>
                     </td>
-                    <td>{{ notification.username|emsco_display_name }}</td>
-                    <td>{{ notification.created|date|date(date_time_format) }}</td>
+                    <td>
+                        {{ notification.username|emsco_display_name }}
+                        <small class="d-block text-muted text-nowrap">{{ notification.created|date|date(date_time_format) }}</small>
+                    </td>
                     <td>
                         <span class="badge bg-{{ notification.environment.color|raw }}">{{ notification.environment.name }}</span>
                     </td>
                     <td>
-                    {% set found = false %}
-                    {% for env in notification.revision.environments %}
-                        {% if env == notification.environment %}
-                            {% set found = true %}
+                        {% set published = notification.environment in notification.revision.environments %}
+                        {% if not published and notification.counter > 1 %}
+                            <i class="fa fa-warning text-{{ notification.revision.contentType.color }}"></i> {{ 'message.revision_not_published_and_duplicate'|trans({environment: notification.environment.name}) }}
+                        {% elseif not published %}
+                            <i class="fa fa-warning text-{{ notification.revision.contentType.color }}"></i> {{ 'message.revision_not_published'|trans({environment: notification.environment.name}) }}
+                        {% elseif notification.counter > 1 %}
+                            <i class="fa fa-warning text-{{ notification.revision.contentType.color }}"></i> {{ 'message.notification_duplicate'|trans }}
+                        {% else %}
+                            <i class="fa fa-thumbs-up text-{{ notification.revision.contentType.color }}"></i>
                         {% endif %}
-                    {% endfor %}
-                    {% if not found and notification.counter > 1 %}
-                        <i class="fa fa-warning  text-{{ notification.revision.contentType.color }}" title="{{ 'message.revision_not_published_and_duplicate'|trans({environment: notification.name}) }}"></i> {{ 'message.revision_not_published_and_duplicate'|trans({environment: notification.environment.name}) }}
-                    {% elseif not found %}
-                        <i class="fa fa-warning  text-{{ notification.revision.contentType.color }}" title="{{ 'message.revision_not_published'|trans({environment: notification.environment.name}) }}"></i> {{ 'message.revision_not_published'|trans({environment: notification.environment.name}) }}
-                    {% elseif notification.counter > 1 %}
-                        <i class="fa fa-warning  text-{{ notification.revision.contentType.color }}" title="{{ 'message.notification_duplicate'|trans }}"></i> {{ 'message.notification_duplicate'|trans }}
-                    {% else %}
-                        <i class="fa fa-thumbs-up  text-{{ notification.revision.contentType.color }}"></i>
-                    {% endif %}
-                    &nbsp;
                     </td>
                     <td>
                         {{ (notification.revision.contentType.name ~ ':' ~ notification.revision.ouuid)|emsco_data_link(notification.revision.id)|raw }}
-
+                    </td>
                     <td>
                         <div class="btn-group">
-                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#treatNotificationsModal">
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#treatNotificationsModal" data-treat-notification="treat_notifications_notifications_{{ notification.id }}">
                               <i class="fa fa-gear"></i> {{ 'action.treat'|trans }}
                             </button>
                             {{ include('@EMSAdminUI/bootstrap5/elements/object-views-button.html.twig', {
@@ -67,19 +63,15 @@
                                 currentTemplate: notification.template,
                             }) }}
                         </div>
-
                     </td>
                 </tr>
             {% endfor %}
+            </tbody>
         </table>
         </div>
-        <div class="">
-            <div class="btn-group">
-                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#treatNotificationsModal">
-                  <i class="fa fa-gear"></i> {{ 'key.treat_selection'|trans }}
-                </button>
-            </div>
-        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#treatNotificationsModal" data-treat-selection>
+            <i class="fa fa-gear"></i> {{ 'key.treat_selection'|trans }}
+        </button>
     {% endif %}
 
     <!-- Modal -->
@@ -96,10 +88,8 @@
           </div>
           <div class="modal-footer">
 
-            <div class="btn-group">
-                  {{ form_widget(treatform.accept, {attr: {disabled: true}}) }}
-                  {{ form_widget(treatform.reject) }}
-            </div>
+            {{ form_widget(treatform.accept, {label: 'action.approve'|trans, attr: treatform.accept.vars.attr|merge({disabled: true})}) }}
+            {{ form_widget(treatform.reject, {label: 'action.reject'|trans}) }}
           </div>
         </div>
       </div>

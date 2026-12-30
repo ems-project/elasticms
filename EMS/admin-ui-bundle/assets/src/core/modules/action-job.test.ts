@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import JobActions from './job-actions.ts'
+import ActionJob from './action-job.ts'
 import ajaxRequest from '../components/ajaxRequest'
 
 vi.mock('../components/ajaxRequest', () => ({
     default: { post: vi.fn() }
 }))
 
-describe('JobActions', () => {
-    let module: JobActions
+describe('ActionJob', () => {
+    let module: ActionJob
     let fetchMock: ReturnType<typeof vi.fn>
     let success: ReturnType<typeof vi.fn>
 
     const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
     beforeEach(() => {
-        module = new JobActions()
+        module = new ActionJob()
         fetchMock = vi.fn().mockResolvedValue(new Response())
         vi.stubGlobal('fetch', fetchMock)
         success = vi.fn()
@@ -29,7 +29,7 @@ describe('JobActions', () => {
 
     it('posts every data-start-job-url element inside the target', async () => {
         const reload = vi.fn()
-        module = new JobActions({ reload })
+        module = new ActionJob({ reload })
         document.body.innerHTML = `
             <div id="scope"><div id="start" data-start-job-url="/jobs/1/start"></div></div>
             <div id="outside" data-start-job-url="/jobs/2/start"></div>

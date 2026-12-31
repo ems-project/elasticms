@@ -39,10 +39,6 @@
     "overrides": {
         "vite-plugin-live-reload": {
             "vite": "$vite"
-        },
-        "js-beautify": {
-            "glob": "^14.0.6",
-            "minimatch": "^11.0.10"
         }
     },
     "dependencies": {
@@ -84,7 +80,7 @@
         "date-fns": "^4.4.0",
         "fullcalendar": "7.2.0",
         "jquery": "3.7.1",
-        "js-beautify": "^2.0.3",
+        "js-beautify": "^2.1.0",
         "promise": "8.3.0",
         "sortablejs": "1.15.7",
         "swagger-ui": "5.36.0",

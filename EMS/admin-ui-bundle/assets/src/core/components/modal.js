@@ -1,5 +1,4 @@
 'use strict'
-import $ from 'jquery'
 import queryString from '../helpers/queryString'
 import ajaxModal from '../helpers/ajaxModal'
 import { Modal as BootstrapModal } from 'bootstrap'
@@ -7,7 +6,6 @@ import { Modal as BootstrapModal } from 'bootstrap'
 export default class Modal {
     constructor() {
         this.autoOpenModal()
-        this.closeModalNotification()
         this.intAjaxModalLinks()
     }
 
@@ -20,13 +18,6 @@ export default class Modal {
             const modal = BootstrapModal.getOrCreateInstance(modalElement)
             modal.show()
         }
-    }
-
-    closeModalNotification() {
-        $('#modal-notification-close-button').on('click', function () {
-            $('#modal-notifications .modal-body').empty()
-            $('#modal-notifications').modal('hide')
-        })
     }
 
     intAjaxModalLinks() {

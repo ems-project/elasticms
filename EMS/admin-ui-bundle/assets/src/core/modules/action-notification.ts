@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
 
 const REQUEST_SELECTOR = 'a.request_notification'
 const TREAT_FORM_SELECTOR = 'form[name="treat_notifications"]'
@@ -21,7 +21,12 @@ export default class ActionNotification implements EmsModule {
             anchor.addEventListener('click', (event) => {
                 event.preventDefault()
                 const { url, templateId, environmentName, contentTypeId, ouuid } = anchor.dataset
-                ajaxRequest.post(url, { templateId, environmentName, contentTypeId, ouuid })
+                void postRequest(url as string, {
+                    templateId,
+                    environmentName,
+                    contentTypeId,
+                    ouuid
+                })
             })
         })
     }

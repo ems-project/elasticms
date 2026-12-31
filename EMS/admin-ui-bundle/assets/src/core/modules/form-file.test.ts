@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FormFile from './form-file'
-import ajaxRequest from '../components/ajaxRequest'
+import { getRequest } from '../helpers/request'
 import { FileUploader } from '../components/FileUploader'
 
-vi.mock('../components/ajaxRequest', () => ({ default: { get: vi.fn() } }))
+vi.mock('../helpers/request', () => ({ getRequest: vi.fn() }))
 vi.mock('../components/FileUploader', () => ({ FileUploader: vi.fn() }))
 vi.mock('../helpers/pickFileFromServer', () => ({
     default: class {
@@ -62,10 +62,7 @@ describe('FormFile', () => {
     }
 
     const mockExtract = (response: object): void => {
-        vi.mocked(ajaxRequest.get).mockReturnValue({
-            success: (callback: (response: object) => void) => callback(response),
-            always: (callback: () => void) => callback()
-        } as never)
+        vi.mocked(getRequest).mockResolvedValue({ success: true, ...response })
     }
 
     beforeEach(() => {
@@ -175,7 +172,7 @@ describe('FormFile', () => {
         expect(onChange).toHaveBeenCalledOnce()
     })
 
-    it('extracts the meta data of a file picked from the server', () => {
+    it('extracts the meta data of a file picked from the server', async () => {
         mockExtract({ content: 'text', title: 'Title', author: null })
         render('data-meta-fields')
 
@@ -191,10 +188,22 @@ describe('FormFile', () => {
             })
         )
 
-        expect(ajaxRequest.get).toHaveBeenCalledWith('/extract/hash?name=a%20%26%20b.pdf')
+        expect(getRequest).toHaveBeenCalledWith('/extract/hash?name=a%20%26%20b.pdf')
+        await vi.waitFor(() => expect(onChange).toHaveBeenCalledOnce())
         expect(META_FIELDS.map(value)).toEqual(['', '', '', 'text', 'Title'])
         expect(find('.asset-preview-tab').classList.contains('active')).toBe(true)
-        expect(onChange).toHaveBeenCalledOnce()
+    })
+
+    it('shows the preview again when the extraction fails', async () => {
+        vi.mocked(getRequest).mockResolvedValue({ success: false })
+        render()
+
+        find('.extract-file-info').click()
+        expect(find('.asset-upload-tab').classList.contains('active')).toBe(true)
+
+        await vi.waitFor(() => expect(onChange).toHaveBeenCalledOnce())
+        expect(find('.asset-preview-tab').classList.contains('active')).toBe(true)
+        expect(value('title')).toBe('old')
     })
 
     it('forces the extraction with the extract button', () => {
@@ -203,7 +212,7 @@ describe('FormFile', () => {
 
         find('.extract-file-info').click()
 
-        expect(ajaxRequest.get).toHaveBeenCalledWith('/forced/old?name=old')
+        expect(getRequest).toHaveBeenCalledWith('/forced/old?name=old')
     })
 
     it('does not extract without a file', () => {
@@ -212,7 +221,7 @@ describe('FormFile', () => {
 
         find('.extract-file-info').click()
 
-        expect(ajaxRequest.get).not.toHaveBeenCalled()
+        expect(getRequest).not.toHaveBeenCalled()
     })
 
     describe('multiple', () => {

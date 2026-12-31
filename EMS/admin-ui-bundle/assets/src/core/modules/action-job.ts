@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module.ts'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
 
 const START_JOB_SELECTOR = '[data-start-job-url]'
 const REQUEST_JOB_SELECTOR = 'a.request_job'
@@ -34,15 +34,20 @@ export default class ActionJob implements EmsModule {
         target.querySelectorAll<HTMLAnchorElement>(REQUEST_JOB_SELECTOR).forEach((anchor) => {
             anchor.addEventListener('click', (event: Event) => {
                 event.preventDefault()
-                ajaxRequest
-                    .post(anchor.dataset.url)
-                    .success((message: JobResponse) => this.logJob(message))
+                void this.requestJob(anchor.dataset.url as string)
             })
         })
     }
 
+    private async requestJob(url: string): Promise<void> {
+        const response = await postRequest<JobResponse>(url)
+        if (response.success) {
+            this.logJob(response)
+        }
+    }
+
     private logJob(message: JobResponse): void {
-        ajaxRequest.post(message.jobUrl)
+        void postRequest(message.jobUrl)
 
         const log = document.getElementById(COMMANDS_LOG_ID)
 

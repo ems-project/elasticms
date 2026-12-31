@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ViewCalendar from './view-calendar.ts'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
 import { createEventCalendar } from '../adapters/fullcalendar.ts'
 import type { CalendarEventChange, EventCalendarOptions } from '../adapters/fullcalendar.ts'
 import { formatDate } from '../adapters/date-fns.ts'
 
-vi.mock('../components/ajaxRequest', () => ({
-    default: { post: vi.fn() }
-}))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
 const { refetch } = vi.hoisted(() => ({ refetch: vi.fn() }))
 
@@ -58,13 +56,11 @@ function change(overrides: Partial<CalendarEventChange> = {}): CalendarEventChan
 
 describe('ViewCalendar', () => {
     let fetchMock: ReturnType<typeof vi.fn>
-    let fail: ReturnType<typeof vi.fn>
 
     beforeEach(() => {
         fetchMock = vi.fn().mockResolvedValue(jsonResponse({ events: [] }))
         vi.stubGlobal('fetch', fetchMock)
-        fail = vi.fn()
-        vi.mocked(ajaxRequest.post).mockReturnValue({ fail } as never)
+        vi.mocked(postRequest).mockResolvedValue({ success: true })
     })
 
     afterEach(() => {
@@ -247,7 +243,7 @@ describe('ViewCalendar', () => {
 
         calendarOptions().onEventChange(timed)
 
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/calendar/replan/1.json', {
+        expect(postRequest).toHaveBeenCalledWith('/calendar/replan/1.json', {
             ouuid: 'ouuid',
             start: iso(timed.start),
             end: iso(timed.end as Date)
@@ -266,7 +262,7 @@ describe('ViewCalendar', () => {
             })
         )
 
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/calendar/replan/1.json', {
+        expect(postRequest).toHaveBeenCalledWith('/calendar/replan/1.json', {
             ouuid: 'ouuid',
             start: iso(new Date(2026, 11, 2)),
             end: iso(new Date(2026, 11, 4, 23, 59))
@@ -280,7 +276,7 @@ describe('ViewCalendar', () => {
 
         calendarOptions().onEventChange(withoutEnd)
 
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/calendar/replan/1.json', {
+        expect(postRequest).toHaveBeenCalledWith('/calendar/replan/1.json', {
             ouuid: 'ouuid',
             start: iso(withoutEnd.start)
         })
@@ -289,11 +285,14 @@ describe('ViewCalendar', () => {
     it('reverts the change when replanning fails', async () => {
         document.body.innerHTML = CALENDAR
         await new ViewCalendar().load(document)
+        const saved = change()
         const failed = change()
 
+        calendarOptions().onEventChange(saved)
+        vi.mocked(postRequest).mockResolvedValue({ success: false })
         calendarOptions().onEventChange(failed)
-        fail.mock.calls[0][0]()
 
-        expect(failed.revert).toHaveBeenCalledOnce()
+        await vi.waitFor(() => expect(failed.revert).toHaveBeenCalledOnce())
+        expect(saved.revert).not.toHaveBeenCalled()
     })
 })

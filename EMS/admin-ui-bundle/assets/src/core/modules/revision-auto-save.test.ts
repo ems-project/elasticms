@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
+import type { EmsResponse } from '../helpers/request'
 import RevisionAutoSave from './revision-auto-save.ts'
 
-vi.mock('../components/ajaxRequest', () => ({
-    default: { post: vi.fn() }
-}))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
-interface PendingRequest {
-    success(response?: { formErrors?: { propertyPath: string; message: string }[] }): void
-    always(): void
+interface FormError {
+    propertyPath: string
+    message: string
 }
 
+type SaveResponse = EmsResponse<{ formErrors?: FormError[] }>
+
 describe('RevisionAutoSave', () => {
-    let requests: PendingRequest[]
+    let requests: ((response: SaveResponse) => void)[]
 
     const markup = (attributes = 'data-ajax-update="/revisions/1"'): string => `
         <div id="revision-primary-box" ${attributes}>
@@ -43,30 +44,20 @@ describe('RevisionAutoSave', () => {
         return event
     }
 
+    const respond = async (index: number, response: SaveResponse): Promise<void> => {
+        requests[index](response)
+        await vi.advanceTimersByTimeAsync(0)
+    }
+
+    const respondErrors = (index: number, formErrors: FormError[]): Promise<void> =>
+        respond(index, { success: true, formErrors })
+
     beforeEach(() => {
         vi.useFakeTimers()
         requests = []
-        vi.mocked(ajaxRequest.post).mockImplementation(() => {
-            let successCallback: (response?: {
-                formErrors?: { propertyPath: string; message: string }[]
-            }) => void = () => {}
-            let alwaysCallback: () => void = () => {}
-            requests.push({
-                success: (response) => successCallback(response),
-                always: () => alwaysCallback()
-            })
-
-            return {
-                success: (callback: typeof successCallback) => {
-                    successCallback = callback
-                    return this
-                },
-                always: (callback: typeof alwaysCallback) => {
-                    alwaysCallback = callback
-                    return this
-                }
-            } as never
-        })
+        vi.mocked(postRequest).mockImplementation(
+            () => new Promise<never>((resolve) => requests.push(resolve as never))
+        )
         vi.stubGlobal('CSS', { escape: (value: string) => value })
     })
 
@@ -82,7 +73,7 @@ describe('RevisionAutoSave', () => {
         document.body.innerHTML = '<div></div>'
 
         expect(() => module().load(document)).not.toThrow()
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
     it('loads a directly targeted box only once per form', () => {
@@ -97,8 +88,8 @@ describe('RevisionAutoSave', () => {
         vi.advanceTimersByTime(750)
 
         expect(form.dataset.autoSaveInitialized).toBe('true')
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/revisions/1', 'title=Draft')
+        expect(postRequest).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledWith('/revisions/1', 'title=Draft')
     })
 
     it.each([
@@ -111,7 +102,7 @@ describe('RevisionAutoSave', () => {
         dispatchChange()
         vi.advanceTimersByTime(750)
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
     it('debounces automatic saves and cancels them on submission', () => {
@@ -123,16 +114,16 @@ describe('RevisionAutoSave', () => {
         vi.advanceTimersByTime(749)
         dispatchChange()
         vi.advanceTimersByTime(749)
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
 
         vi.advanceTimersByTime(1)
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
 
         dispatchChange()
         form.dispatchEvent(new Event('submit'))
         vi.runAllTimers()
 
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
         expect(document.querySelector('#data-out-of-sync')).toBeNull()
     })
 
@@ -146,7 +137,7 @@ describe('RevisionAutoSave', () => {
         autoSave.load(document)
         dispatchCtrlSave()
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
     it('updates editors before posting', () => {
@@ -158,7 +149,7 @@ describe('RevisionAutoSave', () => {
         dispatchCtrlSave()
 
         expect(updateElement).toHaveBeenCalledOnce()
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
     })
 
     it('handles keyboard and custom control-save events once', () => {
@@ -180,7 +171,7 @@ describe('RevisionAutoSave', () => {
 
         expect(repeated.defaultPrevented).toBe(true)
         expect(keyboard.defaultPrevented).toBe(true)
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
     })
 
     it('ignores unrelated keyboard shortcuts and disconnected revision boxes', () => {
@@ -195,10 +186,10 @@ describe('RevisionAutoSave', () => {
         box.remove()
         dispatchCtrlSave()
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
-    it('queues automatic and publishing saves while a request is pending', () => {
+    it('queues automatic and publishing saves while a request is pending', async () => {
         document.body.innerHTML = markup('data-ajax-update="/save"')
         module().load(document)
 
@@ -207,15 +198,27 @@ describe('RevisionAutoSave', () => {
         dispatchChange()
         vi.advanceTimersByTime(750)
         dispatchCtrlSave()
-        requests[0].always()
+        await respond(0, { success: true })
 
-        expect(ajaxRequest.post).toHaveBeenCalledTimes(2)
+        expect(postRequest).toHaveBeenCalledTimes(2)
 
-        requests[1].always()
-        expect(ajaxRequest.post).toHaveBeenCalledTimes(2)
+        await respond(1, { success: true })
+        expect(postRequest).toHaveBeenCalledTimes(2)
     })
 
-    it('does not queue a second save when the box is no longer saveable', () => {
+    it('keeps saving and keeps the shown errors after a failed request', async () => {
+        document.body.innerHTML = `${markup()}<div class="has-error"></div>`
+        module().load(document)
+
+        dispatchCtrlSave()
+        await respond(0, { success: false })
+        expect(document.querySelector('.has-error')).not.toBeNull()
+
+        dispatchCtrlSave()
+        expect(postRequest).toHaveBeenCalledTimes(2)
+    })
+
+    it('does not queue a second save when the box is no longer saveable', async () => {
         document.body.innerHTML = markup()
         const autoSave = module()
         autoSave.load(document)
@@ -223,12 +226,12 @@ describe('RevisionAutoSave', () => {
         document.querySelector('form')?.dispatchEvent(new Event('submit'))
         dispatchCtrlSave()
 
-        requests[0].always()
+        await respond(0, { success: true })
 
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
     })
 
-    it('clears stale errors and handles missing and unsupported fields', () => {
+    it('clears stale errors and handles missing and unsupported fields', async () => {
         const errorLog = vi.spyOn(console, 'log').mockImplementation(() => {})
         document.body.innerHTML = `
             ${markup()}
@@ -239,12 +242,10 @@ describe('RevisionAutoSave', () => {
         module().load(document)
         dispatchCtrlSave()
 
-        requests[0].success({
-            formErrors: [
-                { propertyPath: 'missing', message: 'Missing field' },
-                { propertyPath: 'unsupported', message: 'Unsupported field' }
-            ]
-        })
+        await respondErrors(0, [
+            { propertyPath: 'missing', message: 'Missing field' },
+            { propertyPath: 'unsupported', message: 'Unsupported field' }
+        ])
 
         expect(document.querySelector('.invalid-feedback')).toBeNull()
         expect(document.querySelector('.is-invalid')).toBeNull()
@@ -252,7 +253,7 @@ describe('RevisionAutoSave', () => {
         expect(errorLog).toHaveBeenCalledTimes(2)
     })
 
-    it('adds and updates errors for container fields', () => {
+    it('adds and updates errors for container fields', async () => {
         document.body.innerHTML = `
             ${markup()}
             <div class="parent">
@@ -264,12 +265,10 @@ describe('RevisionAutoSave', () => {
         module().load(document)
         dispatchCtrlSave()
 
-        requests[0].success({
-            formErrors: [
-                { propertyPath: 'summary', message: 'Summary required' },
-                { propertyPath: 'details', message: 'Details required' }
-            ]
-        })
+        await respondErrors(0, [
+            { propertyPath: 'summary', message: 'Summary required' },
+            { propertyPath: 'details', message: 'Details required' }
+        ])
 
         const summary = document.getElementById('summary')!
         const details = document.getElementById('details')!
@@ -279,7 +278,7 @@ describe('RevisionAutoSave', () => {
         expect(details.classList.contains('has-error')).toBe(true)
     })
 
-    it('inserts empty container feedback and reuses a valued field target', () => {
+    it('inserts empty container feedback and reuses a valued field target', async () => {
         document.body.innerHTML = `
             ${markup()}
             <div class="invalid-feedback"></div>
@@ -289,9 +288,7 @@ describe('RevisionAutoSave', () => {
         module().load(document)
         dispatchCtrlSave()
 
-        requests[0].success({
-            formErrors: [{ propertyPath: 'group', message: '' }]
-        })
+        await respondErrors(0, [{ propertyPath: 'group', message: '' }])
 
         expect(document.getElementById('group_value')?.classList.contains('has-error')).toBe(true)
         expect(document.getElementById('group_value')?.previousElementSibling?.textContent).toBe('')
@@ -312,7 +309,7 @@ describe('RevisionAutoSave', () => {
         expect(container.previousElementSibling?.textContent).toBe('Updated')
     })
 
-    it('adds and updates errors for input and textarea fields', () => {
+    it('adds and updates errors for input and textarea fields', async () => {
         document.body.innerHTML = `
             ${markup()}
             <div>
@@ -328,21 +325,16 @@ describe('RevisionAutoSave', () => {
         `
         module().load(document)
         dispatchCtrlSave()
-        requests[0].success({
-            formErrors: [
-                { propertyPath: 'title', message: 'Title required' },
-                { propertyPath: 'description', message: 'Description required' }
-            ]
-        })
+        await respondErrors(0, [
+            { propertyPath: 'title', message: 'Title required' },
+            { propertyPath: 'description', message: 'Description required' }
+        ])
 
-        requests[0].always()
         dispatchCtrlSave()
-        requests[1].success({
-            formErrors: [
-                { propertyPath: 'title', message: 'Updated title' },
-                { propertyPath: 'description', message: 'Updated description' }
-            ]
-        })
+        await respondErrors(1, [
+            { propertyPath: 'title', message: 'Updated title' },
+            { propertyPath: 'description', message: 'Updated description' }
+        ])
 
         expect(document.getElementById('title')?.classList.contains('is-invalid')).toBe(true)
         expect(document.querySelectorAll('.invalid-feedback')).toHaveLength(2)
@@ -374,19 +366,18 @@ describe('RevisionAutoSave', () => {
         expect(document.querySelector('.invalid-feedback')?.textContent).toBe('Updated')
     })
 
-    it('logs input errors that do not have a label container', () => {
+    it('logs input errors that do not have a label container', async () => {
         const errorLog = vi.spyOn(console, 'log').mockImplementation(() => {})
         document.body.innerHTML = `${markup()}<input id="orphan">`
         module().load(document)
         dispatchCtrlSave()
 
-        requests[0].success({
-            formErrors: [{ propertyPath: 'orphan', message: 'Invalid' }]
-        })
+        await respondErrors(0, [{ propertyPath: 'orphan', message: 'Invalid' }])
         expect(errorLog).toHaveBeenCalledWith(document.getElementById('orphan'))
         expect(document.getElementById('orphan')?.classList.contains('is-invalid')).toBe(true)
 
-        requests[0].success()
+        dispatchCtrlSave()
+        await respond(1, { success: true })
         expect(document.getElementById('orphan')?.classList.contains('is-invalid')).toBe(false)
     })
 })

@@ -54,7 +54,7 @@ describe('dispatchChangeEvent', () => {
 describe('dispatchEmsElementEvent', () => {
     it('dispatches a custom event with detail on the element', () => {
         const form = document.createElement('form')
-        const response = new Response()
+        const response = { success: false } as const
         const listener = vi.fn()
         form.addEventListener('ems:form-fail', listener)
 

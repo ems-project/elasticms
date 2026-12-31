@@ -1,6 +1,6 @@
-import ajaxRequest from '../components/ajaxRequest'
 import { dispatchEmsElementEvent } from '../helpers/events'
 import { serializeForm } from '../helpers/form'
+import { postRequest } from '../helpers/request'
 import type { EmsModule } from '../types/ems-module.ts'
 
 interface AjaxSaveResponse {
@@ -24,7 +24,7 @@ export default class FormAjaxSave implements EmsModule {
             button.dataset.ajaxSaveInitialized = 'true'
             button.addEventListener('click', (event) => {
                 event.preventDefault()
-                this.save(button)
+                void this.save(button)
             })
         })
 
@@ -44,7 +44,7 @@ export default class FormAjaxSave implements EmsModule {
             }
 
             ;(event as CtrlSaveEvent).detail?.parentEvent?.preventDefault()
-            this.save(button)
+            void this.save(button)
         })
     }
 
@@ -60,28 +60,24 @@ export default class FormAjaxSave implements EmsModule {
         return buttons.length === 1 ? buttons[0] : null
     }
 
-    private save(button: HTMLButtonElement): void {
+    private async save(button: HTMLButtonElement): Promise<void> {
         const form = button.form
         const url = button.dataset.ajaxSaveUrl
         if (!form || !url) {
             return
         }
 
-        const request = ajaxRequest.post(url, serializeForm(form))
-        request.success((message: AjaxSaveResponse | string) => {
-            const response: AjaxSaveResponse =
-                typeof message === 'string' ? JSON.parse(message) : message
-            form.querySelectorAll('.has-error').forEach((element) =>
-                element.classList.remove('has-error')
-            )
-            response?.errors?.forEach((error) => {
-                document
-                    .getElementById(error.propertyPath)
-                    ?.parentElement?.classList.add('has-error')
-            })
-        })
-        request.fail((response: Response) => {
+        const response = await postRequest<AjaxSaveResponse>(url, serializeForm(form))
+        if (!response.success) {
             dispatchEmsElementEvent(form, 'ems:form-fail', { form, response })
+            return
+        }
+
+        form.querySelectorAll('.has-error').forEach((element) =>
+            element.classList.remove('has-error')
+        )
+        response.errors?.forEach((error) => {
+            document.getElementById(error.propertyPath)?.parentElement?.classList.add('has-error')
         })
     }
 }

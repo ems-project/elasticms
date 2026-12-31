@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module.ts'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
 import type {
     CalendarEventChange,
     CalendarEventInput,
@@ -51,7 +51,7 @@ class CalendarView {
             locale: dataset.calendarLocale || undefined,
             slotDuration: dataset.calendarSlotDuration || undefined,
             fetchEvents: (start, end) => this.fetchEvents(start, end),
-            onEventChange: (change) => this.replan(change)
+            onEventChange: (change) => void this.replan(change)
         })
     }
 
@@ -97,7 +97,7 @@ class CalendarView {
         return input
     }
 
-    private replan(change: CalendarEventChange): void {
+    private async replan(change: CalendarEventChange): Promise<void> {
         const data: Record<string, string> = {
             ouuid: change.id,
             start: formatDate(change.start, ISO_PATTERN)
@@ -109,7 +109,10 @@ class CalendarView {
             data.end = formatDate(end, ISO_PATTERN)
         }
 
-        ajaxRequest.post(this.replanUrl, data).fail(() => change.revert())
+        const { success } = await postRequest(this.replanUrl, data)
+        if (!success) {
+            change.revert()
+        }
     }
 
     private nextMidnight(value: string): string {

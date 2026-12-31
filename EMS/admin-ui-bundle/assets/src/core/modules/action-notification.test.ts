@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
 import ActionNotification from './action-notification'
 
-vi.mock('../components/ajaxRequest', () => ({ default: { post: vi.fn() } }))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
 const button = (id: string): HTMLButtonElement => document.getElementById(id) as HTMLButtonElement
 
@@ -22,13 +22,13 @@ describe('ActionNotification', () => {
         it('posts the notification request on click', () => {
             document.body.innerHTML = LINK
             new ActionNotification().load(document)
-            expect(ajaxRequest.post).not.toHaveBeenCalled()
+            expect(postRequest).not.toHaveBeenCalled()
 
             const click = new MouseEvent('click', { bubbles: true, cancelable: true })
             document.querySelector('i')?.dispatchEvent(click)
 
             expect(click.defaultPrevented).toBe(true)
-            expect(ajaxRequest.post).toHaveBeenCalledExactlyOnceWith('/notification/add/abc.json', {
+            expect(postRequest).toHaveBeenCalledExactlyOnceWith('/notification/add/abc.json', {
                 templateId: '1',
                 environmentName: 'preview',
                 contentTypeId: '2',
@@ -42,7 +42,7 @@ describe('ActionNotification', () => {
 
             document.querySelector('a')?.click()
 
-            expect(ajaxRequest.post).not.toHaveBeenCalled()
+            expect(postRequest).not.toHaveBeenCalled()
         })
     })
 

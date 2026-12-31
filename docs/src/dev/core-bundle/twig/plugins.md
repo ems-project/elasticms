@@ -4,19 +4,20 @@ You can use some tricks in your ElasticMS views, actions or dashboard to activat
 
 ## Image lazy loading
 
-This plugin avoid to directly load directly all images at page load. But to load images only when
-they close to the viewport. This can be useful when you display a lot of images on a long page.
-
-To use it you need to:
-
-- Add a lazy class to the `IMAGE` tags
-- Specify a default image in the `src` attribute
-- Specify the image to load in the `data-original` attribute
-
-In this example the user Gavatar image is lazy loaded:
+Use the native `loading="lazy"` attribute to load an image only when it comes close to the viewport.
+This can be useful when you display a lot of images on a long page. No plugin is needed.
 
 ```twig
-<img src="{{ asset('images/anonymous.gif', 'emscore') }}" data-original="https://www.gravatar.com/avatar/{{ app.user.email|lower|ems_md5 }}?s=256" class="{{ class }} lazy" alt="{{ app.user.displayName }}" width="128" height="128">
+<img src="https://www.gravatar.com/avatar/{{ app.user.email|lower|ems_md5 }}?s=256" class="{{ class }}" loading="lazy" alt="{{ app.user.displayName }}" width="128" height="128">
+```
+
+## Image fallback
+
+Add a `data-fallback-src` attribute to show another image when the original can not be loaded, for
+example when an external service is not available:
+
+```twig
+<img src="https://www.gravatar.com/avatar/{{ app.user.email|lower|ems_md5 }}?s=256" data-fallback-src="{{ asset('images/anonymous.gif', 'emscore') }}" loading="lazy" alt="{{ app.user.displayName }}">
 ```
 
 ## selectpicker

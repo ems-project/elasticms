@@ -17,7 +17,8 @@ export default class ComponentMediaLibrary implements EmsModule {
             const component = new MediaLibrary(element, {
                 urlMediaLib: '/component/media-lib',
                 urlInitUpload: body.dataset.initUpload ?? '',
-                hashAlgo: body.dataset.hashAlgo ?? ''
+                hashAlgo: body.dataset.hashAlgo ?? '',
+                imageMaxSize: Number(body.dataset.imageMaxSize ?? 0)
             })
 
             element.dispatchEvent(

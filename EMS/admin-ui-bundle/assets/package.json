@@ -85,7 +85,6 @@
         "date-fns": "^4.4.0",
         "fullcalendar": "7.2.0",
         "jquery": "3.7.1",
-        "jquery-lazyload": "1.9.7",
         "jquery-ui-bundle": "1.12.1-migrate",
         "js-beautify": "^2.0.3",
         "promise": "8.3.0",

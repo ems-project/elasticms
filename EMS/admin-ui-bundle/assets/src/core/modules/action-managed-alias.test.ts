@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import ManagedAlias from './managed-alias.ts'
+import ActionManagedAlias from './action-managed-alias.ts'
 
 const MARKUP = `
     <form>
@@ -27,14 +27,14 @@ const choose = (value: string): void => {
     select.dispatchEvent(new Event('change'))
 }
 
-describe('ManagedAlias', () => {
+describe('ActionManagedAlias', () => {
     afterEach(() => {
         document.body.innerHTML = ''
     })
 
     it('checks the form checkboxes that match the selected alias indexes', () => {
         document.body.innerHTML = MARKUP
-        new ManagedAlias().load(document)
+        new ActionManagedAlias().load(document)
 
         choose('alias-a')
 
@@ -45,7 +45,7 @@ describe('ManagedAlias', () => {
 
     it('unchecks all checkboxes when the alias has no indexes', () => {
         document.body.innerHTML = MARKUP
-        new ManagedAlias().load(document)
+        new ActionManagedAlias().load(document)
 
         choose('alias-b')
 
@@ -56,7 +56,7 @@ describe('ManagedAlias', () => {
 
     it('leaves checkboxes untouched when the selected option has no data-indexes', () => {
         document.body.innerHTML = MARKUP
-        new ManagedAlias().load(document)
+        new ActionManagedAlias().load(document)
 
         choose('alias-c')
 
@@ -66,7 +66,7 @@ describe('ManagedAlias', () => {
 
     it('only changes checkboxes inside the same form as the select', () => {
         document.body.innerHTML = `${MARKUP}<input type="checkbox" class="align-index" value="index-1">`
-        new ManagedAlias().load(document)
+        new ActionManagedAlias().load(document)
 
         choose('alias-a')
 
@@ -76,7 +76,7 @@ describe('ManagedAlias', () => {
 
     it('binds only to selects inside the given target element', () => {
         document.body.innerHTML = `<div id="target">${MARKUP}</div>${MARKUP}`
-        new ManagedAlias().load(document.querySelector('#target') as HTMLElement)
+        new ActionManagedAlias().load(document.querySelector('#target') as HTMLElement)
 
         const selects = document.querySelectorAll<HTMLSelectElement>('#managed_alias_align_indexes')
         selects[1].value = 'alias-a'

@@ -1,9 +1,11 @@
 import { FileUploader } from '../components/FileUploader'
+import { rotatedSize } from './image-crop'
+import type { ImageCrop, ImageSize } from './image-crop'
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 export interface ResizeImageOptions {
-    hashAlgo: string
+    hashAlgo?: string
     initUrl: string
     maxSize: number
 }
@@ -29,10 +31,37 @@ export async function resizeImage(
 
     const width = Math.max(1, Math.round(image.width * ratio))
     const height = Math.max(1, Math.round(image.height * ratio))
-    const blob = await drawImage(image, width, height, file.type)
-    const name = resizedName(file.name, width, height)
+    const blob = await drawImage(width, height, file.type, (context) =>
+        context.drawImage(image, 0, 0, width, height)
+    )
 
-    return uploadImage(new File([blob], name, { type: blob.type }), hashAlgo, initUrl)
+    return uploadImage(blob, resizedName(file.name, width, height), hashAlgo, initUrl)
+}
+
+export async function cropImage(
+    image: HTMLImageElement,
+    crop: ImageCrop,
+    { name, type }: { name: string; type: string },
+    { hashAlgo, initUrl, maxSize }: ResizeImageOptions
+): Promise<ResizedImage & ImageSize> {
+    const { naturalWidth, naturalHeight } = image
+    const ratio = maxSize > 0 ? Math.min(1, maxSize / Math.max(crop.width, crop.height)) : 1
+    const width = Math.max(1, Math.round(crop.width * ratio))
+    const height = Math.max(1, Math.round(crop.height * ratio))
+    const rotated = rotatedSize({ width: naturalWidth, height: naturalHeight }, crop.rotate)
+
+    const blob = await drawImage(width, height, type, (context) => {
+        context.imageSmoothingQuality = 'high'
+        context.scale(width / crop.width, height / crop.height)
+        context.translate(rotated.width / 2 - crop.x, rotated.height / 2 - crop.y)
+        context.rotate((crop.rotate * Math.PI) / 180)
+        context.scale(crop.flipHorizontal ? -1 : 1, crop.flipVertical ? -1 : 1)
+        context.drawImage(image, -naturalWidth / 2, -naturalHeight / 2)
+    })
+
+    const uploaded = await uploadImage(blob, resizedName(name, width, height), hashAlgo, initUrl)
+
+    return { ...uploaded, width, height }
 }
 
 function readDataUrl(file: File): Promise<string> {
@@ -54,15 +83,16 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 }
 
 function drawImage(
-    image: HTMLImageElement,
     width: number,
     height: number,
-    type: string
+    type: string,
+    draw: (context: CanvasRenderingContext2D) => void
 ): Promise<Blob> {
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
-    canvas.getContext('2d')?.drawImage(image, 0, 0, width, height)
+    const context = canvas.getContext('2d')
+    if (context) draw(context)
 
     return new Promise((resolve, reject) => {
         canvas.toBlob(
@@ -80,11 +110,16 @@ function resizedName(name: string, width: number, height: number): string {
     return `${basename}_${width}x${height}${extension}`
 }
 
-function uploadImage(file: File, hashAlgo: string, initUrl: string): Promise<ResizedImage> {
+function uploadImage(
+    blob: Blob,
+    name: string,
+    hashAlgo: string | undefined,
+    initUrl: string
+): Promise<ResizedImage> {
     return new Promise((resolve, reject) => {
         let hash = ''
         new FileUploader({
-            file,
+            file: new File([blob], name, { type: blob.type }),
             algo: hashAlgo,
             initUrl,
             onHashAvailable: (value) => {

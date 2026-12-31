@@ -79,6 +79,11 @@ With the EMSCoreBundle command `ems:asset:clean` you can remove from the databas
 references that are not used by at least one revision. Typically, it cleans files that have been
 uploaded in a document but the or document has never been finalized, or the file has been replaced.
 
+> Edited WYSIWYG images are only referenced by a
+> [processor config](processors.md#edited-images-in-asset-links), not by the revision itself. This
+> command dereferences them, so they won't be synchronized to a new storage. Don't drop the old
+> storage if your documents contain edited images.
+
 Now if you define a new storage you'll be able to synchronize it with `ems:asset:synchronize`. This
 command is only synchronizing the referenced files.
 

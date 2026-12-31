@@ -4,10 +4,12 @@ import IconRefresh from '@tabler/icons/outline/refresh.svg?raw'
 import IconJustifyLeft from '@tabler/icons/outline/align-left.svg?raw'
 import IconJustifyCenter from '@tabler/icons/outline/align-center.svg?raw'
 import IconJustifyRight from '@tabler/icons/outline/align-right.svg?raw'
+import { croppedDisplaySize } from '../../../../helpers/image-crop.ts'
 import { FileUploader } from '../../../FileUploader.ts'
 import { TiptapEditor } from '../../Editor.ts'
 import type { ImageAttrs } from './Node.ts'
 import { openImageBrowser } from './Browser.ts'
+import { canCropImage, openImageCropDialog } from './Crop.ts'
 import { findImageFigure, getImageCaption, removeImage, updateImageCaption } from './Caption.ts'
 import { buttonDashboardImage } from '../../UI/BrowseDashboard.ts'
 
@@ -109,6 +111,7 @@ export function openImageDialog(editor: TiptapEditor): void {
         heightInput.value = ''
         previewImg.src = url
         if (url) error.hidden = true
+        updateCropButton()
     })
 
     const urlField = document.createElement('div')
@@ -122,6 +125,7 @@ export function openImageDialog(editor: TiptapEditor): void {
         heightInput.value = ''
         previewImg.src = url
         error.hidden = true
+        updateCropButton()
     }
 
     const browseField = document.createElement('div')
@@ -130,6 +134,25 @@ export function openImageDialog(editor: TiptapEditor): void {
     urlButtonsRow.className = 'tiptap-image-url-buttons-row'
     urlButtonsRow.append(...buildImageUrlButtons(editor, handleUrlSelected))
     browseField.appendChild(urlButtonsRow)
+
+    const cropBtn = document.createElement('button')
+    cropBtn.type = 'button'
+    cropBtn.className = 'ems-btn'
+    cropBtn.textContent = editor.trans('image_crop')
+    cropBtn.addEventListener('click', () => {
+        openImageCropDialog(editor, urlInput.value.trim(), (url, size) => {
+            const display = croppedDisplaySize(size, widthInput.value || null)
+            urlInput.value = url
+            widthInput.value = display.width
+            heightInput.value = display.height ?? ''
+            previewImg.src = url
+        })
+    })
+    urlButtonsRow.appendChild(cropBtn)
+    const updateCropButton = () => {
+        cropBtn.disabled = !canCropImage(editor, urlInput.value.trim())
+    }
+    updateCropButton()
 
     const altInput = document.createElement('input')
     altInput.type = 'text'

@@ -63,6 +63,7 @@ final class EmsFields
     public const string ASSET_SEED = '_seed';
     public const string ASSET_CONFIG_X = '_x';
     public const string ASSET_CONFIG_Y = '_y';
+    public const string ASSET_CONFIG_IMAGE_EDITOR_SETTINGS = '_image_editor_settings';
     public const string ASSET_CONFIG_CANONICAL = '_canonical';
     public const string ASSET_CONFIG_PATH_IN_ARCHIVE = '_path_in_archive';
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resizeImage } from './resize-image'
+import { cropImage, resizeImage } from './resize-image'
+import type { ImageCrop } from './image-crop'
 import { FileUploader } from '../components/FileUploader'
 
 vi.mock('../components/FileUploader', () => ({ FileUploader: vi.fn() }))
@@ -126,5 +127,118 @@ describe('resizeImage', () => {
         await expect(resizeImage(file(), options)).rejects.toThrow(
             'Error 500 during upload of resized image with message: Failed'
         )
+    })
+})
+
+describe('cropImage', () => {
+    // Applies the canvas transformations to know where the corners of the image end up.
+    class Context {
+        matrix = [1, 0, 0, 1, 0, 0]
+        corners: number[][] = []
+
+        private multiply([a, b, c, d, e, f]: number[]) {
+            const [ma, mb, mc, md, me, mf] = this.matrix
+            this.matrix = [
+                ma * a + mc * b,
+                mb * a + md * b,
+                ma * c + mc * d,
+                mb * c + md * d,
+                ma * e + mc * f + me,
+                mb * e + md * f + mf
+            ]
+        }
+        scale = (x: number, y: number) => this.multiply([x, 0, 0, y, 0, 0])
+        translate = (x: number, y: number) => this.multiply([1, 0, 0, 1, x, y])
+        rotate = (r: number) =>
+            this.multiply([Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0])
+        drawImage = (source: HTMLImageElement, x: number, y: number) => {
+            const [a, b, c, d, e, f] = this.matrix
+            const point = (px: number, py: number) =>
+                [a * px + c * py + e, b * px + d * py + f].map((v) => Math.round(v) + 0)
+            this.corners = [
+                point(x, y),
+                point(x + source.naturalWidth, y),
+                point(x, y + source.naturalHeight)
+            ]
+        }
+    }
+
+    const full: ImageCrop = {
+        x: 0,
+        y: 0,
+        width: 60,
+        height: 40,
+        rotate: 0,
+        flipHorizontal: false,
+        flipVertical: false
+    }
+    let context: Context
+
+    const crop = (values: Partial<ImageCrop>, maxSize = 0) => {
+        const image = new Image()
+        Object.defineProperties(image, {
+            naturalWidth: { value: 60 },
+            naturalHeight: { value: 40 }
+        })
+        return cropImage(
+            image,
+            { ...full, ...values },
+            { name: 'photo.jpg', type: 'image/jpeg' },
+            { ...options, maxSize }
+        )
+    }
+
+    beforeEach(() => {
+        context = new Context()
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
+        vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback, type) =>
+            callback(new Blob(['cropped'], { type }))
+        )
+        vi.mocked(FileUploader).mockImplementation(function ({
+            onHashAvailable,
+            onUploaded
+        }: Options) {
+            onHashAvailable?.('hash')
+            onUploaded?.('/view', '/preview')
+        } as never)
+    })
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+        vi.clearAllMocks()
+    })
+
+    // Corners of the original image: top left, top right and bottom left.
+    it.each([
+        ['full image', {}, '0,0 60,0 0,40'],
+        ['crop', { x: 10, y: 5, width: 30, height: 20 }, '-10,-5 50,-5 -10,35'],
+        ['clockwise', { rotate: 90, width: 40, height: 60 }, '40,0 40,60 0,0'],
+        ['half turn', { rotate: 180 }, '60,40 0,40 60,0'],
+        ['counterclockwise', { rotate: 270, width: 40, height: 60 }, '0,60 0,0 40,60'],
+        ['flip horizontal', { flipHorizontal: true }, '60,0 0,0 60,40'],
+        ['flip vertical', { flipVertical: true }, '0,40 60,40 0,0'],
+        [
+            'flip before rotate and crop',
+            { flipHorizontal: true, rotate: 90, x: 10, y: 20, width: 20, height: 30 },
+            '30,40 30,-20 -10,40'
+        ]
+    ] as [string, Partial<ImageCrop>, string][])('draws: %s', async (_name, values, corners) => {
+        await crop(values)
+
+        expect(context.corners.join(' ')).toBe(corners)
+    })
+
+    it.each([
+        [0, 60, 40, '0,0 60,0 0,40'],
+        [100, 60, 40, '0,0 60,0 0,40'],
+        [30, 30, 20, '0,0 30,0 0,20']
+    ])('limits the size to %s', async (maxSize, width, height, corners) => {
+        const result = await crop({}, maxSize)
+
+        expect(result).toEqual({ hash: 'hash', url: '/preview', width, height })
+        expect(context.corners.join(' ')).toBe(corners)
+        const { file } = vi.mocked(FileUploader).mock.calls[0][0]
+        expect(file.name).toBe(`photo_${width}x${height}.jpg`)
+        expect(file.type).toBe('image/jpeg')
     })
 })

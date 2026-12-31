@@ -10,6 +10,7 @@ use Elastica\Query\Term;
 use EMS\CommonBundle\Common\Admin\AdminHelper;
 use EMS\CommonBundle\Common\Command\AbstractCommand;
 use EMS\CommonBundle\Common\EMSLink;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Common\Spreadsheet\SpreadsheetGeneratorService;
 use EMS\CommonBundle\Contracts\CoreApi\CoreApiInterface;
 use EMS\CommonBundle\Contracts\Spreadsheet\SpreadsheetGeneratorServiceInterface;
@@ -170,6 +171,11 @@ final class UpdateFileLinks extends AbstractCommand
     {
         $link = EMSLink::fromMatch($match);
         $hash = $link->getOuuid();
+        if (null !== ImageEditorSettings::getLinkConfigHash($link->getQuery())) {
+            $this->logAssetLink($key, $link, $value, \sprintf('Edited image link skipped for %s.', $hash));
+
+            return;
+        }
         $found = $this->findMediaFileByHash($link, $hash, $value);
         $status = \sprintf('No Media Library object link found for %s.', $hash);
         if ($found && $this->force) {

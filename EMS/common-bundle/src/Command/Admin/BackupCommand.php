@@ -8,6 +8,7 @@ use EMS\CommonBundle\Command\Document\DownloadCommand;
 use EMS\CommonBundle\Common\Admin\AdminHelper;
 use EMS\CommonBundle\Common\Admin\ConfigHelper;
 use EMS\CommonBundle\Common\Command\AbstractCommand;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Contracts\CoreApi\CoreApiInterface;
 use EMS\CommonBundle\Helper\EmsFields;
 use EMS\CommonBundle\Search\Search;
@@ -318,6 +319,11 @@ class BackupCommand extends AbstractCommand
                     : "$hash.bin";
 
                 $this->extractAsset($hash, $filename);
+
+                $configHash = ImageEditorSettings::getLinkConfigHash($query);
+                if (null !== $configHash) {
+                    $this->extractAsset($configHash, 'assetConfig.json');
+                }
             }
         }
     }

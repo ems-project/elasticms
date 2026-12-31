@@ -7,6 +7,7 @@ namespace EMS\ClientHelperBundle\Helper\Routing\Url;
 use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequest;
 use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequestManager;
 use EMS\CommonBundle\Common\EMSLink;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Helper\EmsFields;
 use EMS\CommonBundle\Twig\AssetExtension;
 use EMS\Helpers\Html\MimeTypes;
@@ -93,6 +94,9 @@ final class Transformer
             if ('' !== $query) {
                 \parse_str(\str_replace('&amp;', '&', $query), $params);
                 unset($params['name'], $params['type']);
+                if ('asset' === $match['link_type']) {
+                    unset($params[ImageEditorSettings::QUERY_PARAMETER]);
+                }
                 $query = \http_build_query($params);
                 $match['query'] = $query;
             }
@@ -132,8 +136,11 @@ final class Transformer
             $assetConfig = $this->assetSrcImageConfig;
         }
 
+        $configHash = ImageEditorSettings::getLinkConfigHash($emsLink->getQuery());
+        $resizedHash = null === $configHash ? null : ImageEditorSettings::getResizedHash($this->assetExtension->jsonFromFile($configHash));
+
         return $this->assetExtension->assetPath([
-            EmsFields::CONTENT_FILE_HASH_FIELD => $emsLink->getOuuid(),
+            EmsFields::CONTENT_FILE_HASH_FIELD => $resizedHash ?? $emsLink->getOuuid(),
             EmsFields::CONTENT_FILE_NAME_FIELD => $emsLink->getQuery()['name'] ?? 'asset',
             EmsFields::CONTENT_MIME_TYPE_FIELD => $emsLink->getQuery()['type'] ?? MimeTypes::APPLICATION_OCTET_STREAM->value,
         ], $assetConfig);

@@ -165,6 +165,15 @@ image" option. Right-clicking also offers a "Remove image" option directly in th
 needing to open the dialog. Selecting an image and pressing Delete or Backspace removes it the same
 way.
 
+**Crop** — right-click an image and choose "Crop image", or use the button with the same name in the
+image dialog, to crop, rotate (per 90 degrees), flip and zoom. The original file is never changed:
+reopening the crop dialog shows the original image with the previous selection, and "Reset to
+original" followed by "Apply" restores it. The alternative text, caption, alignment and text wrap
+are kept, and the height follows the new proportions. Cropping is available for JPEG, PNG and WebP
+images stored in elasticMS, not for SVG, GIF or external images. The browser generates the cropped
+image, limited to `EMSCO_IMAGE_MAX_SIZE`, always starting from the original file. See the
+[link format](/dev/common-bundle/processors.md#edited-images-in-asset-links).
+
 Selected images are highlighted the same way as other special content blocks (like embeds), so it's
 always clear what you're about to edit or delete.
 

@@ -136,6 +136,11 @@ With this processor you'll be able to generate images from a source asset:
   storage services defined.
 - `_rotate` The source image will be rotated (in degrees). Default value `0`. Must contain an
   integer or a float.
+- `_image_resized_hash` hash of an edited or resized version of the asset. If defined, that image is
+  used as source instead of the original, and all other options are applied to it. See
+  [Edited images in asset links](#edited-images-in-asset-links). Default value `null`.
+- `_image_editor_settings` settings to restore the image editor, ignored by the processor. Default
+  value `null`.
 - `_auto_rotate` If set to `true`, the source image will be rotated following the `Orientation`
   defined in the image's metadata (if defined). Default value `true`. Possible values are `true` or
   `false`.
@@ -169,6 +174,49 @@ proportion of the original image:
    _quality: 0
 }) }}">
 ```
+
+### Edited images in asset links
+
+An asset link to an edited (e.g. cropped) JPEG, PNG or WebP image refers to a processor config:
+
+```text
+ems://asset:{hash}?type={mime_type}&name={filename}&config={config_hash}
+```
+
+The `hash` always refers to the original file. The edited image is generated and uploaded by the
+browser, limited to [EMSCO_IMAGE_MAX_SIZE](/elasticms-admin/environment-variables.md). Its hash is
+saved in the config, which is stored as an asset:
+
+```json
+{
+    "_config_type": "image",
+    "_height": 0,
+    "_image_editor_settings": {
+        "crop": { "height": 200, "width": 300, "x": 10, "y": 20 },
+        "flip_horizontal": false,
+        "flip_vertical": true,
+        "rotate": 90
+    },
+    "_image_format": "jpeg",
+    "_image_resized_hash": "{edited_image_hash}",
+    "_mime_type": "image/jpeg",
+    "_quality": 90,
+    "_width": 0
+}
+```
+
+The `_image_editor_settings` are only used to restore the editor:
+
+- `crop`: integers, in pixels of the flipped and rotated original image
+- `rotate`: `0`, `90`, `180` or `270` degrees clockwise. Default value `0`
+- `flip_horizontal` and `flip_vertical`: default value `false`
+
+The image is first flipped, then rotated and finally cropped. Links without a `config` parameter
+show the original image.
+
+On websites the `emsch_routing` Twig filter replaces the original by the edited image. If defined,
+`EMSCH_ASSET_SRC_IMAGE_CONFIG` is applied to the edited image. The config and the edited image must
+be available in the storage services of the website.
 
 ## ZIP processor
 

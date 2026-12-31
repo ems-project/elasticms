@@ -15,6 +15,7 @@ export class WysiwygProfile {
         searchUrl: string | null
         emsAjaxPaste?: string
         imageBrowser_listUrl?: string
+        imageCropUrl?: string
         ems?: {
             urlTypes?: string[]
             urlTargetDefaultBlank?: string[]

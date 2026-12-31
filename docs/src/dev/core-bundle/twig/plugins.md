@@ -11,6 +11,15 @@ This can be useful when you display a lot of images on a long page. No plugin is
 <img src="https://www.gravatar.com/avatar/{{ app.user.email|lower|ems_md5 }}?s=256" class="{{ class }}" loading="lazy" alt="{{ app.user.displayName }}" width="128" height="128">
 ```
 
+## Image fallback
+
+Add a `data-fallback-src` attribute to show another image when the original can not be loaded, for
+example when an external service is not available:
+
+```twig
+<img src="https://www.gravatar.com/avatar/{{ app.user.email|lower|ems_md5 }}?s=256" data-fallback-src="{{ asset('images/anonymous.gif', 'emscore') }}" loading="lazy" alt="{{ app.user.displayName }}">
+```
+
 ## selectpicker
 
 This is nice looking plugin for `SELECT` tags. Add a `selectpicker` class to the `SELECT` tag to

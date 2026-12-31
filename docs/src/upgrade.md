@@ -54,6 +54,8 @@ showing their placeholder. Use the native `loading` attribute instead:
 + <img src="image.png" loading="lazy">
 ```
 
+Add `data-fallback-src="placeholder.gif"` to show the placeholder when the image can not be loaded.
+
 ### Legacy routes name removed
 
 - job.start -> emsco_job_start

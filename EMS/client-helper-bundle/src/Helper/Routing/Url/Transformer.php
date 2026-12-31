@@ -7,6 +7,7 @@ namespace EMS\ClientHelperBundle\Helper\Routing\Url;
 use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequest;
 use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequestManager;
 use EMS\CommonBundle\Common\EMSLink;
+use EMS\CommonBundle\Common\ImageCrop;
 use EMS\CommonBundle\Helper\EmsFields;
 use EMS\CommonBundle\Twig\AssetExtension;
 use EMS\Helpers\Html\MimeTypes;
@@ -93,6 +94,9 @@ final class Transformer
             if ('' !== $query) {
                 \parse_str(\str_replace('&amp;', '&', $query), $params);
                 unset($params['name'], $params['type']);
+                if ('asset' === $match['link_type']) {
+                    unset($params[ImageCrop::QUERY_PARAMETER]);
+                }
                 $query = \http_build_query($params);
                 $match['query'] = $query;
             }
@@ -130,6 +134,14 @@ final class Transformer
             $assetConfig = [EmsFields::ASSET_CONFIG_URL_TYPE => UrlGeneratorInterface::NETWORK_PATH];
         } elseif (isset($match['src']) && \is_string($mimetype) && \str_starts_with($mimetype, 'image/')) {
             $assetConfig = $this->assetSrcImageConfig;
+        }
+
+        $configHash = ImageCrop::getLinkConfigHash($emsLink->getQuery());
+        if (null !== $configHash) {
+            $linkConfig = $this->assetExtension->jsonFromFile($configHash);
+            $assetConfig = EmsFields::ASSET_CONFIG_TYPE_IMAGE === ($assetConfig[EmsFields::ASSET_CONFIG_TYPE] ?? null)
+                ? [...$assetConfig, EmsFields::ASSET_CONFIG_CROP => $linkConfig[EmsFields::ASSET_CONFIG_CROP] ?? null]
+                : [...$linkConfig, ...$assetConfig];
         }
 
         return $this->assetExtension->assetPath([

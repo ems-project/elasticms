@@ -66,6 +66,7 @@ class EmsFieldsAiTest extends TestCase
             ['ASSET_CONFIG_AUTO_ROTATE', '_auto_rotate'],
             ['ASSET_CONFIG_FLIP_HORIZONTAL', '_flip_horizontal'],
             ['ASSET_CONFIG_FLIP_VERTICAL', '_flip_vertical'],
+            ['ASSET_CONFIG_CROP', '_crop'],
             ['ASSET_CONFIG_USERNAME', '_username'],
             ['ASSET_CONFIG_PASSWORD', '_password'],
             ['ASSET_CONFIG_AFTER', '_after'],

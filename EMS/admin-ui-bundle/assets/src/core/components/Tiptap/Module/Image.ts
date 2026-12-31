@@ -1,3 +1,4 @@
+import IconCrop from '@tabler/icons/outline/crop.svg?raw'
 import IconPhoto from '@tabler/icons/outline/photo.svg?raw'
 import IconTrash from '@tabler/icons/outline/trash.svg?raw'
 import '@css/core/components/tiptap/_image.scss'
@@ -5,6 +6,7 @@ import { TiptapModule } from '../Types.ts'
 import { TiptapEditor } from '../Editor.ts'
 import { createImageBlockNode, createImageNode } from './Image/Node.ts'
 import { createImageUploadExtension } from './Image/Upload.ts'
+import { canCropSelectedImage, cropSelectedImage } from './Image/Crop.ts'
 import { openImageDialog } from './Image/Dialog.ts'
 import { ImageCaption, ImageFigure, removeImage } from './Image/Caption.ts'
 
@@ -41,9 +43,16 @@ export const ImageModule: TiptapModule = {
                 command: (editor: TiptapEditor) => openImageDialog(editor)
             },
             {
+                label: 'image_crop',
+                icon: IconCrop,
+                order: 1,
+                command: (editor: TiptapEditor) => cropSelectedImage(editor),
+                disabled: (editor: TiptapEditor) => !canCropSelectedImage(editor)
+            },
+            {
                 label: 'image_remove',
                 icon: IconTrash,
-                order: 1,
+                order: 2,
                 command: (editor: TiptapEditor) => removeImage(editor.tiptap)
             }
         ]

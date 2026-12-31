@@ -50,6 +50,7 @@ class Image
         }
 
         $image = $this->autorotate($filename, $image);
+        $image = $this->applyCrop($image);
         $this->applyFlips($image, $this->config->getFlipHorizontal(), $this->config->getFlipVertical());
         $image = $this->rotate($image, $this->config->getRotate());
 
@@ -289,6 +290,30 @@ class Image
         \imagecopy($image, $stamp, (int) (($width - $sx) / 2), (int) (($height - $sy) / 2), 0, 0, $sx, $sy);
 
         return $image;
+    }
+
+    private function applyCrop(\GdImage $image): \GdImage
+    {
+        if (null === $crop = $this->config->getCrop()) {
+            return $image;
+        }
+
+        $this->applyFlips($image, $crop->flipHorizontal, $crop->flipVertical);
+        $image = $this->rotate($image, (360 - $crop->rotate) % 360);
+
+        $x = \min($crop->x, \imagesx($image) - 1);
+        $y = \min($crop->y, \imagesy($image) - 1);
+        $cropped = \imagecrop($image, [
+            'x' => $x,
+            'y' => $y,
+            'width' => \min($crop->width, \imagesx($image) - $x),
+            'height' => \min($crop->height, \imagesy($image) - $y),
+        ]);
+        if (false === $cropped) {
+            throw new \RuntimeException('Could not crop the image');
+        }
+
+        return $cropped;
     }
 
     private function applyFlips(\GdImage $image, bool $flipHorizontal, bool $flipVertical): void

@@ -1,0 +1,41 @@
+@import 'cropperjs/dist/cropper.css';
+
+dialog.ems-dialog .dialog-body.tiptap-dialog-image-crop {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .tiptap-image-crop-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        svg {
+            display: block;
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    .tiptap-image-crop-status {
+        margin: 0;
+        font-size: 13px;
+        color: var(--tiptap-text-muted, #666);
+
+        &.is-error {
+            color: var(--danger, #dc3545);
+        }
+    }
+
+    .tiptap-image-crop-stage {
+        width: 100%;
+        height: min(55vh, 480px);
+        overflow: hidden;
+
+        > img {
+            display: block;
+            max-width: 100%;
+            opacity: 0;
+        }
+    }
+}

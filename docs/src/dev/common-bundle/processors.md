@@ -136,6 +136,9 @@ With this processor you'll be able to generate images from a source asset:
   storage services defined.
 - `_rotate` The source image will be rotated (in degrees). Default value `0`. Must contain an
   integer or a float.
+- `_crop` crops the source image before any other transformation, except `_auto_rotate`. The format
+  is described in [Cropped images in asset links](#cropped-images-in-asset-links). It can be
+  combined with `_resize`. Default value `null`. Invalid values are ignored.
 - `_auto_rotate` If set to `true`, the source image will be rotated following the `Orientation`
   defined in the image's metadata (if defined). Default value `true`. Possible values are `true` or
   `false`.
@@ -169,6 +172,42 @@ proportion of the original image:
    _quality: 0
 }) }}">
 ```
+
+### Cropped images in asset links
+
+An asset link to a cropped JPEG, PNG or WebP image refers to a processor config:
+
+```text
+ems://asset:{hash}?type={mime_type}&name={filename}&config={config_hash}
+```
+
+The `hash` always refers to the original file. The `config_hash` refers to a processor config,
+stored as an asset, with a `_crop` option:
+
+```json
+{
+    "_config_type": "image",
+    "_crop": "10,20,300,200,90,0,1",
+    "_height": 0,
+    "_image_format": "jpeg",
+    "_mime_type": "image/jpeg",
+    "_quality": 90,
+    "_width": 0
+}
+```
+
+The `_crop` value contains `x,y,width,height,rotate,flipH,flipV`:
+
+- `x`, `y`, `width` and `height`: integers, in pixels of the flipped and rotated image
+- `rotate`: `0`, `90`, `180` or `270` degrees clockwise. This is the opposite direction of `_rotate`
+- `flipH` and `flipV`: `0` or `1`
+
+The image is first flipped, then rotated and finally cropped. Links without a `config` parameter
+show the original image.
+
+The admin uses the config as is. On websites the `emsch_routing` Twig filter combines the `_crop`
+option with `EMSCH_ASSET_SRC_IMAGE_CONFIG`, so a configured `_resize` is applied to the cropped
+image. The config must be available in the storage services of the website.
 
 ## ZIP processor
 

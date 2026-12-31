@@ -11,7 +11,7 @@ use EMS\ClientHelperBundle\Helper\Elasticsearch\ClientRequestManager;
 use EMS\ClientHelperBundle\Helper\Environment\EnvironmentHelper;
 use EMS\ClientHelperBundle\Helper\Routing\Url\Generator;
 use EMS\ClientHelperBundle\Helper\Routing\Url\Transformer;
-use EMS\CommonBundle\Common\ImageCrop;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Service\ElasticaService;
 use EMS\CommonBundle\Twig\AssetExtension;
 use PHPUnit\Framework\TestCase;
@@ -24,7 +24,7 @@ use Twig\Environment;
 final class TransformerTest extends TestCase
 {
     private const string LINK = 'ems://asset:abc?type=image%2Fjpeg&amp;name=photo.jpg';
-    private const string CROP = '10,20,300,200,90,0,1';
+    private const array SETTINGS = ['crop' => ['x' => 10, 'y' => 20, 'width' => 300, 'height' => 200], 'rotate' => 90];
     private const array SRC_CONFIG = [
         '_image_format' => 'webp',
         '_config_type' => 'image',
@@ -37,40 +37,41 @@ final class TransformerTest extends TestCase
     /** @var array<mixed> */
     private array $assetConfig = [];
 
-    public function testWithoutCrop(): void
+    public function testOriginalImage(): void
     {
-        self::assertSame('<img src="/asset">', $this->transform('<img src="'.self::LINK.'">'));
+        self::assertSame('<img src="/asset/abc">', $this->transform('<img src="'.self::LINK.'">'));
         self::assertSame(self::SRC_CONFIG, $this->assetConfig);
 
-        self::assertSame('<a href="/asset">', $this->transform('<a href="'.self::LINK.'">'));
+        self::assertSame('<a href="/asset/abc">', $this->transform('<a href="'.self::LINK.'">'));
         self::assertSame([], $this->assetConfig);
     }
 
-    public function testCropIsCombinedWithTheSrcConfig(): void
+    public function testEditedImageUsesTheSrcConfig(): void
     {
-        self::assertSame('<img src="/asset">', $this->transform('<img src="'.self::LINK.'&amp;config=c0f1">'));
-        self::assertSame([...self::SRC_CONFIG, '_crop' => self::CROP], $this->assetConfig);
+        self::assertSame('<img src="/asset/def">', $this->transform('<img src="'.self::LINK.'&amp;config=c0f1">'));
+        self::assertSame(self::SRC_CONFIG, $this->assetConfig);
     }
 
-    public function testCropWithAssetFilePath(): void
+    public function testEditedImageWithAssetFilePath(): void
     {
-        $this->transform('<img src="'.self::LINK.'&config=c0f1">', ['asset_file_path' => true]);
-
-        self::assertTrue($this->assetConfig['_get_file_path']);
-        self::assertSame('image', $this->assetConfig['_config_type']);
-        self::assertSame(self::CROP, $this->assetConfig['_crop']);
-        self::assertSame(0, $this->assetConfig['_width']);
+        self::assertSame('<img src="/asset/def">', $this->transform('<img src="'.self::LINK.'&config=c0f1">', ['asset_file_path' => true]));
+        self::assertSame(['_get_file_path' => true], $this->assetConfig);
     }
 
-    public function testCropWithoutSrc(): void
+    public function testEditedImageWithoutSrc(): void
     {
-        self::assertSame('<a href="/asset">', $this->transform('<a href="'.self::LINK.'&config=c0f1">'));
-        self::assertSame(self::CROP, $this->assetConfig['_crop']);
+        self::assertSame('<a href="/asset/def">', $this->transform('<a href="'.self::LINK.'&config=c0f1">'));
+        self::assertSame([], $this->assetConfig);
+    }
+
+    public function testConfigWithoutEditedImage(): void
+    {
+        self::assertSame('<img src="/asset/abc">', $this->transform('<img src="'.self::LINK.'&config=c0f2">'));
     }
 
     public function testInvalidConfigIsIgnored(): void
     {
-        self::assertSame('<img src="/asset?foo=bar">', $this->transform('<img src="'.self::LINK.'&config=nope&foo=bar">'));
+        self::assertSame('<img src="/asset/abc?foo=bar">', $this->transform('<img src="'.self::LINK.'&config=nope&foo=bar">'));
         self::assertSame(self::SRC_CONFIG, $this->assetConfig);
     }
 
@@ -83,10 +84,11 @@ final class TransformerTest extends TestCase
         $assetExtension->method('assetPath')->willReturnCallback(function (array $file, array $assetConfig): string {
             $this->assetConfig = $assetConfig;
 
-            return '/asset';
+            return '/asset/'.$file['sha1'];
         });
         $assetExtension->method('jsonFromFile')->willReturnMap([
-            ['c0f1', ImageCrop::fromString(self::CROP)->toAssetConfig('image/jpeg')],
+            ['c0f1', ImageEditorSettings::tryFrom(self::SETTINGS)?->toAssetConfig('def', 'image/jpeg')],
+            ['c0f2', ['_config_type' => 'image']],
         ]);
         $router = $this->createStub(RouterInterface::class);
         $router->method('getContext')->willReturn(new RequestContext());

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EMS\CoreBundle\Controller\Wysiwyg;
 
-use EMS\CommonBundle\Common\ImageCrop;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Helper\EmsFields;
 use EMS\CommonBundle\Routes as CommonRoutes;
 use EMS\CommonBundle\Storage\NotFoundException;
@@ -48,7 +48,9 @@ readonly class ImageCropController
                 'name' => $image['name'],
                 'type' => $image['type'],
             ]),
-            'crop' => $image['crop']?->__toString(),
+            'name' => $image['name'],
+            'type' => $image['type'],
+            'settings' => $image['settings']?->toArray(),
         ]);
     }
 
@@ -61,26 +63,28 @@ readonly class ImageCropController
         }
 
         $src = $data['src'] ?? null;
-        $crop = ImageCrop::tryFrom($data['crop'] ?? null);
-        if (!\is_string($src) || null === $crop) {
-            throw new BadRequestHttpException('Invalid src or crop');
+        $resizedHash = $data['resizedHash'] ?? null;
+        $settings = ImageEditorSettings::tryFrom($data['settings'] ?? null);
+        if (!\is_string($src) || !\is_string($resizedHash) || null === $settings) {
+            throw new BadRequestHttpException('Invalid src, resizedHash or settings');
         }
 
         $image = $this->getImage($request, $src);
-        $config = $crop->toAssetConfig($image['type']);
+        $type = $this->getImageType($resizedHash);
+        $config = $settings->toAssetConfig($resizedHash, $type);
         $this->storageManager->saveConfig($config, StorageInterface::STORAGE_USAGE_ASSET);
 
         return new JsonResponse([
             'url' => $this->assetExtension->assetPath([
                 EmsFields::CONTENT_FILE_HASH_FIELD => $image['hash'],
                 EmsFields::CONTENT_FILE_NAME_FIELD => $image['name'],
-                EmsFields::CONTENT_MIME_TYPE_FIELD => $image['type'],
+                EmsFields::CONTENT_MIME_TYPE_FIELD => $type,
             ], $config, referenceType: UrlGeneratorInterface::ABSOLUTE_PATH),
         ]);
     }
 
     /**
-     * @return array{hash: string, name: string, type: string, crop: ?ImageCrop}
+     * @return array{hash: string, name: string, type: string, settings: ?ImageEditorSettings}
      */
     private function getImage(Request $request, string $src): array
     {
@@ -93,26 +97,33 @@ readonly class ImageCropController
         \parse_str($url['query'] ?? '', $query);
 
         $match = $this->match(\substr($path, \strlen($baseUrl)));
-        [$hash, $name, $crop] = match ($match['_route'] ?? null) {
+        [$hash, $name, $settings] = match ($match['_route'] ?? null) {
             self::ROUTE_FILE_VIEW, self::ROUTE_FILE_VIEW_ALIAS => [$match['sha1'], $query['name'] ?? null, null],
-            CommonRoutes::ASSET->value => [$match['hash'], $match['filename'], $this->getCrop($match['hash_config'])],
+            CommonRoutes::ASSET->value => [$match['hash'], $match['filename'], $this->getSettings($match['hash_config'])],
             default => throw new BadRequestHttpException('The image is not an elasticMS asset'),
         };
 
-        if (!$this->storageManager->head($hash)) {
-            throw new NotFoundHttpException(\sprintf('Image %s not found', $hash));
-        }
-        $type = $this->assetExtension->imageInfo($hash)['mimeType'] ?? '';
-        if (!ImageCrop::supports($type)) {
-            throw new BadRequestHttpException('This file can not be cropped');
-        }
+        $type = $this->getImageType($hash);
 
         return [
             'hash' => $hash,
             'name' => Config::fixFileExtension(\is_string($name) && '' !== $name ? $name : 'image', $type),
             'type' => $type,
-            'crop' => $crop,
+            'settings' => $settings,
         ];
+    }
+
+    private function getImageType(string $hash): string
+    {
+        if (!$this->storageManager->head($hash)) {
+            throw new NotFoundHttpException(\sprintf('Image %s not found', $hash));
+        }
+        $type = $this->assetExtension->imageInfo($hash)['mimeType'] ?? '';
+        if (!ImageEditorSettings::supports($type)) {
+            throw new BadRequestHttpException('This file can not be cropped');
+        }
+
+        return $type;
     }
 
     /**
@@ -132,7 +143,7 @@ readonly class ImageCropController
         }
     }
 
-    private function getCrop(string $configHash): ?ImageCrop
+    private function getSettings(string $configHash): ?ImageEditorSettings
     {
         try {
             $config = $this->storageManager->getConfig($configHash);
@@ -140,6 +151,6 @@ readonly class ImageCropController
             return null;
         }
 
-        return \is_array($config) ? ImageCrop::fromAssetConfig($config) : null;
+        return \is_array($config) ? ImageEditorSettings::fromAssetConfig($config) : null;
     }
 }

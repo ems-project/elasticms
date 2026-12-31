@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EMS\CommonBundle\Storage\Processor;
 
-use EMS\CommonBundle\Common\ImageCrop;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Helper\EmsFields;
 use EMS\CommonBundle\Helper\MimeTypeHelper;
 use EMS\CommonBundle\Storage\FileCollection;
@@ -208,9 +208,9 @@ class Config
         return (int) $this->options[EmsFields::ASSET_CONFIG_ROTATE];
     }
 
-    public function getCrop(): ?ImageCrop
+    public function getImageResizedHash(): ?string
     {
-        return ImageCrop::tryFrom($this->options[EmsFields::ASSET_CONFIG_CROP] ?? null);
+        return ImageEditorSettings::getResizedHash($this->options);
     }
 
     public function getAutoRotate(): bool
@@ -390,7 +390,8 @@ class Config
             ->setAllowedTypes(EmsFields::ASSET_CONFIG_ROTATE, ['float', 'int'])
             ->setAllowedTypes(EmsFields::ASSET_CONFIG_X, ['float', 'int', 'null'])
             ->setAllowedTypes(EmsFields::ASSET_CONFIG_Y, ['float', 'int', 'null'])
-            ->setAllowedTypes(EmsFields::ASSET_CONFIG_CROP, ['string', 'null'])
+            ->setAllowedTypes(EmsFields::CONTENT_IMAGE_RESIZED_HASH_FIELD, ['string', 'null'])
+            ->setAllowedTypes(EmsFields::ASSET_CONFIG_IMAGE_EDITOR_SETTINGS, ['array', 'null'])
             ->setAllowedTypes(EmsFields::ASSET_CONFIG_AUTO_ROTATE, ['bool'])
             ->setAllowedTypes(EmsFields::ASSET_CONFIG_FLIP_VERTICAL, ['bool'])
             ->setAllowedTypes(EmsFields::ASSET_CONFIG_FLIP_HORIZONTAL, ['bool'])
@@ -470,7 +471,8 @@ class Config
             EmsFields::ASSET_CONFIG_IMAGE_FORMAT => null,
             EmsFields::ASSET_CONFIG_X => null,
             EmsFields::ASSET_CONFIG_Y => null,
-            EmsFields::ASSET_CONFIG_CROP => null,
+            EmsFields::CONTENT_IMAGE_RESIZED_HASH_FIELD => null,
+            EmsFields::ASSET_CONFIG_IMAGE_EDITOR_SETTINGS => null,
             EmsFields::ASSET_CONFIG_CANONICAL => null,
             EmsFields::ASSET_CONFIG_PATH_IN_ARCHIVE => null,
             EmsFields::ASSET_CONFIG_COPYRIGHT => null,

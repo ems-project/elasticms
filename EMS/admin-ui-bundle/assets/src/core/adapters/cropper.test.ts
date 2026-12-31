@@ -31,9 +31,19 @@ vi.mock('cropperjs', () => ({
 }))
 
 import CropperAdapter from './cropper'
-import { formatImageCrop, parseImageCrop } from '../helpers/image-crop'
 
-const current = (adapter: CropperAdapter) => formatImageCrop(adapter.getCrop())
+const current = (adapter: CropperAdapter) => {
+    const crop = adapter.getCrop()
+    return [
+        crop.x,
+        crop.y,
+        crop.width,
+        crop.height,
+        crop.rotate,
+        Number(crop.flipHorizontal),
+        Number(crop.flipVertical)
+    ].join(',')
+}
 const ready = () => mocks.options.ready!(new CustomEvent('ready') as never)
 
 describe('CropperAdapter', () => {
@@ -55,7 +65,15 @@ describe('CropperAdapter', () => {
     it('restores an existing crop and fits the rotated image', () => {
         const onReady = vi.fn()
         const adapter = new CropperAdapter(new Image(), {
-            crop: parseImageCrop('5,10,20,15,90,1,1'),
+            crop: {
+                x: 5,
+                y: 10,
+                width: 20,
+                height: 15,
+                rotate: 90,
+                flipHorizontal: true,
+                flipVertical: true
+            },
             onReady
         })
         ready()

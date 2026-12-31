@@ -13,37 +13,33 @@ export interface ImageCrop extends ImageSize {
     flipVertical: boolean
 }
 
-const CROP_PATTERN = /^(\d+),(\d+),(\d+),(\d+),(0|90|180|270),([01]),([01])$/
+export interface ImageEditorSettings {
+    crop: { x: number; y: number; width: number; height: number }
+    rotate: CropRotation
+    flip_horizontal: boolean
+    flip_vertical: boolean
+}
+
 const ASSET_PATTERN = /\/data\/(?:file\/view\/[0-9a-f]+|asset\/[0-9a-f]+\/[0-9a-f]+\/[^/]+)$/i
 const CROPPABLE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const CROPPABLE_EXTENSION = /\.(jpe?g|png|webp)$/i
 
-export function parseImageCrop(value: string | null): ImageCrop | null {
-    const match = value?.match(CROP_PATTERN)
-    if (!match) return null
-
-    const [x, y, width, height, rotate] = match.slice(1, 6).map(Number)
+export function fromEditorSettings(settings: ImageEditorSettings): ImageCrop {
     return {
-        x,
-        y,
-        width,
-        height,
-        rotate: rotate as CropRotation,
-        flipHorizontal: match[6] === '1',
-        flipVertical: match[7] === '1'
+        ...settings.crop,
+        rotate: settings.rotate,
+        flipHorizontal: settings.flip_horizontal,
+        flipVertical: settings.flip_vertical
     }
 }
 
-export function formatImageCrop(crop: ImageCrop): string {
-    return [
-        crop.x,
-        crop.y,
-        crop.width,
-        crop.height,
-        crop.rotate,
-        Number(crop.flipHorizontal),
-        Number(crop.flipVertical)
-    ].join(',')
+export function toEditorSettings(crop: ImageCrop): ImageEditorSettings {
+    return {
+        crop: { x: crop.x, y: crop.y, width: crop.width, height: crop.height },
+        rotate: crop.rotate,
+        flip_horizontal: crop.flipHorizontal,
+        flip_vertical: crop.flipVertical
+    }
 }
 
 export function fullImageCrop({ width, height }: ImageSize): ImageCrop {
@@ -51,7 +47,13 @@ export function fullImageCrop({ width, height }: ImageSize): ImageCrop {
 }
 
 export function isFullImageCrop(crop: ImageCrop, image: ImageSize): boolean {
-    return formatImageCrop(crop) === formatImageCrop(fullImageCrop(image))
+    return (
+        crop.width === image.width &&
+        crop.height === image.height &&
+        crop.rotate === 0 &&
+        !crop.flipHorizontal &&
+        !crop.flipVertical
+    )
 }
 
 export function rotatedSize({ width, height }: ImageSize, rotate: CropRotation): ImageSize {

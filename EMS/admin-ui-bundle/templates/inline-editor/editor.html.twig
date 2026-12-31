@@ -15,6 +15,7 @@
     <body data-base-url="{{ baseUrl }}"
           data-search-api="{{ path('emsco_ajax_query_search')|e('html_attr') }}"
           data-init-upload="{{ path('emsco_file_data_init_upload') }}"
+          data-image-max-size="{{ image_max_size }}"
           data-hash-algo="{{ ems_hash_algo }}"
           data-wysiwyg-info="{{ emsco_wysiwyg_info()|json_encode|e('html_attr') }}">
         <div class="editor">

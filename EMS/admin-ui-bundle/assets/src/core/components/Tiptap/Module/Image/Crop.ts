@@ -9,12 +9,13 @@ import IconZoomOut from '@tabler/icons/outline/zoom-out.svg?raw'
 import CropperAdapter from '../../../../adapters/cropper.ts'
 import {
     croppedDisplaySize,
-    formatImageCrop,
+    fromEditorSettings,
     getCroppableSource,
     isFullImageCrop,
-    parseImageCrop
+    toEditorSettings
 } from '../../../../helpers/image-crop.ts'
-import type { ImageSize } from '../../../../helpers/image-crop.ts'
+import type { ImageEditorSettings, ImageSize } from '../../../../helpers/image-crop.ts'
+import { cropImage } from '../../../../helpers/resize-image.ts'
 import { TiptapEditor } from '../../Editor.ts'
 import type { TranslationKey } from '../../Translations.ts'
 import { findImageFigure } from './Caption.ts'
@@ -22,13 +23,17 @@ import type { ImageAttrs } from './Node.ts'
 
 interface CropSource {
     url: string
-    crop: string | null
+    name: string
+    type: string
+    settings: ImageEditorSettings | null
 }
 
 type OnCropped = (url: string, size: ImageSize) => void
 
 function croppableSource(editor: TiptapEditor, src: string | null): string | null {
-    if (!editor.profile.config.imageCropUrl) return null
+    if (!editor.profile.config.imageCropUrl || !editor.docParent.body.dataset.initUpload) {
+        return null
+    }
     return getCroppableSource(src, editor.docParent.baseURI)
 }
 
@@ -72,7 +77,8 @@ export function openImageCropDialog(
 ): void {
     const src = croppableSource(editor, currentSrc)
     const cropUrl = editor.profile.config.imageCropUrl
-    if (!src || !cropUrl) return
+    const { initUpload: initUrl, hashAlgo, imageMaxSize } = editor.docParent.body.dataset
+    if (!src || !cropUrl || !initUrl) return
 
     const dialog = editor.createDialog('image_crop', {
         bodyClasses: ['tiptap-dialog-image-crop'],
@@ -142,13 +148,23 @@ export function openImageCropDialog(
 
         setDisabled(true)
         try {
-            const { url } = await requestCrop(cropUrl, {
+            const result = await cropImage(image, crop, source, {
+                hashAlgo,
+                initUrl,
+                maxSize: Number(imageMaxSize ?? 0)
+            })
+            if (closed) return
+            const { url } = await request<{ url: string }>(cropUrl, {
                 method: 'POST',
-                body: JSON.stringify({ src, crop: formatImageCrop(crop) }),
+                body: JSON.stringify({
+                    src,
+                    resizedHash: result.hash,
+                    settings: toEditorSettings(crop)
+                }),
                 headers: { 'Content-Type': 'application/json' }
             })
             if (closed) return
-            onCropped(url, crop)
+            onCropped(url, result)
             dialog.close()
         } catch {
             showError('image_crop_error')
@@ -179,7 +195,7 @@ export function openImageCropDialog(
 
     image.addEventListener('error', () => showError('image_crop_load_error'), { once: true })
 
-    requestCrop(`${cropUrl}?${new URLSearchParams({ src })}`)
+    request<CropSource>(`${cropUrl}?${new URLSearchParams({ src })}`)
         .then((response) => {
             if (closed) return
             source = response
@@ -188,7 +204,7 @@ export function openImageCropDialog(
                 () => {
                     if (closed) return
                     cropper = new CropperAdapter(image, {
-                        crop: parseImageCrop(response.crop),
+                        crop: response.settings && fromEditorSettings(response.settings),
                         onReady: () => {
                             status.hidden = true
                             setDisabled(false)
@@ -202,7 +218,7 @@ export function openImageCropDialog(
         .catch(() => showError('image_crop_load_error'))
 }
 
-async function requestCrop(url: string, options: RequestInit = {}): Promise<CropSource> {
+async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     const response = await fetch(url, { credentials: 'same-origin', ...options })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     return response.json()

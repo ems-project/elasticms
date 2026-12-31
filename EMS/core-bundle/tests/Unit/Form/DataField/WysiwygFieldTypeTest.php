@@ -25,9 +25,9 @@ final class WysiwygFieldTypeTest extends TestCase
     /** @var array<mixed> */
     private array $config = [];
 
-    public function testCropRoundTrip(): void
+    public function testEditedImageRoundTrip(): void
     {
-        $this->config = ['_mime_type' => 'image/jpeg', '_crop' => '10,20,300,200,90,0,1'];
+        $this->config = ['_mime_type' => 'image/jpeg', '_image_resized_hash' => 'def456'];
         $fieldType = $this->createFieldType();
         $link = self::LINK.'&config=c0f1" alt="test">';
 
@@ -37,7 +37,7 @@ final class WysiwygFieldTypeTest extends TestCase
         self::assertSame($link, $fieldType->reverseViewTransform($view, new FieldType())->getRawData());
     }
 
-    public function testRoundTripWithoutCrop(): void
+    public function testRoundTripOfOriginalImage(): void
     {
         $fieldType = $this->createFieldType();
         $link = self::LINK.'" alt="test">';
@@ -54,7 +54,7 @@ final class WysiwygFieldTypeTest extends TestCase
         self::assertSame('<img src="/data/file/view/abc123?type=image%2Fjpeg&name=photo.jpg&amp;config=nope">', $view);
     }
 
-    public function testAssetUrlWithoutCrop(): void
+    public function testAssetUrlOfOriginalImage(): void
     {
         $this->config = ['_mime_type' => 'image/jpeg'];
         $data = $this->createFieldType()->reverseViewTransform('<img src="/file/c0f1/abc123/photo.jpg">', new FieldType());

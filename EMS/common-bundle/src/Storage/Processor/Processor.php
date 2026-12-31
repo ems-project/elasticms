@@ -239,6 +239,10 @@ class Processor
 
     public function getStream(Config $config, string $filename, bool $noCache = false): StreamInterface
     {
+        if (null !== $resizedHash = $config->getImageResizedHash()) {
+            return $this->storageManager->getStream($resizedHash);
+        }
+
         if (null === $config->getCacheContext() && 'processor' !== $config->getAssetHash()) {
             return $this->getStreamFromAsset($config);
         }

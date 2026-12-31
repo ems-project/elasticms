@@ -22,7 +22,12 @@ use Symfony\Component\Routing\Router;
 
 final class ImageCropControllerTest extends TestCase
 {
-    private const string CROP = '10,20,300,200,90,0,1';
+    private const array SETTINGS = [
+        'crop' => ['x' => 10, 'y' => 20, 'width' => 300, 'height' => 200],
+        'rotate' => 90,
+        'flip_horizontal' => false,
+        'flip_vertical' => true,
+    ];
     private const string VIEW_URL = '/admin/data/file/view/abc?name=photo.jpg&type=image/jpeg';
 
     /** @var array<mixed> */
@@ -30,20 +35,24 @@ final class ImageCropControllerTest extends TestCase
 
     public function testOpenOriginal(): void
     {
-        self::assertSame(['url' => self::VIEW_URL, 'crop' => null], $this->open(self::VIEW_URL));
+        self::assertSame(['url' => self::VIEW_URL, 'name' => 'photo.jpg', 'type' => 'image/jpeg', 'settings' => null], $this->open(self::VIEW_URL));
     }
 
     public function testOpenCropped(): void
     {
-        self::assertSame(['url' => self::VIEW_URL, 'crop' => self::CROP], $this->open('/admin/bundles/data/asset/c0f1/abc/photo.jpg'));
+        self::assertSame(['url' => self::VIEW_URL, 'name' => 'photo.jpg', 'type' => 'image/jpeg', 'settings' => self::SETTINGS], $this->open('/admin/bundles/data/asset/c0f1/abc/photo.jpg'));
     }
 
     public function testCrop(): void
     {
         foreach ([self::VIEW_URL, '/admin/bundles/data/asset/c0f1/abc/photo.jpg'] as $src) {
-            self::assertSame(['url' => '/cropped/abc/photo.jpg/'.self::CROP], $this->post(['src' => $src, 'crop' => self::CROP]));
-            self::assertSame(self::CROP, $this->savedConfig['_crop']);
-            self::assertSame('image/jpeg', $this->savedConfig['_mime_type']);
+            self::assertSame(['url' => '/edited/abc/photo.jpg'], $this->post(['src' => $src, 'resizedHash' => 'def', 'settings' => self::SETTINGS]));
+            self::assertSame([
+                '_config_type' => 'image',
+                '_mime_type' => 'image/jpeg',
+                '_image_resized_hash' => 'def',
+                '_image_editor_settings' => self::SETTINGS,
+            ], $this->savedConfig);
         }
     }
 
@@ -66,10 +75,22 @@ final class ImageCropControllerTest extends TestCase
         yield 'other route' => ['/admin/other'];
     }
 
-    public function testInvalidCrop(): void
+    public function testInvalidSettings(): void
     {
         $this->expectException(BadRequestHttpException::class);
-        $this->post(['src' => self::VIEW_URL, 'crop' => '1,2']);
+        $this->post(['src' => self::VIEW_URL, 'resizedHash' => 'def', 'settings' => ['rotate' => 90]]);
+    }
+
+    public function testMissingResizedHash(): void
+    {
+        $this->expectException(BadRequestHttpException::class);
+        $this->post(['src' => self::VIEW_URL, 'settings' => self::SETTINGS]);
+    }
+
+    public function testUnknownResizedImage(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+        $this->post(['src' => self::VIEW_URL, 'resizedHash' => 'missing', 'settings' => self::SETTINGS]);
     }
 
     public function testUnsupportedType(): void
@@ -124,18 +145,18 @@ final class ImageCropControllerTest extends TestCase
         }, context: new RequestContext()->fromRequest($request));
 
         $storageManager = $this->createStub(StorageManager::class);
-        $storageManager->method('head')->willReturnCallback(static fn (string $hash): bool => 'abc' === $hash);
+        $storageManager->method('head')->willReturnCallback(static fn (string $hash): bool => \in_array($hash, ['abc', 'def'], true));
         $storageManager->method('saveConfig')->willReturnCallback(function (array $config, int $usageType): string {
             self::assertSame(StorageInterface::STORAGE_USAGE_ASSET, $usageType);
             $this->savedConfig = $config;
 
             return 'c0f1';
         });
-        $storageManager->method('getConfig')->willReturn(['_crop' => self::CROP]);
+        $storageManager->method('getConfig')->willReturn(['_image_editor_settings' => self::SETTINGS]);
         $assetExtension = $this->createStub(AssetExtension::class);
         $assetExtension->method('imageInfo')->willReturn(['mimeType' => $mimeType]);
         $assetExtension->method('assetPath')->willReturnCallback(
-            static fn (array $file, array $config): string => \sprintf('/cropped/%s/%s/%s', $file['sha1'], $file['filename'], $config['_crop'])
+            static fn (array $file): string => \sprintf('/edited/%s/%s', $file['sha1'], $file['filename'])
         );
 
         $response = new ImageCropController($router, $storageManager, $assetExtension)($request);

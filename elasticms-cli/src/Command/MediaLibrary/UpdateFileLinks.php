@@ -10,7 +10,7 @@ use Elastica\Query\Term;
 use EMS\CommonBundle\Common\Admin\AdminHelper;
 use EMS\CommonBundle\Common\Command\AbstractCommand;
 use EMS\CommonBundle\Common\EMSLink;
-use EMS\CommonBundle\Common\ImageCrop;
+use EMS\CommonBundle\Common\ImageEditorSettings;
 use EMS\CommonBundle\Common\Spreadsheet\SpreadsheetGeneratorService;
 use EMS\CommonBundle\Contracts\CoreApi\CoreApiInterface;
 use EMS\CommonBundle\Contracts\Spreadsheet\SpreadsheetGeneratorServiceInterface;
@@ -171,8 +171,8 @@ final class UpdateFileLinks extends AbstractCommand
     {
         $link = EMSLink::fromMatch($match);
         $hash = $link->getOuuid();
-        if (null !== ImageCrop::getLinkConfigHash($link->getQuery())) {
-            $this->logAssetLink($key, $link, $value, \sprintf('Cropped image link skipped for %s.', $hash));
+        if (null !== ImageEditorSettings::getLinkConfigHash($link->getQuery())) {
+            $this->logAssetLink($key, $link, $value, \sprintf('Edited image link skipped for %s.', $hash));
 
             return;
         }

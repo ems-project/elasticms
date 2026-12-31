@@ -136,8 +136,8 @@ With this processor you'll be able to generate images from a source asset:
   storage services defined.
 - `_rotate` The source image will be rotated (in degrees). Default value `0`. Must contain an
   integer or a float.
-- `_image_resized_hash` hash of an already generated image. If defined, that file is served as is
-  and all other image options are ignored. See
+- `_image_resized_hash` hash of an edited or resized version of the asset. If defined, that image is
+  used as source instead of the original, and all other options are applied to it. See
   [Edited images in asset links](#edited-images-in-asset-links). Default value `null`.
 - `_image_editor_settings` settings to restore the image editor, ignored by the processor. Default
   value `null`.
@@ -190,14 +190,18 @@ saved in the config, which is stored as an asset:
 ```json
 {
     "_config_type": "image",
+    "_height": 0,
     "_image_editor_settings": {
         "crop": { "height": 200, "width": 300, "x": 10, "y": 20 },
         "flip_horizontal": false,
         "flip_vertical": true,
         "rotate": 90
     },
+    "_image_format": "jpeg",
     "_image_resized_hash": "{edited_image_hash}",
-    "_mime_type": "image/jpeg"
+    "_mime_type": "image/jpeg",
+    "_quality": 90,
+    "_width": 0
 }
 ```
 

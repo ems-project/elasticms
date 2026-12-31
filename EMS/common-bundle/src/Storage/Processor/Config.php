@@ -108,6 +108,10 @@ class Config
 
     public function getAssetHash(): string
     {
+        if (EmsFields::ASSET_CONFIG_TYPE_IMAGE === $this->getConfigType()) {
+            return ImageEditorSettings::getResizedHash($this->options) ?? $this->assetHash;
+        }
+
         return $this->assetHash;
     }
 
@@ -206,11 +210,6 @@ class Config
     public function getRotate(): int
     {
         return (int) $this->options[EmsFields::ASSET_CONFIG_ROTATE];
-    }
-
-    public function getImageResizedHash(): ?string
-    {
-        return ImageEditorSettings::getResizedHash($this->options);
     }
 
     public function getAutoRotate(): bool

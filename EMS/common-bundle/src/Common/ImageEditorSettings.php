@@ -18,10 +18,10 @@ final readonly class ImageEditorSettings
 {
     public const string QUERY_PARAMETER = 'config';
     private const string HASH_PATTERN = '/\A[a-f0-9]+\z/';
-    private const array MIME_TYPES = [
-        MimeTypes::IMAGE_JPEG->value,
-        MimeTypes::IMAGE_PNG->value,
-        MimeTypes::IMAGE_WEBP->value,
+    private const array IMAGE_FORMATS = [
+        MimeTypes::IMAGE_JPEG->value => EmsFields::ASSET_CONFIG_JPEG_IMAGE_FORMAT,
+        MimeTypes::IMAGE_PNG->value => EmsFields::ASSET_CONFIG_PNG_IMAGE_FORMAT,
+        MimeTypes::IMAGE_WEBP->value => EmsFields::ASSET_CONFIG_WEBP_IMAGE_FORMAT,
     ];
 
     private function __construct(
@@ -112,7 +112,7 @@ final readonly class ImageEditorSettings
 
     public static function supports(string $mimeType): bool
     {
-        return \in_array($mimeType, self::MIME_TYPES, true);
+        return isset(self::IMAGE_FORMATS[$mimeType]);
     }
 
     /**
@@ -129,7 +129,7 @@ final readonly class ImageEditorSettings
     }
 
     /**
-     * Processor config serving the edited image.
+     * Processor config using the edited image as source, in its own size and format.
      *
      * @return array<string, mixed>
      */
@@ -138,6 +138,10 @@ final readonly class ImageEditorSettings
         return [
             EmsFields::ASSET_CONFIG_TYPE => EmsFields::ASSET_CONFIG_TYPE_IMAGE,
             EmsFields::ASSET_CONFIG_MIME_TYPE => $mimeType,
+            EmsFields::ASSET_CONFIG_WIDTH => 0,
+            EmsFields::ASSET_CONFIG_HEIGHT => 0,
+            EmsFields::ASSET_CONFIG_QUALITY => 90,
+            EmsFields::ASSET_CONFIG_IMAGE_FORMAT => self::IMAGE_FORMATS[$mimeType] ?? throw new \InvalidArgumentException(\sprintf('Unsupported image type "%s"', $mimeType)),
             EmsFields::CONTENT_IMAGE_RESIZED_HASH_FIELD => $resizedHash,
             EmsFields::ASSET_CONFIG_IMAGE_EDITOR_SETTINGS => $this->toArray(),
         ];

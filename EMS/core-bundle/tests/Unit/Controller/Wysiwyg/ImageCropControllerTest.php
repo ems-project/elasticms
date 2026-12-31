@@ -50,6 +50,10 @@ final class ImageCropControllerTest extends TestCase
             self::assertSame([
                 '_config_type' => 'image',
                 '_mime_type' => 'image/jpeg',
+                '_width' => 0,
+                '_height' => 0,
+                '_quality' => 90,
+                '_image_format' => 'jpeg',
                 '_image_resized_hash' => 'def',
                 '_image_editor_settings' => self::SETTINGS,
             ], $this->savedConfig);

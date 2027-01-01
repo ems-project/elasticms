@@ -1,5 +1,5 @@
-import DataTable from 'datatables.net-bs'
-import type { Api, Config } from 'datatables.net-bs'
+import DataTable from 'datatables.net-bs5'
+import type { Api, Config } from 'datatables.net-bs5'
 import frenchLanguage from 'datatables.net-plugins/i18n/fr-FR.mjs'
 import dutchLanguage from 'datatables.net-plugins/i18n/nl-NL.mjs'
 

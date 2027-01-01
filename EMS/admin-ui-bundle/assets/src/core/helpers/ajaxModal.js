@@ -1,6 +1,5 @@
 import { dispatchEmsEvent } from './events'
 import { Modal } from 'bootstrap'
-import Promise from 'promise'
 
 class AjaxModal {
     constructor(selector) {

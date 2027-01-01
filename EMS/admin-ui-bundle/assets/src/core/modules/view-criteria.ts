@@ -1,7 +1,7 @@
 import type { EmsModule } from '../types/ems-module'
-import ajaxRequest from '../components/ajaxRequest'
 import ChoicesAdapter from '../adapters/choices'
 import { dispatchEmsEvent } from '../helpers/events'
+import { postRequest } from '../helpers/request'
 
 const COLUMN_SELECTOR = '[data-criteria-column]'
 const ROW_SELECTOR = '[data-criteria-row]'
@@ -53,15 +53,16 @@ export default class ViewCriteria implements EmsModule {
             ...parseFilters(select.closest('td')),
             ...parseFilters(select.closest('table'))
         }
-        const post = (url: string | undefined, event: Event): void => {
-            ajaxRequest
-                .post(url, {
-                    filters,
-                    target: (event as CustomEvent<{ value: string }>).detail.value,
-                    category: config.category,
-                    criteriaField: config.criteriaField
-                })
-                .fail(() => dispatchEmsEvent('ems:out-of-sync', undefined))
+        const post = async (url: string | undefined, event: Event): Promise<void> => {
+            const { success } = await postRequest(url as string, {
+                filters,
+                target: (event as CustomEvent<{ value: string }>).detail.value,
+                category: config.category,
+                criteriaField: config.criteriaField
+            })
+            if (!success) {
+                dispatchEmsEvent('ems:out-of-sync', undefined)
+            }
         }
 
         new ChoicesAdapter(select, {

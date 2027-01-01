@@ -10,18 +10,24 @@
 
 {% block javascripts %}
 <script>
-    $(document).on('click', 'td a', function () {
-        let fileUrl = $(this).parent().data('url');
-        let data = $(this).text();
-        window.opener.CKEDITOR.tools.callFunction({{ CKEditorFuncNum }}, fileUrl, function() {
-            // Get the reference to a dialog window.
-            var dialog = this.getDialog();
-            // Check if this is the Link Properties dialog window.
-            if ( dialog.getName() == 'link' ) {
-                dialog.getContentElement( 'info', 'fileLink' ).setValue(data);
-                dialog.getContentElement( 'info', 'fileLink' ).getInputElement().$.setAttribute('data-link', fileUrl);
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('td [data-url] > a');
+        if (!link) {
+            return;
+        }
+
+        event.preventDefault();
+        const fileUrl = link.parentElement.dataset.url;
+        const fileName = link.textContent.trim();
+
+        window.opener.CKEDITOR.tools.callFunction({{ CKEditorFuncNum }}, fileUrl, function () {
+            const dialog = this.getDialog();
+            if (dialog.getName() === 'link') {
+                const fileLink = dialog.getContentElement('info', 'fileLink');
+                fileLink.setValue(fileName);
+                fileLink.getInputElement().$.setAttribute('data-link', fileUrl);
             }
-        } );
+        });
         window.close();
     });
 </script>

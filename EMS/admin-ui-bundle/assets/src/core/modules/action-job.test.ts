@@ -1,15 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ActionJob from './action-job.ts'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
+import type { EmsResponse } from '../helpers/request'
 
-vi.mock('../components/ajaxRequest', () => ({
-    default: { post: vi.fn() }
-}))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
 describe('ActionJob', () => {
     let module: ActionJob
     let fetchMock: ReturnType<typeof vi.fn>
-    let success: ReturnType<typeof vi.fn>
 
     const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -17,8 +15,12 @@ describe('ActionJob', () => {
         module = new ActionJob()
         fetchMock = vi.fn().mockResolvedValue(new Response())
         vi.stubGlobal('fetch', fetchMock)
-        success = vi.fn()
-        vi.mocked(ajaxRequest.post).mockReturnValue({ success } as never)
+        vi.mocked(postRequest).mockResolvedValue({
+            success: true,
+            jobId: '42',
+            jobUrl: '/jobs/42/run',
+            url: '/jobs/42'
+        } as EmsResponse)
     })
 
     afterEach(() => {
@@ -48,10 +50,10 @@ describe('ActionJob', () => {
 
         module.load(document)
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
-    it('requests a job on click and logs it in the commands log', () => {
+    it('requests a job on click and logs it in the commands log', async () => {
         document.body.innerHTML = `
             <ul id="commands-log"><li>existing</li></ul>
             <a class="request_job" data-url="/jobs/request" href="#">run</a>
@@ -60,12 +62,11 @@ describe('ActionJob', () => {
         module.load(document)
         document.querySelector<HTMLAnchorElement>('a.request_job')?.click()
 
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/jobs/request')
+        expect(postRequest).toHaveBeenCalledWith('/jobs/request')
 
-        const onSuccess = success.mock.calls[0][0]
-        onSuccess({ jobId: '42', jobUrl: '/jobs/42/run', url: '/jobs/42' })
+        await flush()
 
-        expect(ajaxRequest.post).toHaveBeenLastCalledWith('/jobs/42/run')
+        expect(postRequest).toHaveBeenLastCalledWith('/jobs/42/run')
 
         const items = document.querySelectorAll('#commands-log li')
         expect(items).toHaveLength(2)
@@ -75,17 +76,29 @@ describe('ActionJob', () => {
         expect(items[1].textContent).toBe('existing')
     })
 
-    it('does not fail when the commands log is absent', () => {
+    it('does not fail when the commands log is absent', async () => {
         document.body.innerHTML = '<a class="request_job" data-url="/jobs/request" href="#">run</a>'
 
         module.load(document)
         document.querySelector<HTMLAnchorElement>('a.request_job')?.click()
 
-        const onSuccess = success.mock.calls[0][0]
+        await flush()
 
-        expect(() =>
-            onSuccess({ jobId: '42', jobUrl: '/jobs/42/run', url: '/jobs/42' })
-        ).not.toThrow()
-        expect(ajaxRequest.post).toHaveBeenLastCalledWith('/jobs/42/run')
+        expect(postRequest).toHaveBeenLastCalledWith('/jobs/42/run')
+    })
+
+    it('does not run or log a job when the request fails', async () => {
+        vi.mocked(postRequest).mockResolvedValue({ success: false })
+        document.body.innerHTML = `
+            <ul id="commands-log"></ul>
+            <a class="request_job" data-url="/jobs/request" href="#">run</a>
+        `
+
+        module.load(document)
+        document.querySelector<HTMLAnchorElement>('a.request_job')?.click()
+        await flush()
+
+        expect(postRequest).toHaveBeenCalledExactlyOnceWith('/jobs/request')
+        expect(document.querySelectorAll('#commands-log li')).toHaveLength(0)
     })
 })

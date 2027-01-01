@@ -1,5 +1,6 @@
 import type { DataTableApi } from '../adapters/datatables'
 import type JsonMenuNestedComponent from '../components/json-menu-nested'
+import type { EmsFailure } from '../helpers/request'
 
 type EmsMessagesEvent = CustomEvent<string[] | null>
 
@@ -11,7 +12,7 @@ declare global {
     }
     interface HTMLElementEventMap {
         'ems:change': CustomEvent<{ form: HTMLFormElement; input: HTMLElement }>
-        'ems:form-fail': CustomEvent<{ form: HTMLFormElement; response: Response }>
+        'ems:form-fail': CustomEvent<{ form: HTMLFormElement; response: EmsFailure }>
     }
     interface DocumentEventMap {
         'ems:activity:start': CustomEvent<void>

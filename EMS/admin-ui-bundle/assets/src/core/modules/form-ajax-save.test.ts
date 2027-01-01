@@ -1,18 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
+import type { EmsResponse } from '../helpers/request'
 import FormAjaxSave from './form-ajax-save.ts'
 
-vi.mock('../components/ajaxRequest', () => ({
-    default: { post: vi.fn() }
-}))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
-interface PendingRequest {
-    success(response?: object | string): void
-    fail(response: Response): void
-}
+type SaveResponse = EmsResponse<{ errors?: { propertyPath: string }[] }>
 
 describe('FormAjaxSave', () => {
-    let requests: PendingRequest[]
     let ctrlSaveListeners: EventListener[]
     let module: FormAjaxSave
 
@@ -32,8 +27,13 @@ describe('FormAjaxSave', () => {
         return event
     }
 
+    const save = async (response: SaveResponse): Promise<void> => {
+        vi.mocked(postRequest).mockResolvedValueOnce(response)
+        document.querySelector<HTMLButtonElement>('button')!.click()
+        await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+
     beforeEach(() => {
-        requests = []
         ctrlSaveListeners = []
         module = new FormAjaxSave()
         const addEventListener = document.addEventListener.bind(document)
@@ -45,24 +45,7 @@ describe('FormAjaxSave', () => {
                 addEventListener(type, listener, options)
             }
         )
-        vi.mocked(ajaxRequest.post).mockImplementation(() => {
-            let successCallback: (response?: object | string) => void = () => {}
-            let failCallback: (response: Response) => void = () => {}
-            requests.push({
-                success: (response) => successCallback(response),
-                fail: (response) => failCallback(response)
-            })
-            return {
-                success: (callback: typeof successCallback) => {
-                    successCallback = callback
-                    return this
-                },
-                fail: (callback: typeof failCallback) => {
-                    failCallback = callback
-                    return this
-                }
-            } as never
-        })
+        vi.mocked(postRequest).mockResolvedValue({ success: true })
     })
 
     afterEach(() => {
@@ -82,7 +65,7 @@ describe('FormAjaxSave', () => {
 
         expect(button.dataset.ajaxSaveInitialized).toBe('true')
         button.click()
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
     })
 
     it('prevents button submission and serializes its form', () => {
@@ -94,7 +77,7 @@ describe('FormAjaxSave', () => {
         button.dispatchEvent(event)
 
         expect(event.defaultPrevented).toBe(true)
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/save', 'title=Draft')
+        expect(postRequest).toHaveBeenCalledWith('/save', 'title=Draft')
     })
 
     it('ignores saves without a form or URL', () => {
@@ -108,60 +91,48 @@ describe('FormAjaxSave', () => {
             document.querySelector<HTMLButtonElement>('button')
         )
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
-    it('clears stale errors and adds errors from object and string responses', () => {
+    it('clears stale errors and adds the errors of the response', async () => {
         document.body.innerHTML = `
             <form>
                 <div class="has-error" id="stale"></div>
                 <button type="button" data-ajax-save-url="/save">Save</button>
                 <div><input id="field"></div>
-                <div><input id="second"></div>
             </form>
-            <input id="detached">
         `
         module.load(document)
-        document.querySelector<HTMLButtonElement>('button')!.click()
 
-        requests[0].success({ errors: [{ propertyPath: 'field' }] })
+        await save({ success: true, errors: [{ propertyPath: 'field' }] })
+
         expect(document.getElementById('stale')?.classList.contains('has-error')).toBe(false)
         expect(
             document.getElementById('field')?.parentElement?.classList.contains('has-error')
         ).toBe(true)
-
-        requests[0].success('{"errors":[{"propertyPath":"second"}]}')
-        expect(
-            document.getElementById('second')?.parentElement?.classList.contains('has-error')
-        ).toBe(true)
     })
 
-    it('handles successful responses without errors or matching fields', () => {
+    it('handles successful responses without errors or matching fields', async () => {
         document.body.innerHTML = markup()
         module.load(document)
-        document.querySelector<HTMLButtonElement>('button')!.click()
 
-        requests[0].success({})
-        requests[0].success(undefined)
-        requests[0].success({ errors: [{ propertyPath: 'missing' }] })
+        await save({ success: true })
+        await save({ success: true, errors: [{ propertyPath: 'missing' }] })
+        vi.spyOn(document, 'getElementById').mockReturnValueOnce(document.createElement('input'))
+        await save({ success: true, errors: [{ propertyPath: 'detached' }] })
 
-        const detached = document.createElement('input')
-        detached.id = 'detached'
-        vi.spyOn(document, 'getElementById').mockReturnValueOnce(detached)
-        requests[0].success({ errors: [{ propertyPath: 'detached' }] })
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(document.querySelector('.has-error')).toBeNull()
     })
 
-    it('dispatches a form failure event with the response', () => {
+    it('dispatches a form failure event with the response', async () => {
         document.body.innerHTML = markup()
         module.load(document)
         const form = document.querySelector<HTMLFormElement>('form')!
         const onFailure = vi.fn()
         form.addEventListener('ems:form-fail', onFailure)
-        const response = new Response(null, { status: 500 })
-        document.querySelector<HTMLButtonElement>('button')!.click()
+        const response: SaveResponse = { success: false, error: ['Not saved'] }
 
-        requests[0].fail(response)
+        await save(response)
 
         expect(onFailure).toHaveBeenCalledOnce()
         expect(onFailure.mock.calls[0][0]).toMatchObject({
@@ -184,7 +155,7 @@ describe('FormAjaxSave', () => {
         dispatchCtrlSave(parentEvent)
 
         expect(parentEvent.defaultPrevented).toBe(true)
-        expect(ajaxRequest.post).toHaveBeenCalledWith('/second', '')
+        expect(postRequest).toHaveBeenCalledWith('/second', '')
     })
 
     it('does not save when the active form is not represented', () => {
@@ -194,7 +165,7 @@ describe('FormAjaxSave', () => {
 
         dispatchCtrlSave()
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 
     it('uses a sole button without an active form and ignores multiple buttons', () => {
@@ -213,7 +184,7 @@ describe('FormAjaxSave', () => {
         module.load(document)
         dispatchCtrlSave()
 
-        expect(ajaxRequest.post).toHaveBeenCalledOnce()
+        expect(postRequest).toHaveBeenCalledOnce()
         Reflect.deleteProperty(document, 'activeElement')
     })
 
@@ -223,6 +194,6 @@ describe('FormAjaxSave', () => {
         dispatchCtrlSave()
         document.dispatchEvent(new CustomEvent('ems:ctrl-save'))
 
-        expect(ajaxRequest.post).not.toHaveBeenCalled()
+        expect(postRequest).not.toHaveBeenCalled()
     })
 })

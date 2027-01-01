@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ChoicesAdapter from '../adapters/choices'
-import ajaxRequest from '../components/ajaxRequest'
+import { postRequest } from '../helpers/request'
 import ViewCriteria from './view-criteria'
 
 vi.mock('../adapters/choices', () => ({ default: vi.fn() }))
-vi.mock('../components/ajaxRequest', () => ({ default: { post: vi.fn() } }))
-
-const fail = vi.fn<(callback: () => void) => void>()
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
 const select = (id: string): HTMLSelectElement => document.getElementById(id) as HTMLSelectElement
 
@@ -17,7 +15,7 @@ const change = (id: string, value: string): void => {
 
 describe('ViewCriteria', () => {
     beforeEach(() => {
-        vi.mocked(ajaxRequest.post).mockReturnValue({ fail } as never)
+        vi.mocked(postRequest).mockResolvedValue({ success: true })
     })
 
     afterEach(() => {
@@ -124,7 +122,7 @@ describe('ViewCriteria', () => {
 
             trigger(type)
 
-            expect(ajaxRequest.post).toHaveBeenCalledExactlyOnceWith(url, {
+            expect(postRequest).toHaveBeenCalledExactlyOnceWith(url, {
                 filters: { audience: 'audience:1', theme: 'theme:1', region: 'region:1' },
                 target: 'procedure:1',
                 category: 'cat:1',
@@ -137,7 +135,7 @@ describe('ViewCriteria', () => {
 
             trigger('addItem')
 
-            expect(vi.mocked(ajaxRequest.post).mock.calls[0][1]).toMatchObject({
+            expect(vi.mocked(postRequest).mock.calls[0][1]).toMatchObject({
                 filters: { audience: 'audience:1', theme: 'theme:1' }
             })
         })
@@ -157,21 +155,23 @@ describe('ViewCriteria', () => {
             expect(config?.searchParams?.toString()).toBe('environment=&category=')
 
             trigger('addItem')
-            expect(vi.mocked(ajaxRequest.post).mock.calls[0][1]).toMatchObject({
+            expect(vi.mocked(postRequest).mock.calls[0][1]).toMatchObject({
                 filters: { audience: 'audience:1' }
             })
         })
 
-        it('reports out of sync when saving fails', () => {
+        it('reports out of sync when saving fails', async () => {
             const outOfSync = vi.fn()
             document.addEventListener('ems:out-of-sync', outOfSync, { once: true })
             render('[]')
 
             trigger('addItem')
+            await Promise.resolve()
             expect(outOfSync).not.toHaveBeenCalled()
 
-            fail.mock.calls[0][0]()
-            expect(outOfSync).toHaveBeenCalledOnce()
+            vi.mocked(postRequest).mockResolvedValue({ success: false })
+            trigger('addItem')
+            await vi.waitFor(() => expect(outOfSync).toHaveBeenCalledOnce())
         })
     })
 })

@@ -1,6 +1,6 @@
-import ajaxRequest from '../components/ajaxRequest'
 import type { EmsModule } from '../types/ems-module.ts'
 import { serializeForm } from '../helpers/form'
+import { postRequest } from '../helpers/request'
 
 declare const CKEDITOR:
     | {
@@ -96,7 +96,7 @@ export default class RevisionAutoSave implements EmsModule {
         }
 
         window.clearTimeout(this.debounceTimer)
-        this.save(true)
+        void this.save(true)
     }
 
     private scheduleSave(): void {
@@ -105,7 +105,7 @@ export default class RevisionAutoSave implements EmsModule {
         }
 
         window.clearTimeout(this.debounceTimer)
-        this.debounceTimer = window.setTimeout(() => this.save(false), DEBOUNCE_DELAY)
+        this.debounceTimer = window.setTimeout(() => void this.save(false), DEBOUNCE_DELAY)
     }
 
     private canSave(allowAutoPublish: boolean): boolean {
@@ -117,7 +117,7 @@ export default class RevisionAutoSave implements EmsModule {
         return updateMode !== 'autoPublish' || allowAutoPublish
     }
 
-    private save(allowAutoPublish: boolean): void {
+    private async save(allowAutoPublish: boolean): Promise<void> {
         if (!this.canSave(allowAutoPublish)) {
             return
         }
@@ -137,21 +137,19 @@ export default class RevisionAutoSave implements EmsModule {
         this.requestPending = true
         this.updateEditors()
 
-        const request = ajaxRequest.post(updateUrl, serializeForm(form))
-        request.success((response: AutoSaveResponse) =>
-            this.showFormErrors(response?.formErrors ?? [])
-        )
-        request.always(() => {
-            this.requestPending = false
-            if (!this.dirty) {
-                return
-            }
+        const response = await postRequest<AutoSaveResponse>(updateUrl, serializeForm(form))
+        this.requestPending = false
+        if (response.success) {
+            this.showFormErrors(response.formErrors ?? [])
+        }
+        if (!this.dirty) {
+            return
+        }
 
-            const publish = this.dirtyPublish
-            this.dirty = false
-            this.dirtyPublish = false
-            this.save(publish)
-        })
+        const publish = this.dirtyPublish
+        this.dirty = false
+        this.dirtyPublish = false
+        void this.save(publish)
     }
 
     private updateEditors(): void {

@@ -18,7 +18,6 @@
     "devDependencies": {
         "@eslint/compat": "2.0.3",
         "@eslint/js": "10.0.1",
-        "@rollup/plugin-inject": "5.0.5",
         "@rushstack/eslint-patch": "1.16.1",
         "@types/bootstrap": "5.2.10",
         "@types/js-beautify": "1.14.3",
@@ -40,10 +39,6 @@
     "overrides": {
         "vite-plugin-live-reload": {
             "vite": "$vite"
-        },
-        "js-beautify": {
-            "glob": "^14.0.6",
-            "minimatch": "^11.0.10"
         }
     },
     "dependencies": {
@@ -85,8 +80,7 @@
         "date-fns": "^4.4.0",
         "fullcalendar": "7.2.0",
         "jquery": "3.7.1",
-        "jquery-ui-bundle": "1.12.1-migrate",
-        "js-beautify": "^2.0.3",
+        "js-beautify": "^2.1.0",
         "promise": "8.3.0",
         "sortablejs": "1.15.7",
         "swagger-ui": "5.36.0",

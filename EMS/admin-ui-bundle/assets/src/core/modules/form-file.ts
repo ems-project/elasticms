@@ -1,7 +1,7 @@
 import type { EmsModule } from '../types/ems-module'
-import ajaxRequest from '../components/ajaxRequest'
 import { FileUploader } from '../components/FileUploader'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
+import { getRequest } from '../helpers/request'
 import PickFileFromServer from '../helpers/pickFileFromServer'
 
 const ROW_SELECTOR = '.file-uploader-row'
@@ -51,7 +51,7 @@ export default class FormFile implements EmsModule {
             this.assetReady(row, data.view_url, data.preview_url)
         })
         row.querySelectorAll<HTMLElement>(EXTRACT_SELECTOR).forEach((button) => {
-            button.addEventListener('click', () => this.extract(row, true))
+            button.addEventListener('click', () => void this.extract(row, true))
         })
         row.querySelectorAll<HTMLElement>(CLEAR_SELECTOR).forEach((button) => {
             button.addEventListener('click', (event) => {
@@ -163,13 +163,13 @@ export default class FormFile implements EmsModule {
             container.dataset.metaFields !== undefined &&
             container.querySelector(CONTENT_SELECTOR)
         ) {
-            this.extract(container)
+            void this.extract(container)
         } else {
             dispatchChangeEvent(container)
         }
     }
 
-    private extract(container: HTMLElement, forced = false): void {
+    private async extract(container: HTMLElement, forced = false): Promise<void> {
         const { fileExtract, fileExtractForced } = document.body.dataset
         const pattern = forced ? fileExtractForced : fileExtract
         const hash = this.getValue(container, HASH_SELECTOR)
@@ -187,13 +187,13 @@ export default class FormFile implements EmsModule {
         this.setProgress(container, 'Extracting information from asset...', '')
         this.showTab(container, UPLOAD_TAB_SELECTOR)
 
-        const request = ajaxRequest.get(url)
-        request.success((response: MetaData) => this.setMetaData(container, response))
-        request.always(() => {
-            this.setProgress(container, '', '')
-            this.showTab(container, PREVIEW_TAB_SELECTOR)
-            dispatchChangeEvent(container)
-        })
+        const response = await getRequest<MetaData>(url)
+        if (response.success) {
+            this.setMetaData(container, response)
+        }
+        this.setProgress(container, '', '')
+        this.showTab(container, PREVIEW_TAB_SELECTOR)
+        dispatchChangeEvent(container)
     }
 
     private setAsset(container: HTMLElement, asset?: Asset): void {

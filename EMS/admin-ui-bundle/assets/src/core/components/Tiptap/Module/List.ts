@@ -1,6 +1,4 @@
-import BulletList from '@tiptap/extension-bullet-list'
-import OrderedList from '@tiptap/extension-ordered-list'
-import ListItem from '@tiptap/extension-list-item'
+import { BulletList, ListItem, OrderedList } from '@tiptap/extension-list'
 import IconBulletedList from '@tabler/icons/outline/list.svg?raw'
 import IconNumberedList from '@tabler/icons/outline/list-numbers.svg?raw'
 import IconEdit from '@tabler/icons/outline/edit.svg?raw'

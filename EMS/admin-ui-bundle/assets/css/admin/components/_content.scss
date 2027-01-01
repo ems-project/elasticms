@@ -29,11 +29,11 @@ table.table.dataTable.table-striped > tbody > tr:nth-of-type(odd) > * {
   --bs-dropdown-min-width: 0;
 }
 
-.table-responsive:has(.dt-layout-row) {
+.table-responsive:has(.dt-container) {
   overflow-x: visible;
 }
 
-.dt-layout-table > .dt-layout-cell {
+.dt-layout-table > .dt-layout-full {
   width: 100%;
   min-width: 0;
   overflow-x: auto;

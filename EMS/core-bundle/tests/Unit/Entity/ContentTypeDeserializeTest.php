@@ -32,7 +32,7 @@ final class ContentTypeDeserializeTest extends TestCase
     {
         $contentType = new ContentType();
         foreach (['versionTags', 'versionFields', 'versionOptions'] as $property) {
-            (new \ReflectionProperty(ContentType::class, $property))->setValue($contentType, null);
+            new \ReflectionProperty(ContentType::class, $property)->setValue($contentType, null);
         }
 
         self::assertSame([], $contentType->getVersioning()->getTags());

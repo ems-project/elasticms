@@ -14,7 +14,6 @@ export default defineConfig({
         sourcemap: false,
         emptyOutDir: true,
         copyPublicDir: true,
-        cssMinify: 'esbuild',
         rolldownOptions: {
             onwarn(warning, warn) {
                 if (

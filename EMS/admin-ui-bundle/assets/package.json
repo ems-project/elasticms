@@ -86,6 +86,7 @@
     "allowScripts": {
         "esbuild@0.28.2": true,
         "core-js-pure": false,
+        "fsevents": false,
         "tree-sitter": false,
         "tree-sitter-json": false,
         "@scarf/scarf": false,

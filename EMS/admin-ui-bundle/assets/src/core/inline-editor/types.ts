@@ -40,7 +40,10 @@ export type EditorRefreshMessage = {
 }
 
 export type EditorToIframeMessage =
-    EditorElementsMessage | EditorEditMessage | EditorDiscardMessage | EditorRefreshMessage
+    | EditorElementsMessage
+    | EditorEditMessage
+    | EditorDiscardMessage
+    | EditorRefreshMessage
 
 export type EmsId = string
 

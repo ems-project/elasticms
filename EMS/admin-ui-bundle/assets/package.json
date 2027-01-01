@@ -8,29 +8,19 @@
         "build": "tsc && vite build",
         "coverage": "vitest run --reporter=dot --coverage",
         "dev": "vite",
-        "dev-host": "vite --host",
-        "format": "prettier --write src/",
-        "lint": "eslint --fix",
-        "preview": "vite preview",
-        "test": "vitest run --reporter=dot",
-        "watch": "tsc && vite build --watch"
+        "lint": "oxlint --fix && oxfmt src/"
     },
     "devDependencies": {
-        "@eslint/compat": "2.1.1",
-        "@eslint/js": "10.0.1",
         "@types/bootstrap": "5.2.11",
         "@types/js-beautify": "1.14.3",
         "@types/node": "22.19.17",
         "@types/sortablejs": "1.15.9",
         "@vitest/coverage-v8": "5.1.2",
-        "esbuild": "0.28.2",
-        "eslint": "10.17.0",
-        "globals": "17.15.1",
         "jsdom": "31.3.0",
-        "prettier": "3.10.3",
+        "oxfmt": "0.84.0",
+        "oxlint": "1.99.0",
         "sass-embedded": "1.77.5",
-        "typescript": "5.9.3",
-        "typescript-eslint": "8.77.0",
+        "typescript": "7.1.2",
         "vite": "8.4.6",
         "vite-plugin-live-reload": "3.1.0",
         "vitest": "5.1.2"
@@ -81,7 +71,6 @@
         "vanilla-calendar-pro": "3.4.3"
     },
     "allowScripts": {
-        "esbuild@0.28.2": true,
         "core-js-pure": false,
         "fsevents": false,
         "tree-sitter": false,

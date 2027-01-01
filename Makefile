@@ -164,7 +164,7 @@ assets-clean: ## remove AdminUIBundle assets
 	rm -Rf EMS/admin-ui-bundle/public
 assets-dev: ## Start an AdminUIBundle Vite server
 	@$(MAKE) -s assets-clean
-	@$(MAKE) -s assets-npm/"run dev-host"
+	@$(MAKE) -s assets-npm/"run dev"
 
 ## —— Doc ——————————————————————————————————————————————————————————————————————————————————————————————————————————————
 docs: ## serve docs

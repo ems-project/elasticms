@@ -8,12 +8,7 @@
         "build": "tsc && vite build",
         "coverage": "vitest run --reporter=dot --coverage",
         "dev": "vite",
-        "dev-host": "vite --host",
-        "format": "oxfmt src/",
-        "lint": "oxlint --fix",
-        "preview": "vite preview",
-        "test": "vitest run --reporter=dot",
-        "watch": "tsc && vite build --watch"
+        "lint": "oxlint --fix && oxfmt src/"
     },
     "devDependencies": {
         "@types/bootstrap": "5.2.11",

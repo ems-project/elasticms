@@ -1,7 +1,5 @@
 import Notifications from './services/notifications'
 
-import RevisionTask from './components/revisionTask'
-
 import { initIcons } from './components/UI/Icons.ts'
 
 const files = import.meta.glob(['./modules/*.ts', '!./modules/*.test.ts'], { eager: true })
@@ -31,7 +29,6 @@ class Core {
             document.addEventListener('DOMContentLoaded', () => this.load(document))
         }
         initIcons(document.body)
-        this.components = [new RevisionTask()]
     }
 }
 

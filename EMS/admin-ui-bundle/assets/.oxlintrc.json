@@ -32,7 +32,13 @@
     },
     "overrides": [
         {
-            "files": ["src/core/{modules,services,helpers}/**/*.ts"],
+            "files": ["src/**/*.ts"],
+            "excludeFiles": [
+                "src/{app,swagger-ui}.ts",
+                "src/core/adapters/**",
+                "src/core/components/**",
+                "src/core/inline-editor/**"
+            ],
             "rules": {
                 "no-restricted-imports": [
                     "error",

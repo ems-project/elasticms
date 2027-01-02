@@ -65,9 +65,7 @@
                     <div>
                         {{- form_errors(form) -}}
                     </div>
-                    <div class="row">
-                        {{ form_widget(form.filters) }}
-                    </div>
+                    {{ form_widget(form.filters) }}
                 </div>
                 <div class="row mt-3">
                     {% if form.minimumShouldMatch is defined %}

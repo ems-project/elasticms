@@ -28,7 +28,6 @@ class Roles
     final public const string ROLE_WEBMASTER = 'ROLE_WEBMASTER';
     final public const string ROLE_USER_MANAGEMENT = 'ROLE_USER_MANAGEMENT';
     final public const string ROLE_ADMIN = 'ROLE_ADMIN';
-    final public const string ROLE_SUPER = 'ROLE_SUPER';
     final public const string ROLE_SUPER_USER = 'ROLE_SUPER_USER';
     final public const string ROLE_USER_READ = 'ROLE_USER_READ';
     final public const string ROLE_SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
@@ -53,7 +52,6 @@ class Roles
             self::ROLE_WEBMASTER => t('role.webmaster.label', [], 'emsco-core'),
             self::ROLE_USER_MANAGEMENT => t('role.user_management.label', [], 'emsco-core'),
             self::ROLE_ADMIN => t('role.admin.label', [], 'emsco-core'),
-            self::ROLE_SUPER => t('role.super.label', [], 'emsco-core'),
             self::ROLE_SUPER_USER => t('role.super_user.label', [], 'emsco-core'),
             self::ROLE_USER_READ => t('role.user_read.label', [], 'emsco-core'),
             self::ROLE_SUPER_ADMIN => t('role.super_admin.label', [], 'emsco-core'),

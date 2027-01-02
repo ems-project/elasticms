@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ChoicesAdapter from '../adapters/choices'
-import FormSelect from './form-select.ts'
+import FormSelect from './form-select'
 
 vi.mock('../adapters/choices', () => ({ default: vi.fn() }))
 

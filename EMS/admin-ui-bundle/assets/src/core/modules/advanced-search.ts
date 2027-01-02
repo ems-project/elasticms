@@ -1,5 +1,5 @@
 import { dispatchEmsEvent } from '../helpers/events'
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 export default class AdvancedSearch implements EmsModule {
     load(target: Document | HTMLElement): void {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dispatchChangeEvent } from '../helpers/events'
-import FormChangeEvent from './form-change-event.ts'
+import FormChangeEvent from './form-change-event'
 
 vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
 

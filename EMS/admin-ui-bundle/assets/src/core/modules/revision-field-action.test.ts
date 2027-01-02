@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchChangeEvent } from '../helpers/events'
-import RevisionFieldAction from './revision-field-action.ts'
+import RevisionFieldAction from './revision-field-action'
 
 vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
 

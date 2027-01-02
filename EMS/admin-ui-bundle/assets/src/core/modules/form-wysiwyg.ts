@@ -1,5 +1,5 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import { getWysiwygProfile } from '../components/Wysiwyg/Wysiwyg.ts'
+import type { EmsModule } from '../types/ems-module'
+import { getWysiwygProfile } from '../components/wysiwyg/wysiwyg'
 
 type EditorConstructor = new (element: HTMLTextAreaElement) => unknown
 
@@ -28,8 +28,8 @@ export default class FormWysiwyg implements EmsModule {
     private resolveEditor(): Promise<EditorConstructor> {
         this.editorClass ??= (
             'tiptap' === getWysiwygProfile().editor
-                ? import('../components/Wysiwyg/Tiptap.ts')
-                : import('../components/Wysiwyg/CKEditor4.ts')
+                ? import('../components/wysiwyg/tiptap')
+                : import('../components/wysiwyg/ckeditor4')
         ).then((module) => module.default)
 
         return this.editorClass

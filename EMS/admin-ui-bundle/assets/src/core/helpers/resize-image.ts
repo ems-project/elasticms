@@ -1,4 +1,4 @@
-import { FileUploader } from '../components/FileUploader'
+import { FileUploader } from '../components/file-uploader'
 import { rotatedSize } from './image-crop'
 import type { ImageCrop, ImageSize } from './image-crop'
 

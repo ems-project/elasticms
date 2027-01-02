@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FormFile from './form-file'
 import { getRequest } from '../helpers/request'
-import { FileUploader } from '../components/FileUploader'
+import { FileUploader } from '../components/file-uploader'
 
 vi.mock('../helpers/request', () => ({ getRequest: vi.fn() }))
-vi.mock('../components/FileUploader', () => ({ FileUploader: vi.fn() }))
+vi.mock('../components/file-uploader', () => ({ FileUploader: vi.fn() }))
 
 type Options = ConstructorParameters<typeof FileUploader>[0]
 

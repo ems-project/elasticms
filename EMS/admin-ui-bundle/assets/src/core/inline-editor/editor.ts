@@ -1,8 +1,8 @@
 import 'bootstrap'
-import '@css/core/components/_inline_editor.scss'
+import '@css/core/components/_inline-editor.scss'
 
 import { InlineEditor } from './editor/editor'
-import '../core.ts'
+import '../core'
 
 const iframe = document.getElementById('preview-iframe') as HTMLIFrameElement
 const baseUrl = document.body.dataset.baseUrl as string

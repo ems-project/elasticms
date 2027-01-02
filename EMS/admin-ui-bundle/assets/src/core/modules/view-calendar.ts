@@ -1,12 +1,12 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 import { postRequest } from '../helpers/request'
 import type {
     CalendarEventChange,
     CalendarEventInput,
     EventCalendarHandle,
     createEventCalendar
-} from '../adapters/fullcalendar.ts'
-import { formatDate } from '../adapters/date-fns.ts'
+} from '../adapters/fullcalendar'
+import { formatDate } from '../adapters/date-fns'
 
 const SELECTOR = '[data-search-calendar-url]'
 const SEARCH_FORM_SELECTOR = 'form[name=search_form]'
@@ -128,7 +128,7 @@ export default class ViewCalendar implements EmsModule {
         const elements = target.querySelectorAll<HTMLElement>(SELECTOR)
         if (elements.length === 0) return
 
-        const { createEventCalendar } = await import('../adapters/fullcalendar.ts')
+        const { createEventCalendar } = await import('../adapters/fullcalendar')
 
         for (const element of elements) {
             if (element.dataset.calendarViewInitialized) continue

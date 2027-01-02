@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initIcons } from './components/UI/Icons.ts'
-import { dispatchEmsEvent } from './helpers/events.ts'
+import { initIcons } from './components/ui/icons'
+import { dispatchEmsEvent } from './helpers/events'
 
 const init = vi.hoisted(() => vi.fn())
-vi.mock('./components/UI/Icons.ts', () => ({ initIcons: vi.fn() }))
-vi.mock('./services/notifications.ts', () => ({
+vi.mock('./components/ui/icons', () => ({ initIcons: vi.fn() }))
+vi.mock('./services/notifications', () => ({
     default: class {
         init = init
     }
@@ -16,13 +16,13 @@ describe('core', () => {
 
     const start = async (readyState: DocumentReadyState) => {
         vi.spyOn(document, 'readyState', 'get').mockReturnValue(readyState)
-        const { default: Button } = await import('./modules/button.ts')
-        const { default: Tooltip } = await import('./modules/tooltip.ts')
+        const { default: Button } = await import('./modules/button')
+        const { default: Tooltip } = await import('./modules/tooltip')
         const modules = {
             button: vi.spyOn(Button.prototype, 'load'),
             tooltip: vi.spyOn(Tooltip.prototype, 'load')
         }
-        await import('./core.ts')
+        await import('./core')
 
         return modules
     }

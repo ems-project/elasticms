@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { postRequest } from '../helpers/request'
 import type { EmsResponse } from '../helpers/request'
-import FormAjaxSave from './form-ajax-save.ts'
+import FormAjaxSave from './form-ajax-save'
 
 vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 

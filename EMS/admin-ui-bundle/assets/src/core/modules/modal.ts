@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 import { showModal } from '../adapters/bootstrap'
 import ajaxModal from '../helpers/ajax-modal'
 

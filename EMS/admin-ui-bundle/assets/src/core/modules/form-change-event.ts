@@ -1,5 +1,5 @@
 import { dispatchChangeEvent } from '../helpers/events'
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const INPUT_SELECTOR = 'input, textarea, select'
 const IGNORED_CLASSES = ['ignore-ems-update', 'datetime-picker']

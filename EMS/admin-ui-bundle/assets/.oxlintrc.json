@@ -1,10 +1,11 @@
 {
     "$schema": "./node_modules/oxlint/configuration_schema.json",
-    "plugins": ["typescript"],
+    "plugins": ["import", "typescript", "unicorn"],
     "categories": {
         "correctness": "error"
     },
     "rules": {
+        "import/extensions": ["error", { "ts": "never" }],
         "no-array-constructor": "error",
         "no-case-declarations": "error",
         "no-empty": "error",
@@ -26,11 +27,18 @@
         "typescript/no-require-imports": "error",
         "typescript/no-this-alias": "off",
         "typescript/no-unnecessary-type-constraint": "error",
-        "typescript/no-unsafe-function-type": "error"
+        "typescript/no-unsafe-function-type": "error",
+        "unicorn/filename-case": ["error", { "case": "kebabCase" }]
     },
     "overrides": [
         {
-            "files": ["src/core/{modules,services,helpers}/**/*.ts"],
+            "files": ["src/**/*.ts"],
+            "excludeFiles": [
+                "src/{app,swagger-ui}.ts",
+                "src/core/adapters/**",
+                "src/core/components/**",
+                "src/core/inline-editor/**"
+            ],
             "rules": {
                 "no-restricted-imports": [
                     "error",

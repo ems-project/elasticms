@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import FormWysiwyg from './form-wysiwyg.ts'
+import FormWysiwyg from './form-wysiwyg'
 
 const { profile, Tiptap, CKEditor4 } = vi.hoisted(() => ({
     profile: { editor: 'tiptap' },
@@ -7,9 +7,9 @@ const { profile, Tiptap, CKEditor4 } = vi.hoisted(() => ({
     CKEditor4: vi.fn(function () {})
 }))
 
-vi.mock('../components/Wysiwyg/Wysiwyg.ts', () => ({ getWysiwygProfile: () => profile }))
-vi.mock('../components/Wysiwyg/Tiptap.ts', () => ({ default: Tiptap }))
-vi.mock('../components/Wysiwyg/CKEditor4.ts', () => ({ default: CKEditor4 }))
+vi.mock('../components/wysiwyg/wysiwyg', () => ({ getWysiwygProfile: () => profile }))
+vi.mock('../components/wysiwyg/tiptap', () => ({ default: Tiptap }))
+vi.mock('../components/wysiwyg/ckeditor4', () => ({ default: CKEditor4 }))
 
 describe('FormWysiwyg', () => {
     beforeEach(() => {

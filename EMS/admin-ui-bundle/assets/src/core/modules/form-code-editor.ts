@@ -1,5 +1,5 @@
 import AceAdapter from '../adapters/ace'
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 import { dispatchChangeEvent } from '../helpers/events'
 
 const SELECTOR = '.ems-code-editor'

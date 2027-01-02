@@ -1,5 +1,5 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import JsonMenuNested from '../components/json-menu-nested.ts'
+import type { EmsModule } from '../types/ems-module'
+import JsonMenuNested from '../components/json-menu-nested'
 
 const SELECTOR = '.json-menu-nested-component'
 

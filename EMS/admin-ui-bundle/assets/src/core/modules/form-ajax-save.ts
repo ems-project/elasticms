@@ -1,7 +1,7 @@
 import { dispatchEmsElementEvent } from '../helpers/events'
 import { serializeForm } from '../helpers/form'
 import { postRequest } from '../helpers/request'
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 interface AjaxSaveResponse {
     errors?: { propertyPath: string }[]

@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const SELECTOR = 'img[data-fallback-src]'
 

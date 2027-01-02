@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ComponentMediaLibrary from './component-media-library.ts'
+import ComponentMediaLibrary from './component-media-library'
 
 const { MediaLibrary } = vi.hoisted(() => ({
     MediaLibrary: vi.fn(function () {})
 }))
 
-vi.mock('../components/MediaLibrary/MediaLibrary.ts', () => ({ default: MediaLibrary }))
+vi.mock('../components/media-library/media-library', () => ({ default: MediaLibrary }))
 
 describe('ComponentMediaLibrary', () => {
     afterEach(() => {

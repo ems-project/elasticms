@@ -8,7 +8,8 @@
         "build": "tsc && vite build",
         "coverage": "vitest run --reporter=dot --coverage",
         "dev": "vite",
-        "lint": "oxlint --fix && oxfmt src/"
+        "lint": "oxlint --fix && oxfmt src/",
+        "lint:check": "oxlint && oxfmt --check src/"
     },
     "devDependencies": {
         "@types/bootstrap": "5.2.11",

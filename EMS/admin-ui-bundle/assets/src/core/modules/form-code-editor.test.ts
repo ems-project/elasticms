@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AceAdapter from '../adapters/ace'
 import { dispatchChangeEvent } from '../helpers/events'
-import FormCodeEditor from './form-code-editor.ts'
+import FormCodeEditor from './form-code-editor'
 
 const { onChange } = vi.hoisted(() => ({ onChange: vi.fn() }))
 

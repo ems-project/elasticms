@@ -1,8 +1,8 @@
 'use strict'
 
-import Theme from './theme.ts'
-import Sidebar from './sidebar.ts'
-import DebugToolbar from './debugToolbar.ts'
+import Theme from './theme'
+import Sidebar from './sidebar'
+import DebugToolbar from './debug-toolbar'
 
 function initHeaderScroll() {
     let compact: boolean | null = null
@@ -22,7 +22,7 @@ async function init() {
     const sidebar = new Sidebar()
 
     if (document.getElementById('dev-panel')) {
-        const { default: DevPanel } = await import('./devPanel.ts')
+        const { default: DevPanel } = await import('./dev-panel')
         new DevPanel(theme, sidebar)
     }
 

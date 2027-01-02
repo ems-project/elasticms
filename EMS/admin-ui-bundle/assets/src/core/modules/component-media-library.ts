@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const SELECTOR = '.media-lib'
 
@@ -7,7 +7,7 @@ export default class ComponentMediaLibrary implements EmsModule {
         const elements = target.querySelectorAll<HTMLElement>(SELECTOR)
         if (elements.length === 0) return
 
-        const { default: MediaLibrary } = await import('../components/MediaLibrary/MediaLibrary.ts')
+        const { default: MediaLibrary } = await import('../components/media-library/media-library')
         const body = document.body
 
         for (const element of elements) {

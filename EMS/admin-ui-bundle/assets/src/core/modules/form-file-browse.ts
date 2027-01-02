@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 import { pickFileModal } from '../helpers/ajax-modal'
 
 const BUTTON_SELECTOR = 'button.file-browse-server'

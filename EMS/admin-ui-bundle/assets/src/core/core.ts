@@ -1,6 +1,6 @@
-import { initIcons } from './components/UI/Icons.ts'
-import Notifications from './services/notifications.ts'
-import type { EmsModule } from './types/ems-module.ts'
+import { initIcons } from './components/ui/icons'
+import Notifications from './services/notifications'
+import type { EmsModule } from './types/ems-module'
 
 const files = import.meta.glob<{ default: new () => EmsModule }>(
     ['./modules/*.ts', '!./modules/*.test.ts'],

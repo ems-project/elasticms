@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const SELECTOR = 'button[data-copy-text], button[data-copy-target]'
 const FEEDBACK_DURATION = 2000

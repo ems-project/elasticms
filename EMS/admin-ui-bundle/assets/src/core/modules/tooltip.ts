@@ -1,5 +1,5 @@
 import { createTooltip } from '../adapters/bootstrap'
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const SELECTOR = '[data-toggle="tooltip"]'
 

@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const SELECTOR = 'iframe[data-iframe-body]'
 const BOX_PROPERTIES = ['border-top-width', 'border-bottom-width', 'padding-top', 'padding-bottom']

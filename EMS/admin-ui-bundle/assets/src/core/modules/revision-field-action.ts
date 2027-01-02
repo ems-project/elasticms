@@ -1,5 +1,5 @@
 import { dispatchChangeEvent } from '../helpers/events'
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 interface CkEditorInstance {
     setReadOnly(readOnly: boolean): void

@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module'
-import { FileUploader } from '../components/FileUploader'
+import { FileUploader } from '../components/file-uploader'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
 import { getRequest } from '../helpers/request'
 

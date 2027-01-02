@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import FormCollection from './form-collection.ts'
+import FormCollection from './form-collection'
 
 const render = (className = 'symfony-collection'): HTMLElement => {
     document.body.innerHTML = `

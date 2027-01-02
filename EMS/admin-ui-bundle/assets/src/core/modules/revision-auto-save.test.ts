@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { postRequest } from '../helpers/request'
 import type { EmsResponse } from '../helpers/request'
-import RevisionAutoSave from './revision-auto-save.ts'
+import RevisionAutoSave from './revision-auto-save'
 
 vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 

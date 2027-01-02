@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import FormCopyButton from './form-copy-button.ts'
+import FormCopyButton from './form-copy-button'
 
 describe('ElementCopyButton', () => {
     let module: FormCopyButton

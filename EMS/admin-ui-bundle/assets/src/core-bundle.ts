@@ -1,10 +1,10 @@
-import '../css/core/_core_bundle.scss'
+import '../css/core/_core-bundle.scss'
 
-import FormWysiwyg from './core/modules/form-wysiwyg.ts'
-import { getWysiwygProfile } from './core/components/Wysiwyg/Wysiwyg.ts'
-import ComponentMediaLibrary from './core/modules/component-media-library.ts'
-import { initIcons } from './core/components/UI/Icons.ts'
-import { observeAddedElements } from './core/helpers/observe-added-elements.ts'
+import FormWysiwyg from './core/modules/form-wysiwyg'
+import { getWysiwygProfile } from './core/components/wysiwyg/wysiwyg'
+import ComponentMediaLibrary from './core/modules/component-media-library'
+import { initIcons } from './core/components/ui/icons'
+import { observeAddedElements } from './core/helpers/observe-added-elements'
 
 const mediaLibrary = new ComponentMediaLibrary()
 

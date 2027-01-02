@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import GroupedCheckbox from './checkbox-toggle-all.ts'
+import GroupedCheckbox from './checkbox-toggle-all'
 
 const change = (selector: string, checked: boolean): void => {
     const controller = document.querySelector<HTMLInputElement>(selector)!

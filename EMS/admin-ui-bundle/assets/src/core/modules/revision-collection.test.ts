@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createCollapse } from '../adapters/bootstrap'
 import SortableAdapter from '../adapters/sortable'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
-import RevisionCollection, { collectionItems } from './revision-collection.ts'
+import RevisionCollection, { collectionItems } from './revision-collection'
 
 vi.mock('../adapters/bootstrap', () => ({
     createCollapse: vi.fn()

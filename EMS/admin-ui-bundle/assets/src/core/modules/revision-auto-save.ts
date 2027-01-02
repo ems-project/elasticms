@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 import { serializeForm } from '../helpers/form'
 import { postRequest } from '../helpers/request'
 

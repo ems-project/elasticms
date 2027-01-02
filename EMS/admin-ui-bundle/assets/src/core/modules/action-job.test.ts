@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ActionJob from './action-job.ts'
+import ActionJob from './action-job'
 import { postRequest } from '../helpers/request'
 import type { EmsResponse } from '../helpers/request'
 

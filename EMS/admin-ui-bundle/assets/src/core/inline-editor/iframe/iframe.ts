@@ -1,8 +1,8 @@
 import { EditorEditMessage, InlineCollection, InlineElement } from '../types'
-import { Messenger } from '../iframe/messenger'
+import { Messenger } from './messenger'
 import { NavigationObserver } from './navigation'
-import { TiptapEditor } from '../../components/Tiptap/Editor.ts'
-import { getWysiwygProfile } from '../../components/Wysiwyg/Wysiwyg.ts'
+import { TiptapEditor } from '../../components/tiptap/editor'
+import { getWysiwygProfile } from '../../components/wysiwyg/wysiwyg'
 
 interface IframeOptions {
     prefix: string

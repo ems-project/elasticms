@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 import liveReload from 'vite-plugin-live-reload'
 
-const componentChunks = ['MediaLibrary', 'Tiptap', 'UI', 'Wysiwyg']
-    .map(name => ({ name: name.toLowerCase(), test: new RegExp(`components/${name}`) }))
+const componentChunks = ['media-library', 'tiptap', 'ui', 'wysiwyg']
+    .map(name => ({ name, test: new RegExp(`src/core/components/${name}/`) }))
 
 export default defineConfig({
     base: './',

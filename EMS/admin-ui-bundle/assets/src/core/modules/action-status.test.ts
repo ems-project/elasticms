@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ActionStatus from './action-status.ts'
+import ActionStatus from './action-status'
 
 const REFRESH_INTERVAL = 180000
 const STATUS_URL = '/status'

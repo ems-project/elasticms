@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CalendarOptions } from '../adapters/vanilla-calendar.ts'
+import type { CalendarOptions } from '../adapters/vanilla-calendar'
 
 const mocks = vi.hoisted(() => ({
     setSelected: vi.fn(),
@@ -18,18 +18,18 @@ const mocks = vi.hoisted(() => ({
     })
 }))
 
-vi.mock('../adapters/vanilla-calendar.ts', () => ({
+vi.mock('../adapters/vanilla-calendar', () => ({
     createCalendar: mocks.createCalendar
 }))
-vi.mock('../adapters/date-fns.ts', () => ({
+vi.mock('../adapters/date-fns', () => ({
     formatDate: mocks.formatDate,
     parseDate: mocks.parseDate
 }))
-vi.mock('../helpers/events.ts', () => ({
+vi.mock('../helpers/events', () => ({
     dispatchChangeEvent: mocks.dispatchChangeEvent
 }))
 
-import Datetime from './form-datetime.ts'
+import Datetime from './form-datetime'
 
 function load(html: string, target: Document | HTMLElement = document) {
     document.body.innerHTML = html

@@ -24,12 +24,16 @@ describe('ProgressBar', () => {
     })
 
     it('exposes the bar to assistive technology', () => {
-        const bar = find(new ProgressBar('progress-1', { value: 5 }), '.progress-bar')
+        const progressBar = new ProgressBar('progress-1', { value: 5 })
+        const bar = find(progressBar, '.progress-bar')
 
         expect(bar.getAttribute('role')).toBe('progressbar')
         expect(bar.getAttribute('aria-valuenow')).toBe('5')
         expect(bar.getAttribute('aria-valuemin')).toBe('0')
         expect(bar.getAttribute('aria-valuemax')).toBe('100')
+
+        progressBar.progress(42)
+        expect(bar.getAttribute('aria-valuenow')).toBe('42')
     })
 
     it('starts empty without options', () => {
@@ -67,11 +71,11 @@ describe('ProgressBar', () => {
         const { classList } = find(progressBar, '.progress-bar')
 
         progressBar.style('success')
-        expect(classList.contains('progress-bar-success')).toBe(true)
+        expect(classList.contains('bg-success')).toBe(true)
 
         progressBar.style('danger')
-        expect(classList.contains('progress-bar-success')).toBe(false)
-        expect(classList.contains('progress-bar-danger')).toBe(true)
+        expect(classList.contains('bg-success')).toBe(false)
+        expect(classList.contains('bg-danger')).toBe(true)
         expect(classList.contains('progress-bar-striped')).toBe(true)
     })
 

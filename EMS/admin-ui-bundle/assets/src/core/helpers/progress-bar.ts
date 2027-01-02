@@ -18,7 +18,7 @@ export default class ProgressBar {
         const { label = '', value = 0, showPercentage = false } = options
 
         this.#showPercentage = showPercentage
-        this.#bar = this.#createBar(id, value)
+        this.#bar = this.#createBar(id)
 
         const labelElement = document.createElement('label')
         labelElement.textContent = label
@@ -46,8 +46,8 @@ export default class ProgressBar {
     }
 
     style(style: ProgressBarStyle): this {
-        this.#bar.classList.remove(...STYLES.map((name) => `progress-bar-${name}`))
-        this.#bar.classList.add(`progress-bar-${style}`)
+        this.#bar.classList.remove(...STYLES.map((name) => `bg-${name}`))
+        this.#bar.classList.add(`bg-${style}`)
 
         return this
     }
@@ -57,16 +57,16 @@ export default class ProgressBar {
 
         if (this.#showPercentage) this.#bar.textContent = percentage
         this.#bar.style.width = percentage
+        this.#bar.setAttribute('aria-valuenow', String(value))
 
         return this
     }
 
-    #createBar(id: string, value: number): HTMLDivElement {
+    #createBar(id: string): HTMLDivElement {
         const bar = document.createElement('div')
         bar.id = id
         bar.className = 'progress-bar progress-bar-striped'
         bar.setAttribute('role', 'progressbar')
-        bar.setAttribute('aria-valuenow', String(value))
         bar.setAttribute('aria-valuemin', '0')
         bar.setAttribute('aria-valuemax', '100')
 

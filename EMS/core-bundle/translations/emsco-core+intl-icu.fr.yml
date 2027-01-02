@@ -1376,8 +1376,6 @@ role:
         label: Éditeur
     reviewer:
         label: Relecteur
-    super:
-        label: 'Super utilisateur'
     super_admin:
         label: 'Super administrateur'
     super_user:

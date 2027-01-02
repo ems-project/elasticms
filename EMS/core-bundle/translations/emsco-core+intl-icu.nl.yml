@@ -1371,8 +1371,6 @@ role:
         label: Publisher
     reviewer:
         label: Reviewer
-    super:
-        label: Supergebruiker
     super_admin:
         label: Superbeheerder
     super_user:

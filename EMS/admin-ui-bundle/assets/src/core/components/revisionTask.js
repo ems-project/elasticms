@@ -1,4 +1,4 @@
-import ajaxModal from '../helpers/ajaxModal'
+import ajaxModal from '../helpers/ajax-modal'
 import Sortable from 'sortablejs'
 
 export default class RevisionTask {

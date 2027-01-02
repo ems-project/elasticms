@@ -1,5 +1,5 @@
 'use strict'
-import ajaxModal from '../helpers/ajaxModal'
+import ajaxModal from '../helpers/ajax-modal'
 import { Modal as BootstrapModal } from 'bootstrap'
 
 export default class Modal {

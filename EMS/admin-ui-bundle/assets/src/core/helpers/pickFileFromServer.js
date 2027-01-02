@@ -1,4 +1,4 @@
-import { pickFileModal } from './ajaxModal'
+import { pickFileModal } from './ajax-modal'
 
 export default class PickFileFromServer {
     load(target) {

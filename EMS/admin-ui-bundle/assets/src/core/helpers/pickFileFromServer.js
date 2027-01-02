@@ -1,5 +1,4 @@
 import { pickFileModal } from './ajaxModal'
-import { observeDom } from './observeDom'
 
 export default class PickFileFromServer {
     load(target) {
@@ -40,18 +39,12 @@ export default class PickFileFromServer {
                     }
                 }
 
-                const linkList = modal.querySelectorAll('div[data-json] > a')
-                addClickCallbacks(linkList)
-                const observer = observeDom(modal, function (mutationList) {
-                    ;[].forEach.call(mutationList, function (mutation) {
-                        if (mutation.addedNodes.length < 1) {
-                            return
-                        }
-                        ;[].forEach.call(mutation.addedNodes, function (node) {
-                            addClickCallbacks(node.querySelectorAll('div[data-json] > a'))
-                        })
-                    })
-                })
+                const loadLinks = () =>
+                    addClickCallbacks(modal.querySelectorAll('div[data-json] > a'))
+                const observer = new MutationObserver(loadLinks)
+
+                loadLinks()
+                observer.observe(modal, { childList: true, subtree: true })
             }
         )
     }

@@ -1,5 +1,4 @@
 'use strict'
-import queryString from '../helpers/queryString'
 import ajaxModal from '../helpers/ajaxModal'
 import { Modal as BootstrapModal } from 'bootstrap'
 
@@ -10,11 +9,9 @@ export default class Modal {
     }
 
     autoOpenModal() {
-        const queryStringObject = queryString()
-        if (queryStringObject.open) {
-            const modalElement = document.getElementById(
-                `content_type_structure_fieldType${queryStringObject.open}`
-            )
+        const open = new URLSearchParams(window.location.search).get('open')
+        if (open) {
+            const modalElement = document.getElementById(`content_type_structure_fieldType${open}`)
             const modal = BootstrapModal.getOrCreateInstance(modalElement)
             modal.show()
         }

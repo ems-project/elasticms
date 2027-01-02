@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import DataTableAdapter from '../adapters/datatables'
-import Core from '../core'
 import Datatable from './datatable'
 
 const { onDraw } = vi.hoisted(() => ({ onDraw: vi.fn() }))
 
-vi.mock('../core', () => ({ default: { load: vi.fn() } }))
 vi.mock('../adapters/datatables', () => ({
     default: vi.fn(function (element: HTMLElement) {
         return { api: { id: element.id }, onDraw }
@@ -66,13 +64,15 @@ describe('Datatable', () => {
         expect(window.dataTables?.outside).toBeUndefined()
     })
 
-    it('calls Core.load on draw', () => {
+    it('loads the added rows on draw', () => {
+        const onDomAdded = vi.fn()
+        document.addEventListener('ems:dom-added', onDomAdded, { once: true })
         const table = renderTable('draw', 1)
         new Datatable().load(document)
 
         vi.mocked(onDraw).mock.calls[0][0]()
 
-        expect(Core.load).toHaveBeenCalledWith(table)
+        expect(onDomAdded.mock.calls[0][0].detail).toEqual({ target: table })
     })
 
     it('dispatches the button event with the checked values', () => {

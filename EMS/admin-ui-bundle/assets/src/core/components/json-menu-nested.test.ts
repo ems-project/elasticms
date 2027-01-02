@@ -9,7 +9,7 @@ const ajaxModal = vi.hoisted(() => ({
     load: vi.fn<(options: { url: string; size: string }, callback: ModalCallback) => void>(),
     close: vi.fn()
 }))
-vi.mock('../helpers/ajaxModal', () => ({ default: ajaxModal }))
+vi.mock('../helpers/ajax-modal', () => ({ default: ajaxModal }))
 
 const component = (id: string, hash: string, extra = ''): string => `
     <div class="json-menu-nested-component" id="${id}" data-hash="${hash}" ${extra}>

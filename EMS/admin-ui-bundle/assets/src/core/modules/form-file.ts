@@ -2,7 +2,6 @@ import type { EmsModule } from '../types/ems-module'
 import { FileUploader } from '../components/FileUploader'
 import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
 import { getRequest } from '../helpers/request'
-import PickFileFromServer from '../helpers/pickFileFromServer'
 
 const ROW_SELECTOR = '.file-uploader-row'
 const INPUT_SELECTOR = '.file-uploader-input'
@@ -40,7 +39,6 @@ interface MetaData {
 
 export default class FormFile implements EmsModule {
     load(target: Document | HTMLElement): void {
-        new PickFileFromServer().load(target)
         target.querySelectorAll<HTMLElement>(ROW_SELECTOR).forEach((row) => this.loadRow(row))
     }
 

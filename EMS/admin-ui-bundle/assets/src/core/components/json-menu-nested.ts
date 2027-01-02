@@ -1,5 +1,5 @@
 import { NestedSortableAdapter } from '../adapters/sortable'
-import ajaxModal from '../helpers/ajaxModal'
+import ajaxModal from '../helpers/ajax-modal'
 
 export default class JsonMenuNested {
     id

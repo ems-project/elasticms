@@ -13,7 +13,6 @@
     "devDependencies": {
         "@types/bootstrap": "5.2.11",
         "@types/js-beautify": "1.14.3",
-        "@types/node": "22.19.17",
         "@types/sortablejs": "1.15.9",
         "@vitest/coverage-v8": "5.1.2",
         "jsdom": "31.3.0",
@@ -22,13 +21,8 @@
         "sass-embedded": "1.77.5",
         "typescript": "7.1.2",
         "vite": "8.4.6",
-        "vite-plugin-live-reload": "3.1.0",
+        "vite-plugin-live-reload": "4.0.0",
         "vitest": "5.1.2"
-    },
-    "overrides": {
-        "vite-plugin-live-reload": {
-            "vite": "$vite"
-        }
     },
     "dependencies": {
         "@elasticms/file-uploader": "1.0.2",

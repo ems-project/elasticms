@@ -1,4 +1,4 @@
-import ProgressBar from '../../../helpers/progressBar'
+import ProgressBar from '../../../helpers/progress-bar.ts'
 import { FileUploader } from '../../FileUploader.ts'
 import { resizeImage } from '../../../helpers/resize-image'
 import ApiClient from './Api.ts'

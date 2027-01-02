@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite'
 import liveReload from 'vite-plugin-live-reload'
-import { resolve } from 'path'
 
 const componentChunks = ['MediaLibrary', 'Tiptap', 'UI', 'Wysiwyg']
     .map(name => ({ name: name.toLowerCase(), test: new RegExp(`components/${name}`) }))
@@ -26,7 +25,7 @@ export default defineConfig({
                 warn(warning)
             },
             input: {
-                app: 'src/app.js',
+                app: 'src/app.ts',
                 swaggerui: 'src/swagger-ui.ts',
                 inline_editor: 'src/core/inline-editor/editor.ts',
                 inline_editor_iframe: 'src/core/inline-editor/iframe.ts',
@@ -58,11 +57,11 @@ export default defineConfig({
     resolve: {
         extensions: ['.js', '.ts'],
         alias: {
-            '@fonts': resolve('./public/fonts'),
-            '@images': resolve('./public/images'),
-            '@tabler-icons': resolve('./node_modules/@tabler/icons/icons'),
-            '@swagger-ui': resolve('./node_modules/swagger-ui/dist/swagger-ui-bundle.js'),
-            '@css': resolve('./css')
+            '@fonts': new URL('./public/fonts', import.meta.url).pathname,
+            '@images': new URL('./public/images', import.meta.url).pathname,
+            '@tabler-icons': new URL('./node_modules/@tabler/icons/icons', import.meta.url).pathname,
+            '@swagger-ui': new URL('./node_modules/swagger-ui/dist/swagger-ui-bundle.js', import.meta.url).pathname,
+            '@css': new URL('./css', import.meta.url).pathname
         }
     },
     server: {

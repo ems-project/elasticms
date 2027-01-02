@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Collapse, Modal, Toast, Tooltip } from 'bootstrap'
-import { createCollapse, createTooltip, showModal, showToast } from './bootstrap'
+import { createCollapse, createModal, createTooltip, showModal, showToast } from './bootstrap'
 
 const { show, collapse } = vi.hoisted(() => ({
     show: vi.fn(),
@@ -28,6 +28,16 @@ describe('bootstrap adapter', () => {
     it('creates a collapse without toggling it', () => {
         expect(createCollapse(element)).toBe(collapse)
         expect(Collapse.getOrCreateInstance).toHaveBeenCalledWith(element, { toggle: false })
+    })
+
+    it('creates a modal without showing it', () => {
+        const modal = createModal(element)
+
+        expect(Modal).toHaveBeenCalledWith(element)
+        expect(show).not.toHaveBeenCalled()
+
+        modal.show()
+        expect(show).toHaveBeenCalledOnce()
     })
 
     it('creates a tooltip', () => {

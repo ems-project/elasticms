@@ -5,11 +5,6 @@ import { FileUploader } from '../components/FileUploader'
 
 vi.mock('../helpers/request', () => ({ getRequest: vi.fn() }))
 vi.mock('../components/FileUploader', () => ({ FileUploader: vi.fn() }))
-vi.mock('../helpers/pickFileFromServer', () => ({
-    default: class {
-        load(): void {}
-    }
-}))
 
 type Options = ConstructorParameters<typeof FileUploader>[0]
 

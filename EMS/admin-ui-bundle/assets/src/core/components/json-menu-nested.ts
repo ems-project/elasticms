@@ -1,5 +1,5 @@
-import { NestedSortableAdapter } from '../adapters/sortable.ts'
-import ajaxModal from '../helpers/ajax-modal.ts'
+import { NestedSortableAdapter } from '../adapters/sortable'
+import ajaxModal from '../helpers/ajax-modal'
 
 export default class JsonMenuNested {
     id

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import ImageFallback from './image-fallback.ts'
+import ImageFallback from './image-fallback'
 
 const createImage = (complete: boolean, naturalWidth: number, fallback = '/anonymous.gif') => {
     const image = document.createElement('img')

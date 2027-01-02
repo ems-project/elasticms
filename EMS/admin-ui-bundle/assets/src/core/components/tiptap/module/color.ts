@@ -2,11 +2,11 @@ import IconTextColor from '@tabler/icons/outline/letter-case.svg?raw'
 import IconHighlight from '@tabler/icons/outline/highlight.svg?raw'
 import { TextStyle as TextStyleBase, Color } from '@tiptap/extension-text-style'
 import { Extension } from '@tiptap/core'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
-import { createDropdown, Dropdown } from '../ui/dropdown.ts'
-import { DialogColor } from '../ui/dialog-color.ts'
-import { TranslationKey } from '../translation/en.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
+import { createDropdown, Dropdown } from '../ui/dropdown'
+import { DialogColor } from '../ui/dialog-color'
+import { TranslationKey } from '../translation/en'
 
 const BackgroundColor = Extension.create({
     name: 'backgroundColor',

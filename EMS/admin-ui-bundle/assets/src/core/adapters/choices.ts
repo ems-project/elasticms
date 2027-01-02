@@ -1,9 +1,9 @@
 import Choices from 'choices.js'
-import SortableAdapter from './sortable.ts'
+import SortableAdapter from './sortable'
 import type { InputChoice, Options } from 'choices.js'
-import { luma } from '../helpers/color.ts'
-import { dispatchChangeEvent } from '../helpers/events.ts'
-import { stripHtmlTags } from '../helpers/html.ts'
+import { luma } from '../helpers/color'
+import { dispatchChangeEvent } from '../helpers/events'
+import { stripHtmlTags } from '../helpers/html'
 
 export interface ChoicesConfig {
     type?: string

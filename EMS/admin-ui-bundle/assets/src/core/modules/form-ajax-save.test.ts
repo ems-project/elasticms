@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { postRequest } from '../helpers/request.ts'
-import type { EmsResponse } from '../helpers/request.ts'
-import FormAjaxSave from './form-ajax-save.ts'
+import { postRequest } from '../helpers/request'
+import type { EmsResponse } from '../helpers/request'
+import FormAjaxSave from './form-ajax-save'
 
-vi.mock('../helpers/request.ts', () => ({ postRequest: vi.fn() }))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
 type SaveResponse = EmsResponse<{ errors?: { propertyPath: string }[] }>
 

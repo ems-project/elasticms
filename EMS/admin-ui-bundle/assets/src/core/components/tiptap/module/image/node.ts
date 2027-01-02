@@ -1,9 +1,9 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { TiptapEditor } from '../../editor.ts'
-import { openImageDialog } from './dialog.ts'
-import { removeImage } from './caption.ts'
+import { TiptapEditor } from '../../editor'
+import { openImageDialog } from './dialog'
+import { removeImage } from './caption'
 
 export interface ImageAttrs {
     src: string | null

@@ -1,7 +1,7 @@
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
-import { BLOCK_NODES } from '../extensions.ts'
-import { createDropdown, Dropdown } from '../ui/dropdown.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
+import { BLOCK_NODES } from '../extensions'
+import { createDropdown, Dropdown } from '../ui/dropdown'
 import formatIframeCss from '@css/core/components/tiptap/_menu-format.scss?inline'
 import Heading from '@tiptap/extension-heading'
 

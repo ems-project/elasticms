@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import FormFileBrowse from './form-file-browse.ts'
+import FormFileBrowse from './form-file-browse'
 
 const pickFileModal = vi.hoisted(() => ({
     modal: undefined as unknown as HTMLElement,
@@ -7,7 +7,7 @@ const pickFileModal = vi.hoisted(() => ({
     close: vi.fn()
 }))
 const modals = vi.hoisted(() => ({ pickFileModal: null as unknown }))
-vi.mock('../helpers/ajax-modal.ts', () => ({
+vi.mock('../helpers/ajax-modal', () => ({
     get pickFileModal() {
         return modals.pickFileModal
     }

@@ -1,8 +1,8 @@
 import { Extension } from '@tiptap/core'
 import IconIndent from '@tabler/icons/outline/indent-increase.svg?raw'
 import IconOutdent from '@tabler/icons/outline/indent-decrease.svg?raw'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
 
 const INDENTABLE = ['paragraph', 'heading', 'div']
 const indentExtension = createIndentExtension()

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { NestedSortableOptions } from '../adapters/sortable.ts'
-import SortableTree from './sortable-tree.ts'
+import type { NestedSortableOptions } from '../adapters/sortable'
+import SortableTree from './sortable-tree'
 
 const treeRoots = vi.hoisted((): HTMLElement[] => [])
 const treeOptions = vi.hoisted((): NestedSortableOptions[] => [])
 
-vi.mock('../adapters/sortable.ts', async (importOriginal) => {
-    const original = await importOriginal<typeof import('../adapters/sortable.ts')>()
+vi.mock('../adapters/sortable', async (importOriginal) => {
+    const original = await importOriginal<typeof import('../adapters/sortable')>()
     class NestedSortableAdapter extends original.NestedSortableAdapter {
         constructor(root: HTMLElement, options: NestedSortableOptions = {}) {
             super(root, options)

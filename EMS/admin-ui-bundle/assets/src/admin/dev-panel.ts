@@ -1,7 +1,7 @@
 'use strict'
 
-import Theme, { ThemeMode } from './theme.ts'
-import Sidebar, { SIDEBAR_COLLAPSED_CHANGE_EVENT } from './sidebar.ts'
+import Theme, { ThemeMode } from './theme'
+import Sidebar, { SIDEBAR_COLLAPSED_CHANGE_EVENT } from './sidebar'
 
 const STORAGE = {
     mode: 'ems.dev.mode',

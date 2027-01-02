@@ -1,11 +1,11 @@
-import { TiptapEditor } from '../../editor.ts'
-import { escapeHtml } from '../../helper.ts'
-import { TranslationKey } from '../../translations.ts'
-import { createSearch } from './search.ts'
-import { UrlType } from '../../../wysiwyg/wysiwyg.ts'
-import { FileUploader } from '../../../file-uploader.ts'
+import { TiptapEditor } from '../../editor'
+import { escapeHtml } from '../../helper'
+import { TranslationKey } from '../../translations'
+import { createSearch } from './search'
+import { UrlType } from '../../../wysiwyg/wysiwyg'
+import { FileUploader } from '../../../file-uploader'
 import { getMarkRange } from '@tiptap/core'
-import { buttonDashboardFile } from '../../ui/browse-dashboard.ts'
+import { buttonDashboardFile } from '../../ui/browse-dashboard'
 
 export function linkDialog(e: TiptapEditor, defaultTarget: string | null = null) {
     const isEdit = e.tiptap.isActive('link')

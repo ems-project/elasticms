@@ -1,4 +1,4 @@
-import type { TranslationKey } from './en.ts'
+import type { TranslationKey } from './en'
 
 export const NL: Record<TranslationKey, string> = {
     align_bottom: 'Onderaan',

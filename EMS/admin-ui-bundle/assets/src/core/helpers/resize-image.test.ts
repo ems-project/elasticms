@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cropImage, resizeImage } from './resize-image.ts'
-import type { ImageCrop } from './image-crop.ts'
-import { FileUploader } from '../components/file-uploader.ts'
+import { cropImage, resizeImage } from './resize-image'
+import type { ImageCrop } from './image-crop'
+import { FileUploader } from '../components/file-uploader'
 
-vi.mock('../components/file-uploader.ts', () => ({ FileUploader: vi.fn() }))
+vi.mock('../components/file-uploader', () => ({ FileUploader: vi.fn() }))
 
 type Options = ConstructorParameters<typeof FileUploader>[0]
 

@@ -1,8 +1,8 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, EditorView } from '@tiptap/pm/view'
-import { TiptapEditor } from '../../editor.ts'
-import { FileUploader } from '../../../file-uploader.ts'
+import { TiptapEditor } from '../../editor'
+import { FileUploader } from '../../../file-uploader'
 
 interface PlaceholderMeta {
     add?: { id: string; pos: number }

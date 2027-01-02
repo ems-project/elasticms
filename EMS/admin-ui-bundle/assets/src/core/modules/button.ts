@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const REMOVE_ITEM_SELECTOR = '.remove-item'
 const POST_BUTTON_SELECTOR = 'a.core-post-button'

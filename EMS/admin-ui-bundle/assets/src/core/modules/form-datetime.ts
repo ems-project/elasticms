@@ -1,8 +1,8 @@
-import { createCalendar } from '../adapters/vanilla-calendar.ts'
-import type { DateSelectionMode, TimeOptions } from '../adapters/vanilla-calendar.ts'
-import { formatDate, parseDate } from '../adapters/date-fns.ts'
-import { dispatchChangeEvent } from '../helpers/events.ts'
-import type { EmsModule } from '../types/ems-module.ts'
+import { createCalendar } from '../adapters/vanilla-calendar'
+import type { DateSelectionMode, TimeOptions } from '../adapters/vanilla-calendar'
+import { formatDate, parseDate } from '../adapters/date-fns'
+import { dispatchChangeEvent } from '../helpers/events'
+import type { EmsModule } from '../types/ems-module'
 
 type PickerKind = 'datetime' | 'date' | 'range' | 'time'
 

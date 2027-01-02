@@ -1,7 +1,7 @@
 import IconOmega from '@tabler/icons/outline/omega.svg?raw'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
-import { escapeHtml } from '../helper.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
+import { escapeHtml } from '../helper'
 
 export const SpecialCharModule: TiptapModule = {
     isEnabled: (wysiwygProfile) => wysiwygProfile.hasPlugin('specialchar'),

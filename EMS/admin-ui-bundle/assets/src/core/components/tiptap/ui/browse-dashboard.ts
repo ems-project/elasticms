@@ -1,6 +1,6 @@
 import IconFolderOpen from '@tabler/icons/outline/folder-open.svg?raw'
-import { TiptapEditor } from '../editor.ts'
-import { escapeHtml } from '../helper.ts'
+import { TiptapEditor } from '../editor'
+import { escapeHtml } from '../helper'
 
 interface DashboardConfig {
     label: string

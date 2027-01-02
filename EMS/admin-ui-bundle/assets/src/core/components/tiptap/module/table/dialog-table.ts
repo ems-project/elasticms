@@ -1,8 +1,8 @@
-import { applyHeaders, headerScope, isHeaderCell } from './header.ts'
-import { updateCaption } from './caption.ts'
-import { TiptapEditor } from '../../editor.ts'
+import { applyHeaders, headerScope, isHeaderCell } from './header'
+import { updateCaption } from './caption'
+import { TiptapEditor } from '../../editor'
 import { Editor } from '@tiptap/core'
-import { escapeHtml } from '../../helper.ts'
+import { escapeHtml } from '../../helper'
 
 function getTableContext(tiptap: Editor): {
     attrs: Record<string, any>

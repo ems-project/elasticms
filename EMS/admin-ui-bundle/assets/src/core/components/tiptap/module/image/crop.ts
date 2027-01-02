@@ -6,20 +6,20 @@ import IconRotateLeft from '@tabler/icons/outline/rotate.svg?raw'
 import IconRotateRight from '@tabler/icons/outline/rotate-clockwise.svg?raw'
 import IconZoomIn from '@tabler/icons/outline/zoom-in.svg?raw'
 import IconZoomOut from '@tabler/icons/outline/zoom-out.svg?raw'
-import CropperAdapter from '../../../../adapters/cropper.ts'
+import CropperAdapter from '../../../../adapters/cropper'
 import {
     croppedDisplaySize,
     fromEditorSettings,
     getCroppableSource,
     isFullImageCrop,
     toEditorSettings
-} from '../../../../helpers/image-crop.ts'
-import type { ImageEditorSettings, ImageSize } from '../../../../helpers/image-crop.ts'
-import { cropImage } from '../../../../helpers/resize-image.ts'
-import { TiptapEditor } from '../../editor.ts'
-import type { TranslationKey } from '../../translations.ts'
-import { findImageFigure } from './caption.ts'
-import type { ImageAttrs } from './node.ts'
+} from '../../../../helpers/image-crop'
+import type { ImageEditorSettings, ImageSize } from '../../../../helpers/image-crop'
+import { cropImage } from '../../../../helpers/resize-image'
+import { TiptapEditor } from '../../editor'
+import type { TranslationKey } from '../../translations'
+import { findImageFigure } from './caption'
+import type { ImageAttrs } from './node'
 
 interface CropSource {
     url: string

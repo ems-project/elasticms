@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import DataTableAdapter from '../adapters/datatables.ts'
-import Datatable from './datatable.ts'
+import DataTableAdapter from '../adapters/datatables'
+import Datatable from './datatable'
 
 const { onDraw } = vi.hoisted(() => ({ onDraw: vi.fn() }))
 
-vi.mock('../adapters/datatables.ts', () => ({
+vi.mock('../adapters/datatables', () => ({
     default: vi.fn(function (element: HTMLElement) {
         return { api: { id: element.id }, onDraw }
     })

@@ -1,4 +1,4 @@
-import { TiptapEditor } from '../../editor.ts'
+import { TiptapEditor } from '../../editor'
 
 interface BrowsableImage {
     image: string

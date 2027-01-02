@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getRequest, postRequest } from './request.ts'
+import { getRequest, postRequest } from './request'
 
 const EVENTS = [
     'ems:activity:start',

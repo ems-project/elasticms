@@ -1,6 +1,6 @@
-import { Dialog } from '../../dialog.ts'
+import { Dialog } from '../../dialog'
 import '@css/core/components/tiptap/_dialog.scss'
-import { TiptapEditor } from '../editor.ts'
+import { TiptapEditor } from '../editor'
 
 interface PaletteColor {
     hex: string

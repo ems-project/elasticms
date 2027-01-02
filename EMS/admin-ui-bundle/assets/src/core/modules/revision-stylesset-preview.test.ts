@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import RevisionStylesSetPreview from './revision-stylesset-preview.ts'
+import RevisionStylesSetPreview from './revision-stylesset-preview'
 
 const createIframe = (): HTMLIFrameElement => {
     document.body.innerHTML = '<iframe data-iframe-body=""></iframe>'

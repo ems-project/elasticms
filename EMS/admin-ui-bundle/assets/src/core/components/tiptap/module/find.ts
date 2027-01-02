@@ -3,8 +3,8 @@ import IconReplace from '@tabler/icons/outline/zoom-replace.svg?raw'
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
 
 type Tab = 'find' | 'replace'
 type SearchOptions = { caseSensitive: boolean; wholeWord: boolean; wrapAround: boolean }

@@ -1,7 +1,7 @@
 import { UndoRedo } from '@tiptap/extensions'
 import IconUndo from '@tabler/icons/outline/arrow-back-up.svg?raw'
 import IconRedo from '@tabler/icons/outline/arrow-forward-up.svg?raw'
-import { TiptapModule } from '../types.ts'
+import { TiptapModule } from '../types'
 
 export const HistoryModule: TiptapModule = {
     extensions: [UndoRedo],

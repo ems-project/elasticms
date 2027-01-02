@@ -1,9 +1,9 @@
 import '@css/core/components/tiptap/_context-menu.scss'
 
-import type { TiptapEditor } from '../editor.ts'
+import type { TiptapEditor } from '../editor'
 import { CellSelection } from '@tiptap/pm/tables'
-import type { ContextMenuItem, TiptapModule } from '../types.ts'
-import { TranslationKey } from '../translations.ts'
+import type { ContextMenuItem, TiptapModule } from '../types'
+import { TranslationKey } from '../translations'
 
 const CONTEXT_NODES: Record<string, string[]> = {
     table: ['table', 'tableFigure', 'tableCaption'],

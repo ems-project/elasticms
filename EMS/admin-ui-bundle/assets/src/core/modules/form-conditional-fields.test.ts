@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import FormConditionalFields from './form-conditional-fields.ts'
+import FormConditionalFields from './form-conditional-fields'
 
 const display = (id: string): string =>
     document.getElementById(id)!.closest<HTMLElement>('.form-group')!.style.display

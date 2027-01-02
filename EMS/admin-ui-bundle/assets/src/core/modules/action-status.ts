@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 interface StatusResponse {
     status: string

@@ -1,4 +1,4 @@
-import { EmsId, InlineCollection, InlineElement } from '../types.ts'
+import { EmsId, InlineCollection, InlineElement } from '../types'
 
 interface ApiServiceOptions {
     onRenderResponse: (response: RenderResponse) => void

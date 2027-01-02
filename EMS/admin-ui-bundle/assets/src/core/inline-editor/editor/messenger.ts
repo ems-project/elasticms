@@ -1,5 +1,5 @@
-import { EditorToIframeMessage, IframeToEditorMessage, MESSAGE_SOURCE } from '../types.ts'
-import { debug } from '../logger.ts'
+import { EditorToIframeMessage, IframeToEditorMessage, MESSAGE_SOURCE } from '../types'
+import { debug } from '../logger'
 
 type EventHandler = (message: IframeToEditorMessage) => void
 

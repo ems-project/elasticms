@@ -1,4 +1,4 @@
-import ProgressBar from '../../../helpers/progress-bar.ts'
+import ProgressBar from '../../../helpers/progress-bar'
 
 export default class Job {
     async run(jobId: string, progressBar: ProgressBar) {

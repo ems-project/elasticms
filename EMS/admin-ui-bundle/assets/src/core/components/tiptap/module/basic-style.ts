@@ -8,7 +8,7 @@ import IconItalic from '@tabler/icons/outline/italic.svg?raw'
 import IconStrike from '@tabler/icons/outline/strikethrough.svg?raw'
 import IconSubscript from '@tabler/icons/outline/subscript.svg?raw'
 import IconSuperscript from '@tabler/icons/outline/superscript.svg?raw'
-import { TiptapModule } from '../types.ts'
+import { TiptapModule } from '../types'
 
 export const BasicStyleModule: TiptapModule[] = [
     {

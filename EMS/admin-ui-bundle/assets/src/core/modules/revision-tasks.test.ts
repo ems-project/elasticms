@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import RevisionTasks from './revision-tasks.ts'
-import SortableAdapter from '../adapters/sortable.ts'
-import type { AjaxModalCallback, AjaxModalOptions } from '../helpers/ajax-modal.ts'
+import RevisionTasks from './revision-tasks'
+import SortableAdapter from '../adapters/sortable'
+import type { AjaxModalCallback, AjaxModalOptions } from '../helpers/ajax-modal'
 
 const ajaxModal = vi.hoisted(() => ({
     load: vi.fn<(options: AjaxModalOptions, callback?: AjaxModalCallback) => void>()
 }))
 const modals = vi.hoisted(() => ({ ajaxModal: null as unknown }))
-vi.mock('../adapters/sortable.ts', () => ({ default: vi.fn() }))
-vi.mock('../helpers/ajax-modal.ts', () => ({
+vi.mock('../adapters/sortable', () => ({ default: vi.fn() }))
+vi.mock('../helpers/ajax-modal', () => ({
     get default() {
         return modals.ajaxModal
     }

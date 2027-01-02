@@ -1,5 +1,5 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import { postRequest } from '../helpers/request.ts'
+import type { EmsModule } from '../types/ems-module'
+import { postRequest } from '../helpers/request'
 
 const START_JOB_SELECTOR = '[data-start-job-url]'
 const REQUEST_JOB_SELECTOR = 'a.request_job'

@@ -1,5 +1,5 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import { postRequest } from '../helpers/request.ts'
+import type { EmsModule } from '../types/ems-module'
+import { postRequest } from '../helpers/request'
 
 const REQUEST_SELECTOR = 'a.request_notification'
 const TREAT_FORM_SELECTOR = 'form[name="treat_notifications"]'

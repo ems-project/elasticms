@@ -30,8 +30,8 @@ vi.stubGlobal(
     }
 )
 
-import { createCalendar } from './vanilla-calendar.ts'
-import type { CalendarOptions, TimeOptions } from './vanilla-calendar.ts'
+import { createCalendar } from './vanilla-calendar'
+import type { CalendarOptions, TimeOptions } from './vanilla-calendar'
 
 function setup(options: Partial<CalendarOptions> = {}) {
     const input = document.createElement('input')

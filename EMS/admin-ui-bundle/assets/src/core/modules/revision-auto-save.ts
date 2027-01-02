@@ -1,6 +1,6 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import { serializeForm } from '../helpers/form.ts'
-import { postRequest } from '../helpers/request.ts'
+import type { EmsModule } from '../types/ems-module'
+import { serializeForm } from '../helpers/form'
+import { postRequest } from '../helpers/request'
 
 declare const CKEDITOR:
     | {

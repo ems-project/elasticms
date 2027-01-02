@@ -1,6 +1,6 @@
-import AceAdapter from '../adapters/ace.ts'
-import type { EmsModule } from '../types/ems-module.ts'
-import { dispatchChangeEvent } from '../helpers/events.ts'
+import AceAdapter from '../adapters/ace'
+import type { EmsModule } from '../types/ems-module'
+import { dispatchChangeEvent } from '../helpers/events'
 
 const SELECTOR = '.ems-code-editor'
 const DEFAULT_MAX_LINES = 15

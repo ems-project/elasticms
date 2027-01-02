@@ -2,8 +2,8 @@ import IconClear from '@tabler/icons/outline/eraser.svg?raw'
 import { EditorState, Transaction } from '@tiptap/pm/state'
 import { Node as PMNode } from '@tiptap/pm/model'
 import { liftTarget } from '@tiptap/pm/transform'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
 
 const PRESERVED_MARKS = new Set(['anchor', 'link'])
 const PRESERVED_NODES = new Set([

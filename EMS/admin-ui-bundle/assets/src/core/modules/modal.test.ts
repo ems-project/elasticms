@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Modal from './modal.ts'
-import { showModal } from '../adapters/bootstrap.ts'
-import type { AjaxModalCallback, AjaxModalOptions } from '../helpers/ajax-modal.ts'
+import Modal from './modal'
+import { showModal } from '../adapters/bootstrap'
+import type { AjaxModalCallback, AjaxModalOptions } from '../helpers/ajax-modal'
 
 const ajaxModal = vi.hoisted(() => ({
     load: vi.fn<(options: AjaxModalOptions, callback: AjaxModalCallback) => void>()
 }))
 const modals = vi.hoisted(() => ({ ajaxModal: null as unknown }))
-vi.mock('../adapters/bootstrap.ts', () => ({ showModal: vi.fn() }))
-vi.mock('../helpers/ajax-modal.ts', () => ({
+vi.mock('../adapters/bootstrap', () => ({ showModal: vi.fn() }))
+vi.mock('../helpers/ajax-modal', () => ({
     get default() {
         return modals.ajaxModal
     }

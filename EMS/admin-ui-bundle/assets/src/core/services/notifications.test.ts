@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { showModal, showToast } from '../adapters/bootstrap.ts'
-import Notifications from './notifications.ts'
+import { showModal, showToast } from '../adapters/bootstrap'
+import Notifications from './notifications'
 
-vi.mock('../adapters/bootstrap.ts', () => ({ showToast: vi.fn(), showModal: vi.fn() }))
+vi.mock('../adapters/bootstrap', () => ({ showToast: vi.fn(), showModal: vi.fn() }))
 
 describe('Notifications', () => {
     let registered: Array<[string, EventListener]>

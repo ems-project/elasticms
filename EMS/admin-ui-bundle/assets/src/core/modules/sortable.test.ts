@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import SortableAdapter from '../adapters/sortable.ts'
-import Sortable from './sortable.ts'
+import SortableAdapter from '../adapters/sortable'
+import Sortable from './sortable'
 
-vi.mock('../adapters/sortable.ts', () => ({ default: vi.fn() }))
+vi.mock('../adapters/sortable', () => ({ default: vi.fn() }))
 
 const sortedIds = (): string[] =>
     vi.mocked(SortableAdapter).mock.calls.map(([element]) => element.id)

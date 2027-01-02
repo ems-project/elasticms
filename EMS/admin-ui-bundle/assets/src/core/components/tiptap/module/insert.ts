@@ -2,7 +2,7 @@ import Blockquote from '@tiptap/extension-blockquote'
 import HorizontalRule from '@tiptap/extension-horizontal-rule'
 import IconHorizontalRule from '@tabler/icons/outline/separator-horizontal.svg?raw'
 import IconBlockquote from '@tabler/icons/outline/quote.svg?raw'
-import { TiptapModule } from '../types.ts'
+import { TiptapModule } from '../types'
 
 export const InsertModule: TiptapModule[] = [
     {

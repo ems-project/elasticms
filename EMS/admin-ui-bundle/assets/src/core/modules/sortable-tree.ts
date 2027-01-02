@@ -1,6 +1,6 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import { NestedSortableAdapter } from '../adapters/sortable.ts'
-import { createCollapse } from '../adapters/bootstrap.ts'
+import type { EmsModule } from '../types/ems-module'
+import { NestedSortableAdapter } from '../adapters/sortable'
+import { createCollapse } from '../adapters/bootstrap'
 
 interface TreeItem {
     id: string

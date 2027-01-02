@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ChoicesAdapter from '../adapters/choices.ts'
-import ViewHierarchical from './view-hierarchical.ts'
+import ChoicesAdapter from '../adapters/choices'
+import ViewHierarchical from './view-hierarchical'
 
-vi.mock('../adapters/choices.ts', () => ({ default: { get: vi.fn() } }))
+vi.mock('../adapters/choices', () => ({ default: { get: vi.fn() } }))
 
 const removeActiveItems = vi.fn()
 const fetchMock = vi.fn()

@@ -1,7 +1,7 @@
-import DataTableAdapter from '../adapters/datatables.ts'
-import type { DataTableConfig } from '../adapters/datatables.ts'
-import { dispatchEmsEvent } from '../helpers/events.ts'
-import type { EmsModule } from '../types/ems-module.ts'
+import DataTableAdapter from '../adapters/datatables'
+import type { DataTableConfig } from '../adapters/datatables'
+import { dispatchEmsEvent } from '../helpers/events'
+import type { EmsModule } from '../types/ems-module'
 
 export default class Datatable implements EmsModule {
     load(target: Document | HTMLElement): void {

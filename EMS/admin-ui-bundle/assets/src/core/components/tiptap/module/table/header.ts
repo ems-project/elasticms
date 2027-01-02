@@ -1,5 +1,5 @@
 import { Editor } from '@tiptap/core'
-import { HtmlTransform } from '../../types.ts'
+import { HtmlTransform } from '../../types'
 
 import { TableHeader } from '@tiptap/extension-table'
 

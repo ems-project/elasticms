@@ -1,4 +1,4 @@
-import { HtmlTransform } from '../../types.ts'
+import { HtmlTransform } from '../../types'
 
 export const TableCleanHtmlTransform: HtmlTransform = {
     name: 'tableCleanup',

@@ -1,15 +1,15 @@
 import '@css/core/components/_wysiwyg-tiptap.scss'
 import tiptapIframeCss from '@css/core/components/_wysiwyg-tiptap-iframe.scss?inline'
 
-import { TiptapEditor } from '../tiptap/editor.ts'
-import { TiptapModule } from '../tiptap/types.ts'
-import { dispatchChangeEvent, dispatchEmsEvent } from '../../helpers/events.ts'
+import { TiptapEditor } from '../tiptap/editor'
+import { TiptapModule } from '../tiptap/types'
+import { dispatchChangeEvent, dispatchEmsEvent } from '../../helpers/events'
 import IconSource from '@tabler/icons/outline/code.svg?raw'
 import IconSourceOff from '@tabler/icons/outline/code-off.svg?raw'
 import IconMaximize from '@tabler/icons/outline/arrows-maximize.svg?raw'
 import IconMinimize from '@tabler/icons/outline/arrows-minimize.svg?raw'
-import { getWysiwygOptions, getWysiwygProfile, WysiwygOptions } from './wysiwyg.ts'
-import { escapeHtml } from '../tiptap/helper.ts'
+import { getWysiwygOptions, getWysiwygProfile, WysiwygOptions } from './wysiwyg'
+import { escapeHtml } from '../tiptap/helper'
 import { html as beautifyHtml } from 'js-beautify'
 
 export default class Tiptap {

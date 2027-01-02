@@ -1,7 +1,7 @@
 import { Node, mergeAttributes, Editor } from '@tiptap/core'
 import { Node as PMNode } from 'prosemirror-model'
 import { EditorState, Plugin } from 'prosemirror-state'
-import { HtmlTransform } from '../../types.ts'
+import { HtmlTransform } from '../../types'
 
 export const TableFigure: Node = Node.create({
     name: 'tableFigure',

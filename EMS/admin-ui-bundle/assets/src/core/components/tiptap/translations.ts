@@ -1,9 +1,9 @@
-import type { TranslationKey } from './translation/en.ts'
+import type { TranslationKey } from './translation/en'
 
-import EN from './translation/en.ts'
-import NL from './translation/nl.ts'
-import FR from './translation/fr.ts'
-import DE from './translation/de.ts'
+import EN from './translation/en'
+import NL from './translation/nl'
+import FR from './translation/fr'
+import DE from './translation/de'
 
 export type { TranslationKey }
 

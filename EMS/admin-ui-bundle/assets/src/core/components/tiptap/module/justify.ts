@@ -3,7 +3,7 @@ import IconJustifyLeft from '@tabler/icons/outline/align-left.svg?raw'
 import IconJustifyCenter from '@tabler/icons/outline/align-center.svg?raw'
 import IconJustifyRight from '@tabler/icons/outline/align-right.svg?raw'
 import IconJustifyBlock from '@tabler/icons/outline/align-justified.svg?raw'
-import { TiptapModule } from '../types.ts'
+import { TiptapModule } from '../types'
 
 const CustomTextAlign = TextAlign.extend({
     addGlobalAttributes() {

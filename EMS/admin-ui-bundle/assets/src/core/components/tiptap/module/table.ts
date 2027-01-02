@@ -1,12 +1,12 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { Table, TableCell, TableRow } from '@tiptap/extension-table'
 import IconTable from '@tabler/icons/outline/table.svg?raw'
-import { TiptapModule } from '../types.ts'
-import { TableCleanHtmlTransform } from './table/clean-transformer.ts'
-import { Caption, tableCaptionHtmlTransform, TableFigure } from './table/caption.ts'
-import { contextMenu } from './table/context-menu.ts'
-import { openTableDialog } from './table/dialog-table.ts'
-import { CustomTableHeader, tableTheadHtmlTransform } from './table/header.ts'
+import { TiptapModule } from '../types'
+import { TableCleanHtmlTransform } from './table/clean-transformer'
+import { Caption, tableCaptionHtmlTransform, TableFigure } from './table/caption'
+import { contextMenu } from './table/context-menu'
+import { openTableDialog } from './table/dialog-table'
+import { CustomTableHeader, tableTheadHtmlTransform } from './table/header'
 
 export const TableModule: TiptapModule = {
     isEnabled: (wysiwygProfile) => wysiwygProfile.hasPlugin('table'),

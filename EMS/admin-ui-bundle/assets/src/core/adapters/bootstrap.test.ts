@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Collapse, Modal, Toast, Tooltip } from 'bootstrap'
-import { createCollapse, createModal, createTooltip, showModal, showToast } from './bootstrap.ts'
+import { createCollapse, createModal, createTooltip, showModal, showToast } from './bootstrap'
 
 const { show, collapse } = vi.hoisted(() => ({
     show: vi.fn(),

@@ -2,10 +2,10 @@ import { Mark, mergeAttributes, markPasteRule, InputRule } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import IconLink from '@tabler/icons/outline/link.svg?raw'
 import IconLinkOff from '@tabler/icons/outline/link-off.svg?raw'
-import { TiptapModule } from '../types.ts'
-import { linkDialog } from './link/dialog.ts'
-import { TiptapEditor } from '../editor.ts'
-import { createLinkUploadPlugin } from './link/upload.ts'
+import { TiptapModule } from '../types'
+import { linkDialog } from './link/dialog'
+import { TiptapEditor } from '../editor'
+import { createLinkUploadPlugin } from './link/upload'
 
 export const LinkModule: TiptapModule = {
     extensions: (e) => getLinkExtension(e),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import ProgressBar from './progress-bar.ts'
+import ProgressBar from './progress-bar'
 
 function find(progressBar: ProgressBar, selector: string): HTMLElement {
     return progressBar.element().querySelector<HTMLElement>(selector)!

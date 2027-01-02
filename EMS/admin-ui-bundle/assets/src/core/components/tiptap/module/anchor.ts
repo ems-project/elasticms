@@ -1,9 +1,9 @@
 import { Mark, mergeAttributes } from '@tiptap/core'
 import IconAnchor from '@tabler/icons/outline/anchor.svg?raw'
 import IconAnchorOff from '@tabler/icons/outline/anchor-off.svg?raw'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
-import { escapeHtml } from '../helper.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
+import { escapeHtml } from '../helper'
 
 const ANCHOR_SELECTOR = 'a[id]:not([href])'
 const FIELD_NAME = 'tiptap-anchor-name'

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ComponentJsonMenuNested from './component-json-menu-nested.ts'
+import ComponentJsonMenuNested from './component-json-menu-nested'
 
 const { JsonMenuNested, onCopy } = vi.hoisted(() => {
     const onCopy = vi.fn()
@@ -12,7 +12,7 @@ const { JsonMenuNested, onCopy } = vi.hoisted(() => {
     }
 })
 
-vi.mock('../components/json-menu-nested.ts', () => ({ default: JsonMenuNested }))
+vi.mock('../components/json-menu-nested', () => ({ default: JsonMenuNested }))
 
 const dispatchCopy = (originalId: string): void => {
     document.dispatchEvent(new CustomEvent('jmn.copy', { detail: { originalId } }))

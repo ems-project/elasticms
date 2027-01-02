@@ -1,5 +1,5 @@
-import { CKEditorConfig, CkeditorStyle } from './ckeditor-config.ts'
-import { DEFAULT_CK_VALUES } from './ckeditor-config.ts'
+import { CKEditorConfig, CkeditorStyle } from './ckeditor-config'
+import { DEFAULT_CK_VALUES } from './ckeditor-config'
 
 export const URL_TYPES = ['url', 'fileLink', 'anchor', 'email', 'phone', 'localPage'] as const
 export type UrlType = (typeof URL_TYPES)[number]

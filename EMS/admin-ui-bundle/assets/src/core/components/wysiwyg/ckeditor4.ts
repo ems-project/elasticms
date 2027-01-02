@@ -1,5 +1,5 @@
-import { dispatchChangeEvent } from '../../helpers/events.ts'
-import { getWysiwygProfile, getWysiwygOptions, WysiwygProfile, WysiwygOptions } from './wysiwyg.ts'
+import { dispatchChangeEvent } from '../../helpers/events'
+import { getWysiwygProfile, getWysiwygOptions, WysiwygProfile, WysiwygOptions } from './wysiwyg'
 
 declare let CKEDITOR: {
     replace: (

@@ -1,4 +1,4 @@
-import { dispatchEmsEvent } from '../helpers/events.ts'
+import { dispatchEmsEvent } from '../helpers/events'
 
 export type DialogSize = 'xs' | 'sm' | 'md' | 'lg'
 

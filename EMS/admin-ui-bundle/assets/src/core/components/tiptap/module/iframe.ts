@@ -2,8 +2,8 @@ import IconMovie from '@tabler/icons/outline/movie.svg?raw'
 import { Node, mergeAttributes } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
 
 export const IframeModule: TiptapModule = {
     extensions: (e) => [createIframeNode(e)],

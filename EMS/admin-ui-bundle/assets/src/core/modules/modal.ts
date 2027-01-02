@@ -1,6 +1,6 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import { showModal } from '../adapters/bootstrap.ts'
-import ajaxModal from '../helpers/ajax-modal.ts'
+import type { EmsModule } from '../types/ems-module'
+import { showModal } from '../adapters/bootstrap'
+import ajaxModal from '../helpers/ajax-modal'
 
 const AJAX_LINK_SELECTOR = 'a[data-ajax-modal-url]'
 const FIELD_MODAL_PREFIX = 'content_type_structure_fieldType'

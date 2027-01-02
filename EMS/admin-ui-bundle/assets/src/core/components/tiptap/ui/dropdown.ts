@@ -1,4 +1,4 @@
-import { TiptapEditor } from '../editor.ts'
+import { TiptapEditor } from '../editor'
 
 export type DropdownConfig = {
     prefix: string

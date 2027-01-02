@@ -1,6 +1,6 @@
-import { FileUploader } from '../components/file-uploader.ts'
-import { rotatedSize } from './image-crop.ts'
-import type { ImageCrop, ImageSize } from './image-crop.ts'
+import { FileUploader } from '../components/file-uploader'
+import { rotatedSize } from './image-crop'
+import type { ImageCrop, ImageSize } from './image-crop'
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 

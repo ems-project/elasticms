@@ -1,6 +1,6 @@
-import { TiptapEditor } from '../../editor.ts'
+import { TiptapEditor } from '../../editor'
 import { Editor } from '@tiptap/core'
-import { escapeHtml } from '../../helper.ts'
+import { escapeHtml } from '../../helper'
 
 function getCellContext(tiptap: Editor) {
     const { $from } = tiptap.state.selection

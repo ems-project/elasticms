@@ -1,4 +1,4 @@
-import { ContextMenuItem } from '../../types.ts'
+import { ContextMenuItem } from '../../types'
 
 import IconTable from '@tabler/icons/outline/table.svg?raw'
 import IconTableDelete from '@tabler/icons/outline/trash.svg?raw'
@@ -17,8 +17,8 @@ import IconColumnBefore from '@tabler/icons/outline/column-insert-left.svg?raw'
 import IconColumnAfter from '@tabler/icons/outline/column-insert-right.svg?raw'
 import IconColumnDelete from '@tabler/icons/outline/column-remove.svg?raw'
 import { Editor } from '@tiptap/core'
-import { openTableDialog } from './dialog-table.ts'
-import { openCellDialog } from './dialog-cell.ts'
+import { openTableDialog } from './dialog-table'
+import { openCellDialog } from './dialog-cell'
 
 export const contextMenu: ContextMenuItem[] = [
     {

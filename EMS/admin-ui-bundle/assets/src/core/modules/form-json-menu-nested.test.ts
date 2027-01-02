@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type JsonMenuNested from '../components/json-menu-nested.ts'
-import FormJsonMenuNested from './form-json-menu-nested.ts'
+import type JsonMenuNested from '../components/json-menu-nested'
+import FormJsonMenuNested from './form-json-menu-nested'
 
 const render = (value: string): { field: HTMLElement; input: HTMLInputElement } => {
     document.body.innerHTML = `

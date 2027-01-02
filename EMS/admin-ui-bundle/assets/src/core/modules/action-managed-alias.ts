@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 const SELECTOR = '#managed_alias_align_indexes'
 const INDEX_SELECTOR = 'input.align-index'

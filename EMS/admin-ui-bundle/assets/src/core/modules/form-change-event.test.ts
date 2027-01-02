@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dispatchChangeEvent } from '../helpers/events.ts'
-import FormChangeEvent from './form-change-event.ts'
+import { dispatchChangeEvent } from '../helpers/events'
+import FormChangeEvent from './form-change-event'
 
-vi.mock('../helpers/events.ts', () => ({ dispatchChangeEvent: vi.fn() }))
+vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
 
 describe('FormChangeEvent', () => {
     afterEach(() => {

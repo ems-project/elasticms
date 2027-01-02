@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { createModal } from '../adapters/bootstrap.ts'
-import { AjaxModal } from './ajax-modal.ts'
+import { createModal } from '../adapters/bootstrap'
+import { AjaxModal } from './ajax-modal'
 
 const bsModal = vi.hoisted(() => ({ show: vi.fn(), hide: vi.fn() }))
-vi.mock('../adapters/bootstrap.ts', () => ({ createModal: vi.fn(() => bsModal) }))
+vi.mock('../adapters/bootstrap', () => ({ createModal: vi.fn(() => bsModal) }))
 
 const modalHtml = (id: string): string => `
     <div id="${id}">
@@ -297,14 +297,14 @@ describe('AjaxModal', () => {
 
         it('are created from the page', async () => {
             document.body.innerHTML = modalHtml('ajax-modal') + modalHtml('pick-file-server-modal')
-            const { default: ajaxModal, pickFileModal } = await import('./ajax-modal.ts')
+            const { default: ajaxModal, pickFileModal } = await import('./ajax-modal')
 
             expect(ajaxModal!.modal.id).toBe('ajax-modal')
             expect(pickFileModal!.modal.id).toBe('pick-file-server-modal')
         })
 
         it('are null when missing', async () => {
-            const { default: ajaxModal, pickFileModal } = await import('./ajax-modal.ts')
+            const { default: ajaxModal, pickFileModal } = await import('./ajax-modal')
 
             expect(ajaxModal).toBeNull()
             expect(pickFileModal).toBeNull()

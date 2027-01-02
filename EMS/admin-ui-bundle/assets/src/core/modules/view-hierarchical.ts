@@ -1,6 +1,6 @@
-import type { EmsModule } from '../types/ems-module.ts'
-import ChoicesAdapter from '../adapters/choices.ts'
-import { dispatchEmsEvent } from '../helpers/events.ts'
+import type { EmsModule } from '../types/ems-module'
+import ChoicesAdapter from '../adapters/choices'
+import { dispatchEmsEvent } from '../helpers/events'
 
 const SELECTOR = '[data-hierarchical-item-url]'
 const TREE_SELECTOR = '#root-list'

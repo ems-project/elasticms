@@ -1,11 +1,11 @@
-import ApiClient from './helper/api.ts'
-import Job from './helper/job.ts'
-import Selection from './dom/selection.ts'
-import DragDrop from './dom/drag-drop.ts'
-import Upload from './helper/upload.ts'
+import ApiClient from './helper/api'
+import Job from './helper/job'
+import Selection from './dom/selection'
+import DragDrop from './dom/drag-drop'
+import Upload from './helper/upload'
 
-import ProgressBar from '../../helpers/progress-bar.ts'
-import { Dialog, DialogSize } from '../dialog.ts'
+import ProgressBar from '../../helpers/progress-bar'
+import { Dialog, DialogSize } from '../dialog'
 
 export interface MediaLibraryOptions {
     urlMediaLib: string

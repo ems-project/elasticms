@@ -1,7 +1,7 @@
-import ProgressBar from '../../../helpers/progress-bar.ts'
-import { FileUploader } from '../../file-uploader.ts'
-import { resizeImage } from '../../../helpers/resize-image.ts'
-import ApiClient from './api.ts'
+import ProgressBar from '../../../helpers/progress-bar'
+import { FileUploader } from '../../file-uploader'
+import { resizeImage } from '../../../helpers/resize-image'
+import ApiClient from './api'
 
 export interface UploadOptions {
     container: HTMLElement

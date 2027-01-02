@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { postRequest } from '../helpers/request.ts'
-import type { EmsResponse } from '../helpers/request.ts'
-import RevisionAutoSave from './revision-auto-save.ts'
+import { postRequest } from '../helpers/request'
+import type { EmsResponse } from '../helpers/request'
+import RevisionAutoSave from './revision-auto-save'
 
-vi.mock('../helpers/request.ts', () => ({ postRequest: vi.fn() }))
+vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
 
 interface FormError {
     propertyPath: string

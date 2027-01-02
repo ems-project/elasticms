@@ -2,11 +2,11 @@ import IconDiv from '@tabler/icons/outline/layout-bottombar.svg?raw'
 import IconEdit from '@tabler/icons/outline/edit.svg?raw'
 import IconTrash from '@tabler/icons/outline/trash.svg?raw'
 import { Extension } from '@tiptap/core'
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
-import { BLOCK_NODES } from '../extensions.ts'
-import { escapeHtml } from '../helper.ts'
-import { TranslationKey } from '../translations.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
+import { BLOCK_NODES } from '../extensions'
+import { escapeHtml } from '../helper'
+import { TranslationKey } from '../translations'
 
 const ATTR_MAP: Record<string, string> = {
     htmlClass: 'class',

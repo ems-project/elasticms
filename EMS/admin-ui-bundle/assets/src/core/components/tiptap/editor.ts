@@ -1,13 +1,13 @@
 import { Editor } from '@tiptap/core'
-import { AjaxPaste, DEFAULT_EXTENSIONS, ExtensionType } from './extensions.ts'
-import { Toolbar } from './ui/toolbar.ts'
-import { ContextMenu } from './ui/context-menu.ts'
-import { Modules, HtmlTransform, TiptapModule } from './types.ts'
-import { WysiwygOptions, WysiwygProfile } from '../wysiwyg/wysiwyg.ts'
-import { CkeditorStyle } from '../wysiwyg/ckeditor-config.ts'
-import { isTransLocale, Locale, trans, TranslationKey } from './translations.ts'
-import { Dialog, DialogOptions } from '../dialog.ts'
-import { renderNotice } from './ui/notice.ts'
+import { AjaxPaste, DEFAULT_EXTENSIONS, ExtensionType } from './extensions'
+import { Toolbar } from './ui/toolbar'
+import { ContextMenu } from './ui/context-menu'
+import { Modules, HtmlTransform, TiptapModule } from './types'
+import { WysiwygOptions, WysiwygProfile } from '../wysiwyg/wysiwyg'
+import { CkeditorStyle } from '../wysiwyg/ckeditor-config'
+import { isTransLocale, Locale, trans, TranslationKey } from './translations'
+import { Dialog, DialogOptions } from '../dialog'
+import { renderNotice } from './ui/notice'
 
 interface TiptapEditorOptions {
     content?: string

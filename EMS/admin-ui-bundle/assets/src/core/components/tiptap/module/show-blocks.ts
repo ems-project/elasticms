@@ -1,5 +1,5 @@
-import { TiptapModule } from '../types.ts'
-import { TiptapEditor } from '../editor.ts'
+import { TiptapModule } from '../types'
+import { TiptapEditor } from '../editor'
 import IconRuler from '@tabler/icons/outline/ruler.svg?raw'
 import IconRulerOff from '@tabler/icons/outline/ruler-off.svg?raw'
 

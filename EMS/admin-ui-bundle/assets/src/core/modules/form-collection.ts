@@ -1,4 +1,4 @@
-import type { EmsModule } from '../types/ems-module.ts'
+import type { EmsModule } from '../types/ems-module'
 
 export default class FormCollection implements EmsModule {
     private static readonly selector = '.symfony-collection'

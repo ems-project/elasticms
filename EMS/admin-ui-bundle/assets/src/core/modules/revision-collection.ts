@@ -1,7 +1,7 @@
-import type { EmsModule } from '../types/ems-module'
-import SortableAdapter from '../adapters/sortable'
-import { createCollapse } from '../adapters/bootstrap'
-import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
+import type { EmsModule } from '../types/ems-module.ts'
+import SortableAdapter from '../adapters/sortable.ts'
+import { createCollapse } from '../adapters/bootstrap.ts'
+import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events.ts'
 
 export function collectionItems(panel: Element): HTMLElement[] {
     const container = panel.querySelector('.collection-panel-container')

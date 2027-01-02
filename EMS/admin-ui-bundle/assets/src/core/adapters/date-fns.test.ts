@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, parseDate } from './date-fns'
+import { formatDate, parseDate } from './date-fns.ts'
 
 describe('date-fns adapter', () => {
     it('formats a date with the given pattern', () => {

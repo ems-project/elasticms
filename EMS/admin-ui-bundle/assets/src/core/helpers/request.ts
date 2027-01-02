@@ -1,4 +1,4 @@
-import { dispatchEmsEvent } from './events'
+import { dispatchEmsEvent } from './events.ts'
 
 interface Messages {
     notice?: string[] | null

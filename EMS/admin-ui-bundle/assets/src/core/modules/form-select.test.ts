@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ChoicesAdapter from '../adapters/choices'
+import ChoicesAdapter from '../adapters/choices.ts'
 import FormSelect from './form-select.ts'
 
-vi.mock('../adapters/choices', () => ({ default: vi.fn() }))
+vi.mock('../adapters/choices.ts', () => ({ default: vi.fn() }))
 
 const pickedIds = (): string[] =>
     vi.mocked(ChoicesAdapter).mock.calls.map(([element]) => element.id)

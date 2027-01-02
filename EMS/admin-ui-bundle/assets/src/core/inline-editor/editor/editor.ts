@@ -3,14 +3,14 @@ import {
     IframeLoadMessage,
     IframeRequestEditMessage,
     InlineCollection
-} from '../types'
+} from '../types.ts'
 
 import IconSidebarCollapse from '@tabler/icons/outline/layout-sidebar-right-collapse.svg?raw'
 import IconSidebarExpand from '@tabler/icons/outline/layout-sidebar-right-expand.svg?raw'
 
-import { ApiService, RenderResponse } from './api'
-import { Messenger } from './messenger'
-import { SidebarResizer } from './sidebar'
+import { ApiService, RenderResponse } from './api.ts'
+import { Messenger } from './messenger.ts'
+import { SidebarResizer } from './sidebar.ts'
 
 type EditorAction = 'close' | 'toggleSidebar' | 'discard' | 'save' | 'publish'
 

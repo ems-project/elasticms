@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ViewCalendar from './view-calendar.ts'
-import { postRequest } from '../helpers/request'
+import { postRequest } from '../helpers/request.ts'
 import { createEventCalendar } from '../adapters/fullcalendar.ts'
 import type { CalendarEventChange, EventCalendarOptions } from '../adapters/fullcalendar.ts'
 import { formatDate } from '../adapters/date-fns.ts'
 
-vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
+vi.mock('../helpers/request.ts', () => ({ postRequest: vi.fn() }))
 
 const { refetch } = vi.hoisted(() => ({ refetch: vi.fn() }))
 

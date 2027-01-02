@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dispatchEmsEvent } from '../helpers/events'
-import AdvancedSearch from './advanced-search'
+import { dispatchEmsEvent } from '../helpers/events.ts'
+import AdvancedSearch from './advanced-search.ts'
 
-vi.mock('../helpers/events', () => ({ dispatchEmsEvent: vi.fn() }))
+vi.mock('../helpers/events.ts', () => ({ dispatchEmsEvent: vi.fn() }))
 
 const prototype = `<div class="filter-container"><input name="search[filters][__name__][field]"><a href="#" class="remove-filter">x</a></div>`
 

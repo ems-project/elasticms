@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { dispatchChangeEvent, dispatchEmsElementEvent, dispatchEmsEvent } from './events'
+import { dispatchChangeEvent, dispatchEmsElementEvent, dispatchEmsEvent } from './events.ts'
 
 describe('dispatchEmsEvent', () => {
     it('dispatches a custom event with detail on the document', () => {

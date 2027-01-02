@@ -1,6 +1,6 @@
-import type { DataTableApi } from '../adapters/datatables'
-import type JsonMenuNestedComponent from '../components/json-menu-nested'
-import type { EmsFailure } from '../helpers/request'
+import type { DataTableApi } from '../adapters/datatables.ts'
+import type JsonMenuNestedComponent from '../components/json-menu-nested.ts'
+import type { EmsFailure } from '../helpers/request.ts'
 
 type EmsMessagesEvent = CustomEvent<string[] | null>
 

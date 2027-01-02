@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hexToRGBArray, luma } from './color'
+import { hexToRGBArray, luma } from './color.ts'
 
 describe('hexToRGBArray', () => {
     it('parses 6 digit hex', () => {

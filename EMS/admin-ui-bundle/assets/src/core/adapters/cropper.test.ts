@@ -30,7 +30,7 @@ vi.mock('cropperjs', () => ({
     }
 }))
 
-import CropperAdapter from './cropper'
+import CropperAdapter from './cropper.ts'
 
 const current = (adapter: CropperAdapter) => {
     const crop = adapter.getCrop()

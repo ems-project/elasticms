@@ -22,8 +22,8 @@ vi.mock('fullcalendar/interaction', () => ({ default: { name: 'interaction' } })
 vi.mock('fullcalendar/locales-all', () => ({ default: [{ code: 'fr' }] }))
 vi.mock('fullcalendar/themes/classic', () => ({ default: { name: 'classic' } }))
 
-import { createEventCalendar } from './fullcalendar'
-import type { EventCalendarOptions } from './fullcalendar'
+import { createEventCalendar } from './fullcalendar.ts'
+import type { EventCalendarOptions } from './fullcalendar.ts'
 
 function setup(options: Partial<EventCalendarOptions> = {}) {
     const element = document.createElement('div')

@@ -1,5 +1,5 @@
 import type JsonMenuNested from '../components/json-menu-nested.ts'
-import { dispatchChangeEvent } from '../helpers/events'
+import { dispatchChangeEvent } from '../helpers/events.ts'
 import type { EmsModule } from '../types/ems-module.ts'
 
 const SELECTOR = '.json-menu-nested-field[data-hidden-field-id]'

@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module.ts'
-import { postRequest } from '../helpers/request'
+import { postRequest } from '../helpers/request.ts'
 import type {
     CalendarEventChange,
     CalendarEventInput,

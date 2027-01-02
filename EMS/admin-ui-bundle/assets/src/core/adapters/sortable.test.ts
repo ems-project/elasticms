@@ -1,6 +1,6 @@
 import Sortable from 'sortablejs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import SortableAdapter, { NestedSortableAdapter } from './sortable'
+import SortableAdapter, { NestedSortableAdapter } from './sortable.ts'
 
 describe('SortableAdapter', () => {
     afterEach(() => {

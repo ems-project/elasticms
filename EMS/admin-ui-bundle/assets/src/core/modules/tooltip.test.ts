@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTooltip } from '../adapters/bootstrap'
-import Tooltip from './tooltip'
+import { createTooltip } from '../adapters/bootstrap.ts'
+import Tooltip from './tooltip.ts'
 
-vi.mock('../adapters/bootstrap', () => ({ createTooltip: vi.fn() }))
+vi.mock('../adapters/bootstrap.ts', () => ({ createTooltip: vi.fn() }))
 
 describe('Tooltip', () => {
     let module: Tooltip

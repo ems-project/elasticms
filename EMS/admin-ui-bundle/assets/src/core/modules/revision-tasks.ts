@@ -1,6 +1,6 @@
 import type { EmsModule } from '../types/ems-module.ts'
-import SortableAdapter from '../adapters/sortable'
-import ajaxModal from '../helpers/ajax-modal'
+import SortableAdapter from '../adapters/sortable.ts'
+import ajaxModal from '../helpers/ajax-modal.ts'
 
 const CONTAINER_SELECTOR = '#revision-tasks'
 const CONTENT_SELECTOR = '#revision-tasks-content'

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Button from './button'
+import Button from './button.ts'
 
 const click = (selector: string): MouseEvent => {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true })

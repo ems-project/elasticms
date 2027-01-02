@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stripHtmlTags } from './html'
+import { stripHtmlTags } from './html.ts'
 
 describe('stripHtmlTags', () => {
     it('removes tags and keeps text', () => {

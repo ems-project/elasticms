@@ -1,7 +1,7 @@
-import type { EmsModule } from '../types/ems-module'
-import ChoicesAdapter from '../adapters/choices'
-import { dispatchEmsEvent } from '../helpers/events'
-import { postRequest } from '../helpers/request'
+import type { EmsModule } from '../types/ems-module.ts'
+import ChoicesAdapter from '../adapters/choices.ts'
+import { dispatchEmsEvent } from '../helpers/events.ts'
+import { postRequest } from '../helpers/request.ts'
 
 const COLUMN_SELECTOR = '[data-criteria-column]'
 const ROW_SELECTOR = '[data-criteria-row]'

@@ -1,4 +1,4 @@
-import { initIcons } from './components/UI/Icons.ts'
+import { initIcons } from './components/ui/icons.ts'
 import Notifications from './services/notifications.ts'
 import type { EmsModule } from './types/ems-module.ts'
 

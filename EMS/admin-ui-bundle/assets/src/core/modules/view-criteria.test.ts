@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ChoicesAdapter from '../adapters/choices'
-import { postRequest } from '../helpers/request'
-import ViewCriteria from './view-criteria'
+import ChoicesAdapter from '../adapters/choices.ts'
+import { postRequest } from '../helpers/request.ts'
+import ViewCriteria from './view-criteria.ts'
 
-vi.mock('../adapters/choices', () => ({ default: vi.fn() }))
-vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
+vi.mock('../adapters/choices.ts', () => ({ default: vi.fn() }))
+vi.mock('../helpers/request.ts', () => ({ postRequest: vi.fn() }))
 
 const select = (id: string): HTMLSelectElement => document.getElementById(id) as HTMLSelectElement
 

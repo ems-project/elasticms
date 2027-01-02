@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import DataTableAdapter from './datatables'
+import DataTableAdapter from './datatables.ts'
 
 const renderTable = (id: string, rows: number): HTMLTableElement => {
     const body = Array.from({ length: rows }, (_, i) => `<tr><td>Row ${i}</td></tr>`).join('')

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { serializeForm } from './form'
+import { serializeForm } from './form.ts'
 
 describe('serializeForm', () => {
     afterEach(() => {

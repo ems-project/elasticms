@@ -1,4 +1,4 @@
-import { showModal, showToast } from '../adapters/bootstrap'
+import { showModal, showToast } from '../adapters/bootstrap.ts'
 
 type ToastLevel = 'info' | 'warning' | 'danger'
 

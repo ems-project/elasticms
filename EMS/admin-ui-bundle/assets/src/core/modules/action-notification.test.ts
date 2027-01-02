@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { postRequest } from '../helpers/request'
-import ActionNotification from './action-notification'
+import { postRequest } from '../helpers/request.ts'
+import ActionNotification from './action-notification.ts'
 
-vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
+vi.mock('../helpers/request.ts', () => ({ postRequest: vi.fn() }))
 
 const button = (id: string): HTMLButtonElement => document.getElementById(id) as HTMLButtonElement
 

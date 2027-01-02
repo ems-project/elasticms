@@ -1,5 +1,5 @@
-import '@css/core/components/_inline_editor_iframe.scss'
-import { Iframe } from './iframe/iframe'
+import '@css/core/components/_inline-editor-iframe.scss'
+import { Iframe } from './iframe/iframe.ts'
 
 function setup() {
     const isIframe = window.self !== window.top

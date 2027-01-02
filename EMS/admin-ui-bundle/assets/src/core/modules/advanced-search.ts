@@ -1,4 +1,4 @@
-import { dispatchEmsEvent } from '../helpers/events'
+import { dispatchEmsEvent } from '../helpers/events.ts'
 import type { EmsModule } from '../types/ems-module.ts'
 
 export default class AdvancedSearch implements EmsModule {

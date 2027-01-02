@@ -1,5 +1,5 @@
-import { createModal, type ModalController } from '../adapters/bootstrap'
-import { dispatchEmsEvent } from './events'
+import { createModal, type ModalController } from '../adapters/bootstrap.ts'
+import { dispatchEmsEvent } from './events.ts'
 
 declare const CKEDITOR: { instances: Record<string, { updateElement(): void }> } | undefined
 

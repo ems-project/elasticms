@@ -5,7 +5,7 @@ const { MediaLibrary } = vi.hoisted(() => ({
     MediaLibrary: vi.fn(function () {})
 }))
 
-vi.mock('../components/MediaLibrary/MediaLibrary.ts', () => ({ default: MediaLibrary }))
+vi.mock('../components/media-library/media-library.ts', () => ({ default: MediaLibrary }))
 
 describe('ComponentMediaLibrary', () => {
     afterEach(() => {

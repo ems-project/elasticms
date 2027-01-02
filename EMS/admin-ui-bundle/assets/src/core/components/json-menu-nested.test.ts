@@ -1,6 +1,6 @@
 import Sortable from 'sortablejs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import JsonMenuNested from './json-menu-nested'
+import JsonMenuNested from './json-menu-nested.ts'
 
 type ModalCallback = (json: Record<string, unknown>) => void
 
@@ -9,7 +9,7 @@ const ajaxModal = vi.hoisted(() => ({
     load: vi.fn<(options: { url: string; size: string }, callback: ModalCallback) => void>(),
     close: vi.fn()
 }))
-vi.mock('../helpers/ajax-modal', () => ({ default: ajaxModal }))
+vi.mock('../helpers/ajax-modal.ts', () => ({ default: ajaxModal }))
 
 const component = (id: string, hash: string, extra = ''): string => `
     <div class="json-menu-nested-component" id="${id}" data-hash="${hash}" ${extra}>

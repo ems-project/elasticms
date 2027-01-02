@@ -1,5 +1,5 @@
-import type { EmsModule } from '../types/ems-module'
-import SortableAdapter from '../adapters/sortable'
+import type { EmsModule } from '../types/ems-module.ts'
+import SortableAdapter from '../adapters/sortable.ts'
 
 export default class Sortable implements EmsModule {
     load(target: Document | HTMLElement): void {

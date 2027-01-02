@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dispatchChangeEvent } from '../helpers/events'
+import { dispatchChangeEvent } from '../helpers/events.ts'
 import RevisionFieldAction from './revision-field-action.ts'
 
-vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
+vi.mock('../helpers/events.ts', () => ({ dispatchChangeEvent: vi.fn() }))
 
 class EventSourceMock {
     public static instances: EventSourceMock[] = []

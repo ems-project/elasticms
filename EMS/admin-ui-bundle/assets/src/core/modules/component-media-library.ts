@@ -7,7 +7,8 @@ export default class ComponentMediaLibrary implements EmsModule {
         const elements = target.querySelectorAll<HTMLElement>(SELECTOR)
         if (elements.length === 0) return
 
-        const { default: MediaLibrary } = await import('../components/MediaLibrary/MediaLibrary.ts')
+        const { default: MediaLibrary } =
+            await import('../components/media-library/media-library.ts')
         const body = document.body
 
         for (const element of elements) {

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initIcons } from './components/UI/Icons.ts'
+import { initIcons } from './components/ui/icons.ts'
 import { dispatchEmsEvent } from './helpers/events.ts'
 
 const init = vi.hoisted(() => vi.fn())
-vi.mock('./components/UI/Icons.ts', () => ({ initIcons: vi.fn() }))
+vi.mock('./components/ui/icons.ts', () => ({ initIcons: vi.fn() }))
 vi.mock('./services/notifications.ts', () => ({
     default: class {
         init = init

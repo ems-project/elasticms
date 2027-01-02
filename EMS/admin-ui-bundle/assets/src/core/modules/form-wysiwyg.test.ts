@@ -7,9 +7,9 @@ const { profile, Tiptap, CKEditor4 } = vi.hoisted(() => ({
     CKEditor4: vi.fn(function () {})
 }))
 
-vi.mock('../components/Wysiwyg/Wysiwyg.ts', () => ({ getWysiwygProfile: () => profile }))
-vi.mock('../components/Wysiwyg/Tiptap.ts', () => ({ default: Tiptap }))
-vi.mock('../components/Wysiwyg/CKEditor4.ts', () => ({ default: CKEditor4 }))
+vi.mock('../components/wysiwyg/wysiwyg.ts', () => ({ getWysiwygProfile: () => profile }))
+vi.mock('../components/wysiwyg/tiptap.ts', () => ({ default: Tiptap }))
+vi.mock('../components/wysiwyg/ckeditor4.ts', () => ({ default: CKEditor4 }))
 
 describe('FormWysiwyg', () => {
     beforeEach(() => {

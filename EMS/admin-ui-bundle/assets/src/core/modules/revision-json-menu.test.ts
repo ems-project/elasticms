@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { NestedSortableOptions } from '../adapters/sortable'
-import { createCollapse } from '../adapters/bootstrap'
-import { dispatchChangeEvent } from '../helpers/events'
-import RevisionJsonMenu from './revision-json-menu'
+import type { NestedSortableOptions } from '../adapters/sortable.ts'
+import { createCollapse } from '../adapters/bootstrap.ts'
+import { dispatchChangeEvent } from '../helpers/events.ts'
+import RevisionJsonMenu from './revision-json-menu.ts'
 
 vi.spyOn(crypto, 'randomUUID').mockReturnValue(
     'new-uuid' as `${string}-${string}-${string}-${string}-${string}`
 )
-vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
-vi.mock('../adapters/bootstrap', () => ({ createCollapse: vi.fn() }))
+vi.mock('../helpers/events.ts', () => ({ dispatchChangeEvent: vi.fn() }))
+vi.mock('../adapters/bootstrap.ts', () => ({ createCollapse: vi.fn() }))
 
 const sortableOptions = vi.hoisted((): NestedSortableOptions[] => [])
-vi.mock('../adapters/sortable', async (importOriginal) => {
-    const original = await importOriginal<typeof import('../adapters/sortable')>()
+vi.mock('../adapters/sortable.ts', async (importOriginal) => {
+    const original = await importOriginal<typeof import('../adapters/sortable.ts')>()
     class NestedSortableAdapter extends original.NestedSortableAdapter {
         constructor(root: HTMLElement, options: NestedSortableOptions = {}) {
             super(root, options)

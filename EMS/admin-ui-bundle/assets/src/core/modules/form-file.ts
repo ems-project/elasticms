@@ -1,7 +1,7 @@
-import type { EmsModule } from '../types/ems-module'
-import { FileUploader } from '../components/FileUploader'
-import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events'
-import { getRequest } from '../helpers/request'
+import type { EmsModule } from '../types/ems-module.ts'
+import { FileUploader } from '../components/file-uploader.ts'
+import { dispatchChangeEvent, dispatchEmsEvent } from '../helpers/events.ts'
+import { getRequest } from '../helpers/request.ts'
 
 const ROW_SELECTOR = '.file-uploader-row'
 const INPUT_SELECTOR = '.file-uploader-input'

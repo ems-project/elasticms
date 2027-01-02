@@ -1,5 +1,5 @@
 import type { EmsModule } from '../types/ems-module.ts'
-import { pickFileModal } from '../helpers/ajax-modal'
+import { pickFileModal } from '../helpers/ajax-modal.ts'
 
 const BUTTON_SELECTOR = 'button.file-browse-server'
 const FILE_SELECTOR = 'div[data-json]'

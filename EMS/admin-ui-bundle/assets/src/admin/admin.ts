@@ -2,7 +2,7 @@
 
 import Theme from './theme.ts'
 import Sidebar from './sidebar.ts'
-import DebugToolbar from './debugToolbar.ts'
+import DebugToolbar from './debug-toolbar.ts'
 
 function initHeaderScroll() {
     let compact: boolean | null = null
@@ -22,7 +22,7 @@ async function init() {
     const sidebar = new Sidebar()
 
     if (document.getElementById('dev-panel')) {
-        const { default: DevPanel } = await import('./devPanel.ts')
+        const { default: DevPanel } = await import('./dev-panel.ts')
         new DevPanel(theme, sidebar)
     }
 

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ActionJob from './action-job.ts'
-import { postRequest } from '../helpers/request'
-import type { EmsResponse } from '../helpers/request'
+import { postRequest } from '../helpers/request.ts'
+import type { EmsResponse } from '../helpers/request.ts'
 
-vi.mock('../helpers/request', () => ({ postRequest: vi.fn() }))
+vi.mock('../helpers/request.ts', () => ({ postRequest: vi.fn() }))
 
 describe('ActionJob', () => {
     let module: ActionJob

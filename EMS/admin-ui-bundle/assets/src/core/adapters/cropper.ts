@@ -5,8 +5,8 @@ import {
     limitImageCrop,
     rotatedSize,
     rotateImageCrop
-} from '../helpers/image-crop'
-import type { CropRotation, ImageCrop, ImageSize } from '../helpers/image-crop'
+} from '../helpers/image-crop.ts'
+import type { CropRotation, ImageCrop, ImageSize } from '../helpers/image-crop.ts'
 
 export interface CropperOptions {
     crop?: ImageCrop | null

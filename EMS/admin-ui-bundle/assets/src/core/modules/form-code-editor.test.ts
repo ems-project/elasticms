@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import AceAdapter from '../adapters/ace'
-import { dispatchChangeEvent } from '../helpers/events'
+import AceAdapter from '../adapters/ace.ts'
+import { dispatchChangeEvent } from '../helpers/events.ts'
 import FormCodeEditor from './form-code-editor.ts'
 
 const { onChange } = vi.hoisted(() => ({ onChange: vi.fn() }))
 
-vi.mock('../adapters/ace', () => ({
+vi.mock('../adapters/ace.ts', () => ({
     default: { create: vi.fn(async () => ({ onChange })) }
 }))
-vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
+vi.mock('../helpers/events.ts', () => ({ dispatchChangeEvent: vi.fn() }))
 
 const load = async (html: string): Promise<void> => {
     document.body.innerHTML = html

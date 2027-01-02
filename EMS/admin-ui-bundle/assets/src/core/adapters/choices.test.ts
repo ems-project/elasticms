@@ -1,11 +1,11 @@
 import type { SortableEvent } from 'sortablejs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dispatchChangeEvent } from '../helpers/events'
-import ChoicesAdapter from './choices'
-import SortableAdapter from './sortable'
+import { dispatchChangeEvent } from '../helpers/events.ts'
+import ChoicesAdapter from './choices.ts'
+import SortableAdapter from './sortable.ts'
 
-vi.mock('../helpers/events', () => ({ dispatchChangeEvent: vi.fn() }))
-vi.mock('./sortable', () => ({ default: vi.fn() }))
+vi.mock('../helpers/events.ts', () => ({ dispatchChangeEvent: vi.fn() }))
+vi.mock('./sortable.ts', () => ({ default: vi.fn() }))
 
 const render = (attributes = '', options = ''): HTMLSelectElement => {
     document.body.insertAdjacentHTML(

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type AceAdapterClass from './ace'
+import type AceAdapterClass from './ace.ts'
 
 const mocks = vi.hoisted(() => {
     const createEditor = () => {
@@ -57,7 +57,7 @@ describe('AceAdapter', () => {
 
     beforeEach(async () => {
         vi.resetModules()
-        AceAdapter = (await import('./ace')).default
+        AceAdapter = (await import('./ace.ts')).default
         mocks.editors.length = 0
         document.body.innerHTML = '<pre></pre>'
         pre = document.querySelector('pre')!
@@ -180,7 +180,7 @@ describe('AceAdapter', () => {
     it('uses the module namespace when ace-builds has no default export', async () => {
         vi.resetModules()
         vi.doMock('ace-builds', () => ({ ...mocks.ace, default: undefined }))
-        const { default: AceAdapterWithoutDefault } = await import('./ace')
+        const { default: AceAdapterWithoutDefault } = await import('./ace.ts')
 
         await AceAdapterWithoutDefault.create(pre, options)
 

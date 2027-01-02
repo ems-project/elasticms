@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { observeAddedElements } from './observe-added-elements'
+import { observeAddedElements } from './observe-added-elements.ts'
 
 describe('observeAddedElements', () => {
     beforeEach(() => {

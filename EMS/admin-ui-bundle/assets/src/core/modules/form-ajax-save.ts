@@ -1,6 +1,6 @@
-import { dispatchEmsElementEvent } from '../helpers/events'
-import { serializeForm } from '../helpers/form'
-import { postRequest } from '../helpers/request'
+import { dispatchEmsElementEvent } from '../helpers/events.ts'
+import { serializeForm } from '../helpers/form.ts'
+import { postRequest } from '../helpers/request.ts'
 import type { EmsModule } from '../types/ems-module.ts'
 
 interface AjaxSaveResponse {

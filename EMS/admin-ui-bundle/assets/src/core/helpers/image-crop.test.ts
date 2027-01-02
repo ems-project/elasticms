@@ -9,8 +9,8 @@ import {
     limitImageCrop,
     rotateImageCrop,
     toEditorSettings
-} from './image-crop'
-import type { CropRotation, ImageCrop } from './image-crop'
+} from './image-crop.ts'
+import type { CropRotation, ImageCrop } from './image-crop.ts'
 
 const image = { width: 60, height: 40 }
 const parse = (value: string): ImageCrop => {

@@ -1,4 +1,4 @@
-import { dispatchChangeEvent } from '../helpers/events'
+import { dispatchChangeEvent } from '../helpers/events.ts'
 import type { EmsModule } from '../types/ems-module.ts'
 
 const INPUT_SELECTOR = 'input, textarea, select'

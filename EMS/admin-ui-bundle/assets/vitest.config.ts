@@ -14,6 +14,7 @@ export default defineConfig({
             provider: 'v8',
             thresholds: { 100: true },
             include: [
+                'src/core/core.ts',
                 'src/core/components/json-menu-nested.ts',
                 'src/core/{helpers,modules,services,adapters}/**/*.ts'
             ],

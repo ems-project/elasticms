@@ -25,7 +25,7 @@ export default defineConfig({
                 warn(warning)
             },
             input: {
-                app: 'src/app.js',
+                app: 'src/app.ts',
                 swaggerui: 'src/swagger-ui.ts',
                 inline_editor: 'src/core/inline-editor/editor.ts',
                 inline_editor_iframe: 'src/core/inline-editor/iframe.ts',

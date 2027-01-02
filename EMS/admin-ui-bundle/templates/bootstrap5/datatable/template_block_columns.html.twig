@@ -14,11 +14,11 @@
     <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#{{ modalId }}">
         {{ 'core.environment.index_count'|trans({indexes: data.indexes|length}, 'emsco-core') }}
     </button>
-    <div class="modal fade" id="{{ modalId }}">
+    <div class="modal fade" id="{{ modalId }}" tabindex="-1" aria-labelledby="modal-title-{{ modalId }}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">{{ 'field.indexes'|trans({}, 'emsco-core') }}</h4>
+                    <h4 class="modal-title" id="modal-title-{{ modalId }}">{{ 'field.indexes'|trans({}, 'emsco-core') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
                 </div>
                 <div class="modal-body">

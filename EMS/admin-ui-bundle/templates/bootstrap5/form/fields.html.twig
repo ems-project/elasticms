@@ -847,11 +847,11 @@
     {% set prototype = (fileItem.vars.name == '__name__') %}
     <li class="input-file-entry">
         <div>
-            <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}-__name__">
+            <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}-__name__" aria-labelledby="asst-details-title-{{ form.vars.id }}-__name__">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h4 class="modal-title">{{ 'field.file_info'|trans }}</h4>
+                            <h4 class="modal-title" id="asst-details-title-{{ form.vars.id }}-__name__">{{ 'field.file_info'|trans }}</h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
                         </div>
                         <div class="modal-body">

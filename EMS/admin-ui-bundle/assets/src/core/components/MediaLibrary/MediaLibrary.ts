@@ -4,7 +4,7 @@ import Selection from './Dom/Selection.ts'
 import DragDrop from './Dom/DragDrop.ts'
 import Upload from './Helper/Upload.ts'
 
-import ProgressBar from '../../helpers/progressBar'
+import ProgressBar from '../../helpers/progress-bar.ts'
 import { Dialog, DialogSize } from '../Dialog.ts'
 
 export interface MediaLibraryOptions {

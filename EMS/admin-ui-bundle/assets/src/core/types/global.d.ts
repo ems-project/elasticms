@@ -8,6 +8,7 @@ declare global {
     interface Window {
         jsonMenuNestedComponents: Record<string, JsonMenuNestedComponent>
         EmsListeners: typeof EmsListeners
+        bootstrap: typeof import('bootstrap')
         dataTables?: Record<string, DataTableApi>
     }
     interface HTMLElementEventMap {

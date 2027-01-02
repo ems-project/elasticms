@@ -8,8 +8,17 @@ export interface CollapseController {
     toggle(): void
 }
 
+export interface ModalController {
+    hide(): void
+    show(): void
+}
+
 export function createCollapse(element: Element): CollapseController {
     return Collapse.getOrCreateInstance(element, { toggle: false })
+}
+
+export function createModal(element: HTMLElement): ModalController {
+    return new Modal(element)
 }
 
 export function createTooltip(element: HTMLElement): void {

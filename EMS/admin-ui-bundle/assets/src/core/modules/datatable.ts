@@ -1,6 +1,6 @@
 import DataTableAdapter from '../adapters/datatables'
 import type { DataTableConfig } from '../adapters/datatables'
-import Core from '../core'
+import { dispatchEmsEvent } from '../helpers/events'
 import type { EmsModule } from '../types/ems-module.ts'
 
 export default class Datatable implements EmsModule {
@@ -14,7 +14,7 @@ export default class Datatable implements EmsModule {
         const options = JSON.parse(element.dataset.datatable || '{}') as DataTableConfig
         const datatable = new DataTableAdapter(element, options)
 
-        datatable.onDraw(() => Core.load(element))
+        datatable.onDraw(() => dispatchEmsEvent('ems:dom-added', { target: element }))
         this.bindButtons(element)
 
         window.dataTables ??= {}

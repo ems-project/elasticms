@@ -1,10 +1,9 @@
-import { resolve } from 'path'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
     resolve: {
         alias: {
-            '@css': resolve('./css')
+            '@css': new URL('./css', import.meta.url).pathname
         }
     },
     test: {
@@ -15,6 +14,7 @@ export default defineConfig({
             provider: 'v8',
             thresholds: { 100: true },
             include: [
+                'src/core/core.ts',
                 'src/core/components/json-menu-nested.ts',
                 'src/core/{helpers,modules,services,adapters}/**/*.ts'
             ],

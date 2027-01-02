@@ -1,9 +1,9 @@
 {%- trans_default_domain 'emsco-core' -%}
 <div class="modal core-modal fade" id="data-out-of-sync" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-md" role="document">
+    <div class="modal-dialog modal-md" role="document" aria-labelledby="data-out-of-sync-title">
         <div class="modal-content bg-danger">
             <div class="modal-header">
-                <h4 class="modal-title">
+                <h4 class="modal-title" id="data-out-of-sync-title">
                     <i class="fa fa-ban"></i>&nbsp;{{ 'title.out_of_sync'|trans }}
                 </h4>
             </div>

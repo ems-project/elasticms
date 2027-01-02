@@ -847,11 +847,11 @@
     {% set prototype = (fileItem.vars.name == '__name__') %}
     <li class="input-file-entry">
         <div>
-            <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}-__name__">
+            <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}-__name__" aria-labelledby="asst-details-title-{{ form.vars.id }}-__name__">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h4 class="modal-title">{{ 'field.file_info'|trans }}</h4>
+                            <h4 class="modal-title" id="asst-details-title-{{ form.vars.id }}-__name__">{{ 'field.file_info'|trans }}</h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
                         </div>
                         <div class="modal-body">
@@ -924,11 +924,11 @@
     </div>
     <div class="card-body">
         {% if form.children.files is not defined %}
-            <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}">
+            <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}" aria-labelledby="asst-details-title-{{ form.vars.id }}">
               <div class="modal-dialog" role="document">
                 <div class="modal-content">
                   <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel">{{ 'field.file_info'|trans }}</h4>
+                    <h4 class="modal-title" id="asst-details-title-{{ form.vars.id }}">{{ 'field.file_info'|trans }}</h4>
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
                   </div>
                   <div class="modal-body">
@@ -1026,11 +1026,11 @@
         </h3>
     </div>
     <div class="card-body" >
-        <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}">
+        <div class="modal" tabindex="-1" role="dialog" id="asst-details-{{ form.vars.id }}" aria-labelledby="asst-details-title-{{ form.vars.id }}">
           <div class="modal-dialog" role="document">
             <div class="modal-content">
               <div class="modal-header">
-                <h4 class="modal-title" id="myModalLabel">{{ 'title.asset_options'|trans }}</h4>
+                <h4 class="modal-title" id="asst-details-title-{{ form.vars.id }}">{{ 'title.asset_options'|trans }}</h4>
                   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
               </div>
               <div class="modal-body">
@@ -1118,11 +1118,11 @@
             <div class="btn-group">
                 {% if form.add is defined %}
                     <!-- Modal windows add field -->
-                    <div class="modal fade" id="{{ form.vars.id }}_modal_add" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                    <div class="modal fade" id="{{ form.vars.id }}_modal_add" tabindex="-1" role="dialog" aria-labelledby="modal-add-{{ form.vars.id }}">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h4 class="modal-title" id="myModalLabel">
+                            <h4 class="modal-title" id="modal-add-{{ form.vars.id }}">
                                 {{ 'message.add_field_to'|trans({name: form.vars.data.name})|raw }}
                             </h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
@@ -1146,11 +1146,11 @@
                 {% endif %}
 
                 {% if form.subfield is defined %}
-                    <div class="modal fade" id="{{ form.vars.id }}_modal_add" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                    <div class="modal fade" id="{{ form.vars.id }}_modal_add" tabindex="-1" role="dialog" aria-labelledby="modal-add-{{ form.vars.id }}">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h4 class="modal-title" id="myModalLabel">
+                            <h4 class="modal-title" id="modal-add-{{ form.vars.id }}">
                                 {{ 'message.add_subfield_to'|trans({name: form.vars.data.name})|raw }}
                             </h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
@@ -1167,11 +1167,11 @@
                         </div>
                       </div>
                     </div>
-                    <div class="modal fade" id="{{ form.vars.id }}_duplicate" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                    <div class="modal fade" id="{{ form.vars.id }}_duplicate" tabindex="-1" role="dialog" aria-labelledby="duplicate-{{ form.vars.id }}">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h4 class="modal-title" id="myModalLabel">
+                            <h4 class="modal-title" id="duplicate-{{ form.vars.id }}">
                                 {{ 'message.duplicate_field'|trans({name: form.vars.data.name})|raw }}
                             </h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
@@ -1200,11 +1200,11 @@
 
                 {% if form.options is defined and form.vars.editSubfields %}
                     <!-- Modal windows field options -->
-                    <div class="modal fade" id="{{ form.vars.id }}_modal_options" role="dialog" aria-labelledby="myModalLabel">
+                    <div class="modal fade" id="{{ form.vars.id }}_modal_options" role="dialog" aria-labelledby="options-{{ form.vars.id }}" tabindex="-1">
                       <div class="modal-dialog modal-lg" role="document">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h4 class="modal-title" id="myModalLabel">
+                            <h4 class="modal-title" id="options-{{ form.vars.id }}">
                                 Options for the field <strong>{{ form.vars.data.name }}</strong> <small>({{ form.vars.data.type }})</small>
                             </h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
@@ -1253,11 +1253,11 @@
                 {% endif %}
 
                 {% if form.reorder is defined %}
-                    <div class="modal fade" id="{{ form.vars.id }}_modal_reorder" tabindex="-1" role="dialog" aria-labelledby="myModalReorderLabel">
+                    <div class="modal fade" id="{{ form.vars.id }}_modal_reorder" tabindex="-1" role="dialog" aria-labelledby="modal-reorder-label-{{ form.vars.id }}">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h4 class="modal-title" id="myModalReorderLabel">
+                            <h4 class="modal-title" id="modal-reorder-label-{{ form.vars.id }}">
                                 Reorder fields in <strong>{{ form.vars.data.name }}</strong>
                             </h4>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>

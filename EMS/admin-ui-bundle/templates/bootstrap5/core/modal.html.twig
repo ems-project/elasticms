@@ -1,8 +1,8 @@
-<div class="modal core-modal fade" id="{{ id }}" tabindex="-1" role="dialog" data-bs-keyboard="false" data-bs-backdrop="static">
+<div class="modal core-modal fade" id="{{ id }}" tabindex="-1" role="dialog" data-bs-keyboard="false" data-bs-backdrop="static" aria-labelledby="title-{{ id }}">
     <div class="modal-dialog modal-{{ size|default('md') }}" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title"></h4>
+                <h4 class="modal-title" id="title-{{ id }}"></h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"></button>
             </div>
             <div class="modal-body modal-loading">
@@ -14,7 +14,7 @@
             </div>
             <div class="modal-body ajax-modal-body" style="display:none;"></div>
             <div class="modal-footer ajax-modal-footer">
-                <button type="button" class="btn btn-sm btn-light btn-close" data-bs-dismiss="modal">{{ 'action.close'|trans({}, 'emsco-core') }}</button>
+                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">{{ 'action.close'|trans({}, 'emsco-core') }}</button>
             </div>
         </div>
     </div>

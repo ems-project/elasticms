@@ -157,11 +157,11 @@
                     </button>
                     <a href="{{ ems_asset_path(dataField.rawData, {_disposition: 'attachment'}) }}" class="btn btn-small btn-light"><i class="fa fa-download"></i>&nbsp;{{ 'field.asset.download'|trans }}</a>
                 </div>
-                <div class="modal" tabindex="-1" role="dialog" id="indexed-details-revision_{{ tempId }}">
+                <div class="modal" tabindex="-1" role="dialog" id="indexed-details-revision_{{ tempId }}" aria-labelledby="details-revision-title-{{ tempId }}">
                     <div class="modal-dialog" role="document">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h4 class="modal-title" id="myModalLabel">{{ 'field.asset.details'|trans }}</h4>
+                                <h4 class="modal-title" id="details-revision-title-{{ tempId }}">{{ 'field.asset.details'|trans }}</h4>
                                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'emsco-core') }}"><span aria-hidden="true">×</span></button>
                             </div>
                             <div class="modal-body raw-view">

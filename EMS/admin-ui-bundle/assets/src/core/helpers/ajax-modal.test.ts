@@ -135,13 +135,13 @@ describe('AjaxModal', () => {
             expect(callback).toHaveBeenCalledExactlyOnceWith(json, element)
         })
 
-        it('keeps the title and body when the response has none', async () => {
-            await load({ modalTitle: 'Title', modalBody: '<p>Body</p>' })
+        it('clears the previous content', async () => {
+            await load({ modalTitle: 'Title', modalBody: FORM, modalFooter: SUBMIT })
             await load({})
 
-            expect(find('.modal-title').textContent).toBe('Title')
-            expect(find('.ajax-modal-body').textContent).toBe('Body')
-            expect(find('.ajax-modal-footer').textContent).toBe('Close')
+            expect(find('.modal-title').textContent).toBe('')
+            expect(find('.ajax-modal-body').innerHTML).toBe('')
+            expect(find('.ajax-modal-footer [data-bs-dismiss="modal"]').textContent).toBe('Close')
         })
 
         it('runs the callback before closing on modalClose', async () => {
@@ -162,13 +162,19 @@ describe('AjaxModal', () => {
         it.each([
             ['a failed response', () => Promise.resolve({ ok: false, status: 500 } as Response)],
             ['a network error', () => Promise.reject(new Error('offline'))]
-        ])('prints an error on %s', async (_, response) => {
+        ])('shows an error on %s', async (_, response) => {
+            await load({ modalBody: FORM, modalFooter: SUBMIT })
             fetchMock.mockImplementationOnce(response)
             modal.load({ url: '/form' })
 
             await vi.waitFor(() =>
                 expect(find('.alert-danger').textContent).toBe('Error loading ...')
             )
+            expect(find('.ajax-modal-body').style.display).toBe('block')
+            expect(find('.modal-loading').style.display).toBe('none')
+            expect(find('form')).toBeNull()
+            expect(find('#ajax-modal-submit')).toBeNull()
+            expect(find<HTMLButtonElement>('.btn-close').disabled).toBe(false)
         })
     })
 
@@ -186,9 +192,10 @@ describe('AjaxModal', () => {
             expect(alert.innerHTML).toBe('one<br>two')
         })
 
-        it('removes old messages on the next load', async () => {
-            await load({ modalMessages: [{ error: 'Invalid' }] })
-            await load({})
+        it('removes old messages on submit', async () => {
+            await load({ modalBody: FORM, modalMessages: [{ error: 'Invalid' }] })
+            respond({ modalClose: true })
+            modal.submitForm('/form')
 
             expect(find('.alert')).toBeNull()
         })
@@ -220,6 +227,47 @@ describe('AjaxModal', () => {
             find('#ajax-modal-submit').click()
 
             expect(submitted()).toEqual(['/form', { title: 'Hello', text: '' }])
+        })
+
+        it('keeps the form after a failed submit', async () => {
+            await load({ modalTitle: 'Title', modalBody: FORM, modalFooter: SUBMIT })
+            fetchMock.mockRejectedValueOnce(new Error('offline'))
+            find('#ajax-modal-submit').click()
+
+            await vi.waitFor(() => expect(find('.alert-danger')).not.toBeNull())
+            expect(find('.ajax-modal-body').style.display).toBe('block')
+            expect(find('.modal-title').textContent).toBe('Title')
+            expect(find<HTMLInputElement>('input').value).toBe('Hello')
+            expect(find<HTMLInputElement>('input').disabled).toBe(false)
+            expect(find<HTMLButtonElement>('#ajax-modal-submit').disabled).toBe(false)
+        })
+
+        it('updates the ckeditor fields of the modal first', async () => {
+            await load({
+                modalBody:
+                    '<form><textarea id="body" name="body"></textarea><textarea></textarea></form>',
+                modalFooter: SUBMIT
+            })
+            const other = { updateElement: vi.fn() }
+            const body = {
+                updateElement: () => {
+                    find<HTMLTextAreaElement>('#body').value = '<p>Edited</p>'
+                }
+            }
+            vi.stubGlobal('CKEDITOR', { instances: { body, other } })
+            respond({ modalClose: true })
+            find('#ajax-modal-submit').click()
+
+            expect(submitted()).toEqual(['/form', { body: '<p>Edited</p>' }])
+            expect(other.updateElement).not.toHaveBeenCalled()
+        })
+
+        it('does not submit with enter after closing', async () => {
+            await load({ modalBody: '<p>Text</p>', modalFooter: SUBMIT })
+            element.dispatchEvent(new Event('hide.bs.modal'))
+
+            expect(press(document.body).defaultPrevented).toBe(false)
+            expect(fetchMock).toHaveBeenCalledOnce()
         })
 
         it('submits with enter outside an interactive element', async () => {

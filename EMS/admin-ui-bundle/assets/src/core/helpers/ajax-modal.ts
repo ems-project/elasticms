@@ -1,6 +1,8 @@
 import { createModal, type ModalController } from '../adapters/bootstrap'
 import { dispatchEmsEvent } from './events'
 
+declare const CKEDITOR: { instances: Record<string, { updateElement(): void }> } | undefined
+
 const BODY_SELECTOR = '.ajax-modal-body'
 const FOOTER_SELECTOR = '.ajax-modal-footer'
 const LOADING_SELECTOR = '.modal-loading'
@@ -10,7 +12,7 @@ const DISABLED_CLASS = 'emsco-modal-has-been-disabled'
 const SIZES = ['xs', 'sm', 'md', 'lg']
 const INTERACTIVE_ELEMENTS = ['textarea', 'input', 'select', 'button', 'a']
 const DEFAULT_FOOTER =
-    '<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>'
+    '<button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>'
 const MESSAGE_CLASSES: Record<string, string> = {
     warning: 'alert-warning',
     error: 'alert-danger',
@@ -42,9 +44,10 @@ export class AjaxModal {
 
     constructor(readonly modal: HTMLElement) {
         this.bsModal = createModal(modal)
-        modal.addEventListener('hide.bs.modal', () =>
+        modal.addEventListener('hide.bs.modal', () => {
+            document.removeEventListener('keydown', this.onKeyDown)
             modal.dispatchEvent(new Event('ajax-modal-close'))
-        )
+        })
     }
 
     getBodyElement(): HTMLElement {
@@ -56,13 +59,15 @@ export class AjaxModal {
     }
 
     load(options: AjaxModalOptions, callback?: AjaxModalCallback): void {
-        const { url, title, size = 'md', data } = options
+        const { url, title = '', size = 'md', data } = options
         const { classList } = this.find('.modal-dialog')
         classList.remove(...SIZES.map((name) => `modal-${name}`))
         classList.add(`modal-${size}`)
 
+        this.find(TITLE_SELECTOR).innerHTML = title
+        this.getBodyElement().innerHTML = ''
+        this.find(FOOTER_SELECTOR).innerHTML = DEFAULT_FOOTER
         this.stateLoading()
-        if (title !== undefined) this.find(TITLE_SELECTOR).innerHTML = title
         this.bsModal.show()
 
         void this.request(
@@ -77,6 +82,7 @@ export class AjaxModal {
     }
 
     submitForm(url: string, callback?: AjaxModalCallback): void {
+        this.updateEditors()
         const body = new FormData(this.modal.querySelector('form')!) // before disabling form
         this.stateLoading()
 
@@ -102,10 +108,11 @@ export class AjaxModal {
             if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
 
             this.ajaxReady(await response.json(), response.url, callback)
-            this.stateReady()
         } catch (error) {
             console.error(error)
             this.printMessage('error', 'Error loading ...')
+        } finally {
+            this.stateReady()
         }
     }
 
@@ -149,6 +156,15 @@ export class AjaxModal {
 
         submitButton.addEventListener('click', () => this.submitForm(url, callback))
         document.addEventListener('keydown', this.onKeyDown)
+    }
+
+    private updateEditors(): void {
+        if (typeof CKEDITOR === 'undefined') return
+
+        const { instances } = CKEDITOR
+        this.modal
+            .querySelectorAll('textarea')
+            .forEach((textarea) => instances[textarea.id]?.updateElement())
     }
 
     private stateLoading(): void {

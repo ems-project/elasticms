@@ -102,7 +102,7 @@ class EditController extends AbstractController
         $this->dataService->lockRevision($revision);
         $contentType = $revision->giveContentType();
 
-        if ($revision->hasEndTime() && !$this->isGranted(Roles::ROLE_SUPER)) {
+        if ($revision->hasEndTime() && !$this->isGranted(Roles::ROLE_SUPER_USER)) {
             throw new ElasticmsException(t('message.revision_only_super_can_finalize_archive', [], 'emsco-core')->trans($this->translator));
         }
 

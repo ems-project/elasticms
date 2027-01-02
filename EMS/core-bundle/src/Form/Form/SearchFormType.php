@@ -10,6 +10,7 @@ use EMS\CoreBundle\Form\Field\ContentTypePickerType;
 use EMS\CoreBundle\Form\Field\EnvironmentPickerType;
 use EMS\CoreBundle\Form\Field\SubmitEmsType;
 use EMS\CoreBundle\Form\Subform\SearchFilterType;
+use EMS\CoreBundle\Roles;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -37,7 +38,7 @@ class SearchFormType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $isSuper = $this->authorizationChecker->isGranted('ROLE_SUPER');
+        $isSuper = $this->authorizationChecker->isGranted(Roles::ROLE_SUPER_USER);
 
         $searchFields = [];
         $searchFieldsData = [];

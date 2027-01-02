@@ -34,7 +34,7 @@ class UserService implements EntityServiceInterface
 
     public function isSuper(): bool
     {
-        return $this->authorizationChecker->isGranted(Roles::ROLE_SUPER);
+        return $this->authorizationChecker->isGranted(Roles::ROLE_SUPER_USER);
     }
 
     public function searchUser(string $search): ?UserInterface

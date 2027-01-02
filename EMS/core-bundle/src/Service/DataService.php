@@ -179,7 +179,7 @@ class DataService
         }
 
         $fieldRoles = $revision->giveContentType()->getFieldType()->getFieldsRoles();
-        if (!$username && !$revision->isLazyIndex() && !$this->authorizationChecker->isGranted(Roles::ROLE_SUPER) && !\array_any($fieldRoles, fn ($role) => $this->authorizationChecker->isGranted($role))) {
+        if (!$username && !$revision->isLazyIndex() && !$this->authorizationChecker->isGranted(Roles::ROLE_SUPER_USER) && !\array_any($fieldRoles, fn ($role) => $this->authorizationChecker->isGranted($role))) {
             throw new PrivilegeException($revision);
         }
         // TODO: test circles

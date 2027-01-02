@@ -333,7 +333,7 @@ readonly class CoreExtension
             if (\is_array($choices) && \in_array($value, $choices)) {
                 $idx = \array_search($value, $choices, true);
                 if (false !== $idx && \is_array($labels) && \array_key_exists($idx, $labels)) {
-                    $value = $this->authorizationChecker->isGranted(Roles::ROLE_SUPER) ? $labels[$idx].' ('.$item.')' : $labels[$idx];
+                    $value = $this->authorizationChecker->isGranted(Roles::ROLE_SUPER_USER) ? $labels[$idx].' ('.$item.')' : $labels[$idx];
                 }
             }
             if (!$compare || \in_array($item, $b)) {

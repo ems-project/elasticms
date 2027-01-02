@@ -1,7 +1,6 @@
 import Notifications from './services/notifications'
 
 import RevisionTask from './components/revisionTask'
-import Modal from './components/modal'
 
 import { initIcons } from './components/UI/Icons.ts'
 
@@ -32,7 +31,7 @@ class Core {
             document.addEventListener('DOMContentLoaded', () => this.load(document))
         }
         initIcons(document.body)
-        this.components = [new RevisionTask(), new Modal()]
+        this.components = [new RevisionTask()]
     }
 }
 
